@@ -1,0 +1,27 @@
+{
+  "GET /api/profiles": {
+    "median_ms": 0.5839164996359614,
+    "p95_ms": 0.7434580002154689,
+    "success": "100/100"
+  },
+  "GET /api/frontier": {
+    "median_ms": 0.5959169998277503,
+    "p95_ms": 0.7078329999785637,
+    "success": "100/100"
+  },
+  "POST /api/buckets": {
+    "median_ms": 5.991291499867657,
+    "p95_ms": 6.28966699969169,
+    "success": "100/100"
+  },
+  "POST /api/allocate": {
+    "median_ms": 3.8867499997650157,
+    "p95_ms": 4.768540999975812,
+    "success": "100/100"
+  },
+  "POST /api/explain (offline)": {
+    "median_ms": 12.837166999815963,
+    "p95_ms": 13.118584000039846,
+    "success": "100/100"
+  }
+}
