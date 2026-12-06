@@ -78,3 +78,36 @@ const GROUP_COLORS: Record<string, string> = {
 export function groupColor(group: string): string {
   return GROUP_COLORS[group] ?? "var(--series-other)";
 }
+
+export const NEWS_STATUS_TEXT: Record<string, string> = {
+  not_requested: "News was not requested.",
+  no_eligible_holdings: "No displayed portfolio has a material holding to research.",
+  unavailable: "News is unavailable; portfolio selection and historical risk are unaffected.",
+  no_recent_items: "No recent items in the window. Empty coverage does not imply safety.",
+  available: "Attributed recent articles are listed below.",
+};
+
+export const NEWS_REASON_TEXT: Record<string, string> = {
+  not_configured: "No news provider is configured on the server.",
+  authentication_failed: "The news provider rejected the server's credentials.",
+  access_denied: "The news provider denied access for this plan.",
+  request_rejected: "The news provider rejected the request.",
+  bad_response: "The news provider returned an unreadable response.",
+  rate_limited: "The news provider is rate limiting requests.",
+  provider_unavailable: "The news provider could not be reached.",
+  timeout: "The news provider did not answer in time.",
+  provider_error: "The news provider failed.",
+};
+
+export const REVIEW_FALLBACK_TEXT: Record<string, string> = {
+  ...FALLBACK_TEXT,
+  model_unavailable: "The AI model is not configured or not available on the server.",
+  timeout: "The AI model did not answer in time.",
+  bad_response: "The AI model returned an unreadable response.",
+  synthesis_failed: "The AI plan failed.",
+};
+
+export function reviewFallbackText(reason: string): string {
+  if (reason.startsWith("invalid_plan:")) return `The AI plan failed validation (${reason.slice(13).replaceAll("_", " ")}).`;
+  return REVIEW_FALLBACK_TEXT[reason] ?? reason.replaceAll("_", " ");
+}

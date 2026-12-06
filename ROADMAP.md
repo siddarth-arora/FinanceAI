@@ -516,3 +516,16 @@ The next milestone is Phase 4: the API service; no API or GUI is implemented yet
   preferences, previous output is unchanged (`buckets` is `None`).
 - Next: a live news provider, natural-language needs parsed into `Preferences`
   through a strict schema, then the API (`POST /buckets`, `POST /explain`) and GUI.
+
+### Multi-agent portfolio review (`review/`)
+
+Delivered: `POST /api/portfolio-review` (LangGraph selection → risk ∥ news →
+synthesis → validator), Alpaca news adapter (opt-in, unverified terms), two
+optional Groq structured stages with Python validation, Explainer "Portfolio
+review" tab, and a 40-case benchmark with offline CI gates.
+
+Next: run `--mode model` on the held-out split with a configured key and record
+the sanitized results; decide whether to fix deterministic routing for held-out
+case `h02` (two named candidates without a comparison keyword); compare against
+`/api/explain` on the comparable subset in model mode; upgrade Next.js 16.4.0
+(the build reports a known security advisory).

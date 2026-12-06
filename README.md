@@ -725,6 +725,61 @@ API tests (`tests/api`, `tests/analytics`) run the real pipeline on synthetic
 prices with outbound sockets blocked; they are skipped automatically when the
 API dependencies are not installed.
 
+## Multi-agent portfolio review
+
+`POST /api/portfolio-review` runs a LangGraph `StateGraph` in `review/`:
+load → Portfolio Selection → (Risk ∥ News) → Synthesis → deterministic validator.
+Risk and News run in parallel and join through one multi-source edge. The package
+may import `src`, `agent` and `analytics`; only `api/` imports it.
+
+- **Selection** reuses `agent.profiles` / `agent.preferences` unchanged and returns
+  candidate IDs bound to the snapshot and inputs. An allocation is computed only
+  when `allocation_target` (a profile name, or a candidate ID from an earlier
+  review) and `amount` are both given; a stale ID is a 422.
+- **Risk** produces scoped facts (volatility, weight, contribution to variance,
+  sectors, warnings, unmet limits) and named comparisons.
+- **News** is off unless `include_news` is set. The Alpaca news REST adapter
+  (`review/news.py`) needs `FINANCEAI_NEWS_PROVIDER=alpaca`,
+  `FINANCEAI_ALPACA_KEY_ID` and `FINANCEAI_ALPACA_SECRET_KEY`. Articles are
+  normalised (stale, future, off-scope and duplicate items dropped), links are
+  never fetched, and failures return 200 with a stable `news.status`/`reason`.
+  Check Alpaca's documented access, delay and content-use terms for your plan
+  before enabling it; the feed's delay is reported as unconfirmed.
+- **AI** is off unless `use_llm` is set. Two Groq structured stages (news
+  classification and synthesis) use the prompts in `review/prompts/`. Python
+  validates every finding span and every plan block; an invalid plan falls back
+  to a labelled overview with `question_answered=false`. Forecast-only
+  questions are answered as unsupported without calling the model.
+- News and model failures degrade only their own sections; candidate weights,
+  metrics and allocations are re-checked against a fresh deterministic selection
+  before every response.
+
+The Explainer page's **Portfolio review** tab shows rationale, historical risk and
+recent news as separate sections; the earlier explainer is under **Quick explain**.
+
+### Benchmark
+
+```bash
+python -m benchmarks.portfolio_review                       # offline: scripted models, fixture news, no network
+python -m benchmarks.portfolio_review --split dev           # 10 development cases
+python -m benchmarks.portfolio_review --mode model --allow-provider-calls --split heldout   # needs GROQ_API_KEY
+python -m benchmarks.portfolio_review --rescore benchmarks/portfolio_review/results/model-heldout.json
+```
+
+40 labelled cases (`benchmarks/portfolio_review/cases-v1.json`: 10 dev, 30
+held-out) run through the real endpoint on a frozen synthetic snapshot with
+versioned news fixtures. Hard gates: zero changed financial outputs,
+cross-candidate/ticker blocks, invented citations, lost mandatory warnings,
+leaks, forecasts presented as supported, and missed expected fallbacks. Results
+are written to `benchmarks/portfolio_review/results/` (git-ignored).
+
+First frozen offline run (scoring-v1): full graph with scripted model passes
+40/40 (5 labelled fallbacks, all expected); the AI-off deterministic review
+passes 39/40. Held-out case `h02` fails: a question naming two overlapping
+candidates without a comparison word gets a clarification request, which omits
+their overlap warnings. It is recorded as a known failure in
+`tests/benchmarks/`, not tuned away. Model-mode results are not yet recorded.
+
 ## Dashboard (roadmap Phase 5)
 
 `gui/` is a Next.js dashboard with Overview, Portfolio, Optimizer, Allocation,

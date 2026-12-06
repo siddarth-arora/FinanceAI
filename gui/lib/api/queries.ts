@@ -143,6 +143,16 @@ export function useExplain() {
   });
 }
 
+export type ReviewParams = Schemas["PortfolioReviewRequest"];
+
+/** Multi-agent portfolio review. Offline unless include_news / use_llm are set. */
+export function useReview() {
+  return useMutation({
+    mutationFn: ({ body, signal }: { body: ReviewParams; signal?: AbortSignal }) =>
+      unwrap(api.POST("/api/portfolio-review", { body, signal })),
+  });
+}
+
 export function usePlans(limit = 50, offset = 0) {
   const ready = useReady();
   return useQuery({

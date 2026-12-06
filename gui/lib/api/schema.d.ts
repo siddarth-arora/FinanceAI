@@ -252,6 +252,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolio-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Portfolio Review
+         * @description Multi-agent review: candidates, historical risk, attributed recent news and a validated explanation.
+         *
+         *     Offline and deterministic unless include_news / use_llm are set. News and
+         *     model failures return 200 with their own status codes; baseline and
+         *     allocation validation errors return 422. Declared sync so the threadpool
+         *     absorbs slow provider calls.
+         */
+        post: operations["portfolio_review_api_portfolio_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plans": {
         parameters: {
             query?: never;
@@ -524,6 +549,38 @@ export interface components {
             recommended: string | null;
             window: components["schemas"]["BucketWindow"];
         };
+        /** CandidateSelection */
+        CandidateSelection: {
+            /** Rule */
+            rule: string;
+            /** Description */
+            description: string;
+        };
+        /** ComparisonFact */
+        ComparisonFact: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "comparison";
+            /** Candidates */
+            candidates: string[];
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "volatility" | "expected_return" | "sharpe_ratio";
+            /** Method */
+            method: string;
+            /** Values */
+            values: {
+                [key: string]: number;
+            };
+            /** Text */
+            text: string;
+        };
         /** Constraints */
         Constraints: {
             /** Fully Invested */
@@ -658,6 +715,24 @@ export interface components {
             /** Question Answered */
             question_answered: boolean;
         };
+        /** FindingEvidence */
+        FindingEvidence: {
+            /** Article Id */
+            article_id: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "headline" | "summary";
+            /** Span */
+            span: string;
+            /** Source */
+            source: string;
+            /** Published At */
+            published_at: string;
+            /** Url */
+            url: string | null;
+        };
         /** FrontierAsset */
         FrontierAsset: {
             /** Ticker */
@@ -738,6 +813,15 @@ export interface components {
             llm_configured: boolean;
             /** Plans Enabled */
             plans_enabled: boolean;
+            /** News Configured */
+            news_configured: boolean;
+        };
+        /** MandatoryFact */
+        MandatoryFact: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
         };
         /** Metadata */
         Metadata: {
@@ -782,6 +866,76 @@ export interface components {
             disclaimer: string;
             /** Currency Notice */
             currency_notice: string;
+        };
+        /** NewsArticle */
+        NewsArticle: {
+            /** Article Id */
+            article_id: string;
+            /** Tickers */
+            tickers: string[];
+            /** Headline */
+            headline: string;
+            /** Source */
+            source: string;
+            /** Published At */
+            published_at: string;
+            /** Url */
+            url: string | null;
+            /** Summary */
+            summary?: string | null;
+        };
+        /** NewsCoverage */
+        NewsCoverage: {
+            /** Ticker */
+            ticker: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "no_recent_items";
+            /** Article Count */
+            article_count: number;
+            /** Latest Published At */
+            latest_published_at: string | null;
+        };
+        /** NewsFinding */
+        NewsFinding: {
+            /** Id */
+            id: string;
+            /** Ticker */
+            ticker: string;
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "earnings_or_guidance" | "product_or_operations" | "regulation_or_litigation" | "financing_or_balance_sheet" | "other_material_event";
+            /** Event Label */
+            event_label: string;
+            /**
+             * Evidence Status
+             * @enum {string}
+             */
+            evidence_status: "reported" | "conflicting";
+            /** Evidence */
+            evidence: components["schemas"]["FindingEvidence"][];
+            /** Monitor */
+            monitor: string;
+        };
+        /** NewsInterpretation */
+        NewsInterpretation: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "not_applicable" | "not_requested" | "llm" | "failed";
+            /** Reason */
+            reason: string | null;
+            /** Accepted */
+            accepted: number;
+            /** Rejected */
+            rejected: {
+                [key: string]: number;
+            };
         };
         /** NewsItemOut */
         NewsItemOut: {
@@ -987,6 +1141,74 @@ export interface components {
             /** Frontier Index */
             frontier_index: number;
         };
+        /**
+         * PortfolioReviewRequest
+         * @description Structured inputs only. Clients never send weights, metrics or per-ticker amounts.
+         *
+         *     allocation_target is a profile name (low/medium/high, only without
+         *     preferences) or a candidate ID returned by an earlier review. An allocation
+         *     is computed only when both allocation_target and amount are given.
+         */
+        PortfolioReviewRequest: {
+            preferences?: components["schemas"]["PreferencesRequest"] | null;
+            /** Allocation Target */
+            allocation_target?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /**
+             * Currency
+             * @default USD
+             * @enum {string}
+             */
+            currency: "USD" | "INR";
+            /** Question */
+            question?: string | null;
+            /**
+             * Include News
+             * @default false
+             */
+            include_news: boolean;
+            /**
+             * Use Llm
+             * @default false
+             */
+            use_llm: boolean;
+        };
+        /** PortfolioReviewResponse */
+        PortfolioReviewResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "infeasible";
+            /** Reason */
+            reason: string | null;
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "fixed_profiles" | "preference_buckets";
+            preferences: components["schemas"]["PreferencesOut"] | null;
+            frontier_range: components["schemas"]["FrontierRange"] | null;
+            window: components["schemas"]["BucketWindow"] | null;
+            /** Candidates */
+            candidates: components["schemas"]["ReviewCandidate"][];
+            /** Highlighted Candidate Id */
+            highlighted_candidate_id: string | null;
+            /** Allocation Target Id */
+            allocation_target_id: string | null;
+            allocation: components["schemas"]["ReviewAllocation"] | null;
+            risk: components["schemas"]["ReviewRisk"];
+            news: components["schemas"]["ReviewNews"];
+            explanation: components["schemas"]["ReviewExplanation"];
+            provenance: components["schemas"]["ReviewProvenance"];
+            usage: components["schemas"]["ReviewUsage"];
+            /**
+             * Orchestration
+             * @enum {string}
+             */
+            orchestration: "langgraph" | "sequential";
+        };
         /** PreferencesOut */
         PreferencesOut: {
             /** Emphasis */
@@ -1088,6 +1310,242 @@ export interface components {
             /** Disclaimer */
             disclaimer: string;
         };
+        /** ReviewAllocation */
+        ReviewAllocation: {
+            /** Candidate Id */
+            candidate_id: string;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "fractional";
+            /** Amount */
+            amount: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "USD" | "INR";
+            /** Frontier Index */
+            frontier_index: number;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /** Target Amounts */
+            target_amounts: {
+                [key: string]: string;
+            };
+            /** Numerical Residual */
+            numerical_residual: string;
+            display: components["schemas"]["AllocationDisplay"];
+            /** Notice */
+            notice: string;
+        };
+        /** ReviewBlock */
+        ReviewBlock: {
+            /**
+             * Template
+             * @enum {string}
+             */
+            template: "selection" | "holding" | "allocation" | "comparison" | "risk" | "news" | "coverage" | "concept";
+            /** Title */
+            title: string;
+            /** Fact Ids */
+            fact_ids: string[];
+            /** Text */
+            text: string;
+        };
+        /** ReviewCandidate */
+        ReviewCandidate: {
+            /** Id */
+            id: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "profile" | "bucket" | "illustration";
+            /** Name */
+            name: string;
+            /** Frontier Index */
+            frontier_index: number;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /** Expected Return */
+            expected_return: number;
+            /** Volatility */
+            volatility: number;
+            /** Variance */
+            variance: number;
+            /** Sharpe Ratio */
+            sharpe_ratio: number;
+            selection: components["schemas"]["CandidateSelection"];
+            /** Warnings */
+            warnings: string[];
+            /** Overlaps With */
+            overlaps_with: string[];
+            diversification: components["schemas"]["Diversification"];
+            /** Highlighted */
+            highlighted: boolean;
+            /** Meets Limits */
+            meets_limits: boolean | null;
+            /** Unmet Limits */
+            unmet_limits: components["schemas"]["UnmetLimit"][];
+        };
+        /** ReviewExplanation */
+        ReviewExplanation: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "overview" | "answered" | "partial" | "clarification_required" | "unsupported";
+            /** Reason Codes */
+            reason_codes: ("missing_allocation" | "ambiguous_scope" | "missing_evidence" | "outside_scope")[];
+            /** Blocks */
+            blocks: components["schemas"]["ReviewBlock"][];
+            /** Notices */
+            notices: string[];
+            /** Mandatory Fact Ids */
+            mandatory_fact_ids: string[];
+            /** Mandatory */
+            mandatory: components["schemas"]["MandatoryFact"][];
+            /** Provenance */
+            provenance: string;
+            /** Limitations */
+            limitations: string;
+            /** Disclaimer */
+            disclaimer: string;
+            /** Text */
+            text: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "deterministic" | "llm" | "fallback";
+            /** Fallback Reason */
+            fallback_reason: string | null;
+            /** Question */
+            question: string | null;
+            /** Question Answered */
+            question_answered: boolean;
+            /** Model */
+            model: string | null;
+        };
+        /** ReviewNews */
+        ReviewNews: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_requested" | "no_eligible_holdings" | "unavailable" | "no_recent_items" | "available";
+            /** Reason */
+            reason: string | null;
+            /** Provider */
+            provider: string | null;
+            /** Retrieved At */
+            retrieved_at: string | null;
+            /** Window Start */
+            window_start: string | null;
+            /** Window End */
+            window_end: string | null;
+            /** Freshness Label */
+            freshness_label: string | null;
+            /** Confirmed Delay Minutes */
+            confirmed_delay_minutes: number | null;
+            /** Eligible Tickers */
+            eligible_tickers: string[];
+            /** Coverage */
+            coverage: components["schemas"]["NewsCoverage"][];
+            /** Articles */
+            articles: components["schemas"]["NewsArticle"][];
+            /** Findings */
+            findings: components["schemas"]["NewsFinding"][];
+            interpretation: components["schemas"]["NewsInterpretation"];
+            /** Dropped */
+            dropped: {
+                [key: string]: number;
+            };
+            /** Summary For Model */
+            summary_for_model: boolean;
+            /** Publish Summary */
+            publish_summary: boolean;
+        };
+        /** ReviewProvenance */
+        ReviewProvenance: {
+            metadata: components["schemas"]["Metadata"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** As Of */
+            as_of: string;
+            /** Selection Inputs */
+            selection_inputs: {
+                [key: string]: unknown;
+            };
+            /** Disclaimer */
+            disclaimer: string;
+        };
+        /** ReviewRisk */
+        ReviewRisk: {
+            /** By Candidate */
+            by_candidate: {
+                [key: string]: components["schemas"]["RiskFact"][];
+            };
+            /** Comparisons */
+            comparisons: components["schemas"]["ComparisonFact"][];
+            /** Methods */
+            methods: {
+                [key: string]: string;
+            };
+        };
+        /** ReviewUsage */
+        ReviewUsage: {
+            /** Model Calls */
+            model_calls: number;
+            /** Retries */
+            retries: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Stages */
+            stages: {
+                [key: string]: unknown;
+            }[];
+            /** Latency Ms */
+            latency_ms: number;
+        };
+        /** RiskFact */
+        RiskFact: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "risk" | "metric" | "holding" | "warning" | "preference_breach";
+            /** Candidate Id */
+            candidate_id: string;
+            /** Method */
+            method: string;
+            /** Text */
+            text: string;
+            /** Ticker */
+            ticker?: string | null;
+            /** Sector */
+            sector?: string | null;
+            /** Metric */
+            metric?: string | null;
+            /** Value */
+            value?: number | null;
+            /** Warning */
+            warning?: string | null;
+        };
         /** Selection */
         Selection: {
             /** Source */
@@ -1141,6 +1599,18 @@ export interface components {
             metadata: components["schemas"]["Metadata"];
             /** Disclaimer */
             disclaimer: string;
+        };
+        /** UnmetLimit */
+        UnmetLimit: {
+            /**
+             * Limit
+             * @enum {string}
+             */
+            limit: "max_volatility" | "min_expected_return";
+            /** Requested */
+            requested: number;
+            /** Candidate Value */
+            candidate_value: number;
         };
     };
     responses: never;
@@ -1209,7 +1679,7 @@ export interface operations {
                     "application/json": components["schemas"]["UniverseResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1247,7 +1717,7 @@ export interface operations {
                     "application/json": components["schemas"]["CorrelationResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1288,7 +1758,7 @@ export interface operations {
                     "application/json": components["schemas"]["PriceHistoryResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1346,7 +1816,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProfilesResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1386,7 +1856,7 @@ export interface operations {
                     "application/json": components["schemas"]["ProfileResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1428,7 +1898,7 @@ export interface operations {
                     "application/json": components["schemas"]["BucketsResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1474,7 +1944,7 @@ export interface operations {
                     "application/json": components["schemas"]["PerformanceResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1516,7 +1986,7 @@ export interface operations {
                     "application/json": components["schemas"]["AllocationResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1558,7 +2028,7 @@ export interface operations {
                     "text/csv": unknown;
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1600,7 +2070,58 @@ export interface operations {
                     "application/json": components["schemas"]["ExplainResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    portfolio_review_api_portfolio_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioReviewResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1659,7 +2180,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1710,7 +2231,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1759,7 +2280,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1806,7 +2327,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -1855,7 +2376,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Unprocessable Content */
             422: {
                 headers: {
                     [name: string]: unknown;
