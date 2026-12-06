@@ -191,6 +191,50 @@ below 0.0005 at λ ≤ 0.97.
 - **Single cost model.** Costs are linear in one-way turnover; there is no market-impact
   model.
 
+## Verification (added after the study; no study number changed)
+
+Script: `paper/experiments/covariance_verification.py` (seed 11, about 2 minutes).
+Output: `covariance_verification.json`. It checks the study's machinery, not its
+conclusions.
+
+- **Reproducibility.** A full re-run of `--phase validate`, `--phase test` and
+  `--phase figures` from the committed code changed no number. Only run metadata
+  differed: git commit, elapsed time, a file hash that embeds them, and PDF timestamps.
+- **Formulas.** Each estimator was compared with an independent, deliberately
+  unvectorised implementation from the papers. Maximum absolute differences:
+  LW constant-correlation 1e-19 with identical intensity; LW identity 3e-20; EWMA 4e-20.
+  Sample covariance matches pandas `.cov()` to 7e-17 relative (float rounding, not bit
+  for bit). The DM statistic with no HAC lag reproduces SciPy's one-sample t-test
+  p-value exactly. QLIKE is zero only at h = r, and its expected value is minimised at
+  the true variance.
+- **No lookahead.** Replacing every return from date t onward with noise moves the
+  estimates at t by 1e-15 relative. Copying the unchanged array to new memory moves
+  them by exactly the same amount, so this is summation order, not leakage. Blend
+  weights ignore any scored hold that has not finished by t. The last validation hold
+  ends 2024-01-05; the first test rebalance is 2024-01-08.
+- **Test size under a true null (nominal 5%).**
+
+  | Test | Simulation shaped like the study | False-rejection rate |
+  |---|---|---|
+  | Diebold-Mariano (HLN, t(23)) | 24 skewed QLIKE losses, independent forecast errors | 6.4% (±0.15%) |
+  | Diebold-Mariano | same, forecast-error persistence 0.5 | 7.2% |
+  | LW (2011) variance test | 498 days, t(5), volatility clustering, correlation 0.98 | 6.6% (±1.1%) |
+  | LW (2011) variance test | same, correlation 0.8 | 7.2% (±1.2%) |
+
+  Both tests reject a little too often, by about 1.3 to 1.4 times the nominal rate.
+  This is plausible for a Bartlett HAC estimate at these sample sizes; Ledoit and Wolf
+  recommend a prewhitened kernel, which this implementation does not use. The p-values
+  near 0.05 (blend 0.047, LW-cc 0.042) should therefore be read as weaker than stated.
+  The Holm-adjusted 0.032 for the average of 1–4 is borderline rather than firm.
+- **Power.** For a true volatility ratio of 0.978 (the average of 1–4), the variance
+  test rejects in 31% of samples; at 0.968 (the blend) in 49%. The study could easily
+  miss effects of this size, which supports reading "not significant" as weak evidence
+  rather than proof of equivalence.
+
+**Effect on the conclusion.** None of these checks changes the conclusion. If
+anything, the over-sized tests make the few significant results weaker, which
+strengthens the decision to keep sample covariance as the default.
+
 ## Conclusion
 
 On this dataset and test period, **no alternative covariance estimator gives a

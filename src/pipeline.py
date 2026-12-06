@@ -10,6 +10,7 @@ import pandas as pd
 from numpy.typing import ArrayLike
 
 from src.config import (
+    COVARIANCE_ESTIMATOR,
     FRONTIER_POINTS,
     RAW_PRICES_PATH,
     RISK_FREE_RATE,
@@ -32,6 +33,7 @@ from src.returns import (
     calculate_covariance_matrices,
     calculate_daily_returns,
     calculate_expected_returns,
+    ledoit_wolf_constant_correlation,
 )
 
 
@@ -72,6 +74,8 @@ class MPTAnalysisResult:
     gmv_portfolio: PortfolioResult
     maximum_sharpe_portfolio: PortfolioResult
     efficient_frontier: tuple[EfficientFrontierPoint, ...]
+    covariance_estimator: str = "sample"
+    covariance_shrinkage: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert the complete result to a JSON-serializable dictionary."""
@@ -106,6 +110,11 @@ class MPTAnalysisResult:
             for point in self.efficient_frontier
         ]
 
+        metadata_extra: dict[str, Any] = {}
+        if self.covariance_estimator != "sample":
+            # Recorded only for the opt-in, so the default contract is byte-identical.
+            metadata_extra = {"covariance_estimator": self.covariance_estimator,
+                              "covariance_shrinkage": self.covariance_shrinkage}
         return {
             "metadata": {
                 "dataset_path": str(self.dataset_path),
@@ -122,6 +131,7 @@ class MPTAnalysisResult:
                     "long_only": True,
                     "leverage_allowed": False,
                 },
+                **metadata_extra,
             },
             "annual_expected_returns": expected_returns,
             "annual_covariance": covariance,
@@ -133,12 +143,18 @@ class MPTAnalysisResult:
         }
 
 
-def run_mpt_analysis() -> MPTAnalysisResult:
-    """Run the local-data MPT workflow and return structured results."""
+def run_mpt_analysis(covariance_estimator: str = COVARIANCE_ESTIMATOR) -> MPTAnalysisResult:
+    """Run the local-data MPT workflow and return structured results.
+
+    covariance_estimator defaults to the baseline sample covariance; pass
+    "ledoit_wolf_cc" to opt in to shrinkage (recorded in metadata).
+    """
     prices = load_stock_prices()
     daily_returns = calculate_daily_returns(prices)
     _, annual_expected_returns = calculate_expected_returns(daily_returns)
-    _, annual_covariance = calculate_covariance_matrices(daily_returns)
+    _, annual_covariance = calculate_covariance_matrices(daily_returns, estimator=covariance_estimator)
+    shrinkage = (ledoit_wolf_constant_correlation(daily_returns)[1]
+                 if covariance_estimator == "ledoit_wolf_cc" else None)
 
     gmv_optimization = optimize_global_minimum_variance(annual_covariance)
     maximum_sharpe_optimization = optimize_maximum_sharpe_ratio(
@@ -177,6 +193,8 @@ def run_mpt_analysis() -> MPTAnalysisResult:
             annual_covariance,
         ),
         efficient_frontier=tuple(frontier),
+        covariance_estimator=covariance_estimator,
+        covariance_shrinkage=shrinkage,
     )
 
 

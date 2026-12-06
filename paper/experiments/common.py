@@ -66,7 +66,7 @@ def set_style() -> None:
 # --------------------------------------------------------------------------
 
 def sample_cov(r: np.ndarray) -> np.ndarray:
-    """Sample covariance with N-1 denominator (identical to pandas .cov())."""
+    """Sample covariance with N-1 denominator (equals pandas .cov() up to float rounding)."""
     return np.cov(r, rowvar=False, ddof=1)
 
 
