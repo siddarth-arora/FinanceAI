@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from src.config import TRADING_DAYS
+from src.config import COVARIANCE_ESTIMATORS, TRADING_DAYS
 from src.data_loader import load_stock_prices
 
 
@@ -46,19 +46,78 @@ def calculate_expected_returns(
 def calculate_covariance_matrices(
     daily_returns: pd.DataFrame,
     trading_days: int = TRADING_DAYS,
+    *,
+    estimator: str = "sample",
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Calculate daily and annual sample covariance matrices."""
+    """Calculate daily and annual covariance matrices.
+
+    The default "sample" estimator is the baseline contract (pandas cov(), N - 1).
+    "ledoit_wolf_cc" is an opt-in shrinkage estimator; see
+    ledoit_wolf_constant_correlation().
+    """
     _validate_daily_returns(daily_returns)
     _validate_trading_days(trading_days)
+    if estimator not in COVARIANCE_ESTIMATORS:
+        raise ValueError(f"Unknown covariance estimator {estimator!r}; expected one of {COVARIANCE_ESTIMATORS}.")
 
-    # Pandas cov() uses the sample covariance denominator N - 1 by default.
-    daily_covariance = daily_returns.cov()
+    if estimator == "sample":
+        # Pandas cov() uses the sample covariance denominator N - 1 by default.
+        daily_covariance = daily_returns.cov()
+    else:
+        daily_covariance, _ = ledoit_wolf_constant_correlation(daily_returns)
     annual_covariance = daily_covariance * trading_days
 
     if not np.isfinite(annual_covariance.to_numpy()).all():
         raise ValueError("Calculated covariance matrix contains non-finite values.")
 
     return daily_covariance, annual_covariance
+
+
+def ledoit_wolf_constant_correlation(daily_returns: pd.DataFrame) -> tuple[pd.DataFrame, float]:
+    """Ledoit-Wolf shrinkage of the daily covariance towards constant correlation.
+
+    Ledoit and Wolf, "Honey, I Shrunk the Sample Covariance Matrix" (2004),
+    closed form as in the authors' covCor reference code. The target keeps each
+    sample variance and sets every correlation to the average sample correlation.
+    The estimate is rescaled to the N - 1 convention so its level is comparable
+    with the sample covariance. Returns (daily covariance, shrinkage intensity in
+    [0, 1]). The result must be finite, symmetric and positive semidefinite; it
+    is checked, never repaired.
+    """
+    _validate_daily_returns(daily_returns)
+    x_raw = daily_returns.to_numpy(dtype=float)
+    n, p = x_raw.shape
+    if n < 2 or p < 2:
+        raise ValueError("Ledoit-Wolf shrinkage needs at least two observations and two assets.")
+    x = x_raw - x_raw.mean(axis=0)
+    s = x.T @ x / n
+    variances = np.diag(s).copy()
+    if np.any(variances <= 1e-12 * variances.max()):  # constant series (up to float rounding)
+        raise ValueError("Every asset must have positive return variance.")
+    sd = np.sqrt(variances)
+    r_bar = ((s / np.outer(sd, sd)).sum() - p) / (p * (p - 1))
+    target = r_bar * np.outer(sd, sd)
+    np.fill_diagonal(target, variances)
+
+    squared = x ** 2
+    pi_matrix = squared.T @ squared / n - s ** 2
+    theta = (x ** 3).T @ x / n - variances[:, None] * s
+    np.fill_diagonal(theta, 0.0)
+    rho = np.trace(pi_matrix) + r_bar * np.sum(np.outer(1 / sd, sd) * theta)
+    gamma = np.sum((s - target) ** 2)
+    kappa = (pi_matrix.sum() - rho) / gamma if gamma > 0 else np.inf
+    intensity = float(np.clip(kappa / n, 0.0, 1.0))
+    shrunk = (intensity * target + (1 - intensity) * s) * n / (n - 1)
+
+    if not np.isfinite(shrunk).all():
+        raise ValueError("Shrunk covariance contains non-finite values.")
+    if not np.allclose(shrunk, shrunk.T, rtol=0, atol=1e-15 * np.abs(shrunk).max()):
+        raise ValueError("Shrunk covariance is not symmetric.")
+    eigenvalues = np.linalg.eigvalsh((shrunk + shrunk.T) / 2)
+    if eigenvalues[0] < -1e-12 * eigenvalues[-1]:
+        raise ValueError("Shrunk covariance is not positive semidefinite.")
+    columns = daily_returns.columns
+    return pd.DataFrame(shrunk, index=columns, columns=columns), intensity
 
 
 def _validate_daily_returns(daily_returns: pd.DataFrame) -> None:

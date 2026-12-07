@@ -1,0 +1,85 @@
+{
+ "seed": 11,
+ "formulas": {
+  "lw_cc_max_abs_diff": 1.3552527156068805e-19,
+  "lw_cc_delta_diff": 0.0,
+  "lw_identity_max_abs_diff": 2.710505431213761e-20,
+  "lw_identity_delta_diff": 4.163336342344337e-17,
+  "sample_cov_vs_pandas_max_rel_diff": 6.635058275214334e-17,
+  "ewma_max_abs_diff": 4.0657581468206416e-20,
+  "ewma_weights_sum": 1.0,
+  "dm_lag0_equals_one_sample_t_test": true,
+  "qlike_zero_at_truth": 0.0,
+  "qlike_min_positive": 1.2417132929654073e-05,
+  "qlike_expected_loss_minimised_at_mean": 1.0,
+  "realised_mean": 0.9985884845290586
+ },
+ "lookahead": {
+  "estimates_use_only_data_before_t": true,
+  "max_rel_diff_future_poisoned": 1.0289932784724361e-15,
+  "max_rel_diff_copy_only": 1.0289932784724361e-15,
+  "alpha_uses_only_completed_holds": true,
+  "validation_rebalances": 12,
+  "test_rebalances": 24,
+  "last_validation_hold_end": "2024-01-05",
+  "first_test_rebalance": "2024-01-08",
+  "validation_holds_end_before_test": true,
+  "realised_variance_window": "r[t : t+21] (evaluation only, after the estimate)"
+ },
+ "dm_size": [
+  {
+   "reps": 20000,
+   "T": 24,
+   "forecast_error_persistence": 0.0,
+   "rejection_rate_0.05": 0.0638,
+   "rejection_rate_0.10": 0.122,
+   "mc_se_at_0.05": 0.0015
+  },
+  {
+   "reps": 20000,
+   "T": 24,
+   "forecast_error_persistence": 0.5,
+   "rejection_rate_0.05": 0.0722,
+   "rejection_rate_0.10": 0.1411,
+   "mc_se_at_0.05": 0.0015
+  }
+ ],
+ "lw_variance_test": [
+  {
+   "reps": 500,
+   "draws": 499,
+   "T": 498,
+   "true_vol_ratio": 1.0,
+   "correlation": 0.98,
+   "rejection_rate_0.05": 0.066,
+   "mc_se": 0.0112
+  },
+  {
+   "reps": 500,
+   "draws": 499,
+   "T": 498,
+   "true_vol_ratio": 1.0,
+   "correlation": 0.8,
+   "rejection_rate_0.05": 0.072,
+   "mc_se": 0.0117
+  },
+  {
+   "reps": 300,
+   "draws": 499,
+   "T": 498,
+   "true_vol_ratio": 0.978,
+   "correlation": 0.98,
+   "rejection_rate_0.05": 0.3067,
+   "mc_se": 0.0312
+  },
+  {
+   "reps": 300,
+   "draws": 499,
+   "T": 498,
+   "true_vol_ratio": 0.968,
+   "correlation": 0.98,
+   "rejection_rate_0.05": 0.49,
+   "mc_se": 0.0394
+  }
+ ]
+}

@@ -32,7 +32,9 @@ Unless a human explicitly approves and documents a change:
 
 - Use simple percentage returns, not log returns.
 - Estimate expected returns using historical arithmetic daily means.
-- Estimate covariance using historical daily sample covariance.
+- Estimate covariance using historical daily sample covariance. The only approved
+  alternative is the documented opt-in `covariance_estimator="ledoit_wolf_cc"`;
+  it must never become the default silently.
 - Annualize both using 252 trading days.
 - Require weights to sum to 1.
 - Require every weight to remain between 0 and 1.

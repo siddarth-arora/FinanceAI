@@ -24,6 +24,13 @@ END_DATE = "2026-01-01"
 
 TRADING_DAYS = 252
 RISK_FREE_RATE = 0.04
+
+# Covariance estimator. "sample" (N - 1 sample covariance) is the documented
+# baseline contract. "ledoit_wolf_cc" (Ledoit-Wolf shrinkage towards constant
+# correlation) is an explicit opt-in; on the frozen dataset it changed no result
+# reliably (paper/results/covariance_study.md) and shrinks by about 3-11%.
+COVARIANCE_ESTIMATOR = "sample"
+COVARIANCE_ESTIMATORS = ("sample", "ledoit_wolf_cc")
 FRONTIER_POINTS = 50
 
 RAW_PRICES_PATH = PROJECT_ROOT / "data" / "raw" / "stock_prices.parquet"

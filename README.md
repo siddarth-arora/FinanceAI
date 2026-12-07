@@ -59,7 +59,7 @@ Not implemented:
 - Black-Litterman or CAPM return estimation
 - Random/Monte Carlo portfolio simulation
 - Short selling or leverage
-- Advanced covariance estimators
+- Advanced covariance estimators as a default (one opt-in exists; see below)
 
 ## Architecture
 
@@ -213,7 +213,7 @@ return than GMV.
 | Price field | Auto-adjusted close | Accounts for splits and dividend adjustments |
 | Return type | Simple percentage return | Log returns are not used |
 | Expected return | Historical arithmetic mean | Not a forecast |
-| Covariance | Historical sample covariance | Pandas uses the N-1 denominator |
+| Covariance | Historical sample covariance | Pandas uses the N-1 denominator. Opt-in alternative: `run_mpt_analysis(covariance_estimator="ledoit_wolf_cc")` |
 | Trading days | 252 | Annualization factor |
 | Risk-free rate | 0.04 annually | Experimental Sharpe-ratio configuration |
 | Weight sum | 1 | All capital is allocated |
@@ -576,6 +576,33 @@ Tests use synthetic data; the CLI commands and the JSON contract check use
 the frozen local Parquet file. They do not download or regenerate it. Continue
 development on `feature/ai-agentic-features` with a focused, validated commit for
 each step. Implementation boundaries are documented in [AGENTS.md](AGENTS.md).
+
+## Opt-in covariance shrinkage
+
+The baseline always uses sample covariance. Ledoit-Wolf shrinkage towards a
+constant-correlation target is available as an explicit opt-in:
+
+```python
+from src.pipeline import run_mpt_analysis
+
+payload = run_mpt_analysis(covariance_estimator="ledoit_wolf_cc").to_dict()
+payload["metadata"]["covariance_estimator"]   # "ledoit_wolf_cc"
+payload["metadata"]["covariance_shrinkage"]   # intensity in [0, 1]
+```
+
+- **Current assumption:** sample covariance (N−1), unchanged and still the default.
+  The default payload is byte-identical to before; the two metadata keys appear
+  only for the opt-in.
+- **Proposed alternative and its effect:** keeps each asset's variance and pulls
+  every correlation towards the average correlation. On the frozen dataset the
+  intensity is 2.7%: GMV volatility moves from 12.48% to 12.51%, and 0.5% (GMV) and
+  1.1% (Maximum Sharpe) of the weights shift. Expected returns are unaffected.
+- **Evidence:** the walk-forward study (`paper/results/covariance_study.md`, with
+  its verification section) found no reliable improvement over sample covariance.
+  The option exists for robustness on larger universes, not for a gain shown here.
+- **Dataset:** no regeneration is needed.
+- **Scope:** the CLI, agent, API and dashboard still use the default; nothing calls
+  the opt-in yet.
 
 ## Reproducibility and limitations
 
