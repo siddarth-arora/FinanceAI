@@ -36,7 +36,8 @@ git diff --check
 - `agent/provider.py`: Groq Responses adapter, at most two requests per explanation; the model returns fact IDs only, never prose.
 - `agent/guardrails.py`: validates the plan and the exact rendered text.
 - `agent/graph.py`: `run_agent()` orchestration (LangGraph if installed, otherwise sequential); the single entry point for consumers.
-- `agent/news.py`: provider interface, sanitiser and offline default. No live provider exists yet.
+- `agent/news.py`: provider interface, sanitiser and offline default for the explainer.
+- `review/`: multi-agent portfolio review behind `POST /api/portfolio-review` (LangGraph; Alpaca news and `ChatGroq` stages are opt-in). Benchmark: `python -m benchmarks.portfolio_review`.
 
 ## Conventions and gotchas
 
