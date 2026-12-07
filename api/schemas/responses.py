@@ -12,6 +12,7 @@ class HealthResponse(BaseModel):
     dataset_loaded: bool
     llm_configured: bool
     plans_enabled: bool
+    news_configured: bool
 
 
 class MetadataResponse(Metadata):

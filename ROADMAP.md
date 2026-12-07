@@ -516,3 +516,21 @@ The next milestone is Phase 4: the API service; no API or GUI is implemented yet
   preferences, previous output is unchanged (`buckets` is `None`).
 - Next: a live news provider, natural-language needs parsed into `Preferences`
   through a strict schema, then the API (`POST /buckets`, `POST /explain`) and GUI.
+
+### Multi-agent portfolio review (`review/`)
+
+Delivered: `POST /api/portfolio-review` (LangGraph selection → risk ∥ news →
+synthesis → validator), Alpaca news adapter (opt-in, unverified terms, live-checked
+with paper keys), two optional Groq structured stages through LangChain's
+`ChatGroq` with Python validation, Explainer "Portfolio review" tab, and a 40-case
+benchmark with offline CI gates. `h02` is fixed (same-looking profiles route to a
+comparison; a clarification keeps every option's warnings). Model-mode results on
+`openai/gpt-oss-120b`: dev 10/10, held-out 19/30 with zero hard-gate violations
+(README, "Benchmark").
+
+Next: make a news question that has no usable news `partial` rather than
+`answered` (a deterministic validator rule); address the other held-out model
+misses (overview plans, amount without budget, unmeetable limits, personal-advice
+questions); write fresh held-out cases (`cases-v2`) before claiming any of these
+fixes; review Alpaca's content-use terms before showing news publicly; upgrade
+Next.js 16.4.0 (the build reports a known security advisory).

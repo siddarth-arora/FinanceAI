@@ -37,3 +37,4 @@ gui/node_modules/
 gui/.next/
 gui/out/
 gui/next-env.d.ts
+benchmarks/portfolio_review/results/

@@ -12,8 +12,10 @@ router = APIRouter(tags=["meta"])
 
 @router.get("/health", response_model=HealthResponse)
 def health(request: Request):
+    runtime = getattr(request.app.state, "review", None)
     return {"status": "ok", "dataset_loaded": getattr(request.app.state, "analysis", None) is not None,
-            "llm_configured": llm_configured(), "plans_enabled": request.app.state.engine is not None}
+            "llm_configured": llm_configured(), "plans_enabled": request.app.state.engine is not None,
+            "news_configured": runtime is not None and runtime.news_provider is not None}
 
 
 @router.get("/metadata", response_model=MetadataResponse)

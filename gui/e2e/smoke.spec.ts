@@ -77,9 +77,20 @@ test("portfolio tabs render holdings, comparison and the universe", async ({ pag
 
 test("explainer generates a deterministic overview offline", async ({ page }) => {
   await page.goto("/explainer");
+  await page.getByRole("tab", { name: "Quick explain" }).click();
   await page.getByRole("button", { name: "Generate overview" }).click();
   await expect(page.getByText("Deterministic (offline)")).toBeVisible();
   await expect(page.getByText(/Figures are historical in-sample estimates/).first()).toBeVisible();
+});
+
+test("portfolio review runs offline with news and AI off", async ({ page }) => {
+  await page.goto("/explainer");
+  await page.getByLabel("Question (optional)").fill("Which is less volatile, Conservative or Growth?");
+  await page.getByRole("button", { name: "Run review" }).click();
+  await expect(page.getByText("Question answered")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Why this portfolio" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Historical risk" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Recent news" }).getByText("not_requested")).toBeVisible();
 });
 
 test("mobile layout has no horizontal scroll and a working menu @mobile", async ({ page }) => {

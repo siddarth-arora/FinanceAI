@@ -113,6 +113,15 @@ adds must be labelled with its method (the simulation is hindsight, not a
 forecast or backtest). `gui/` formats API values only and performs no
 financial calculations.
 
+`review/` is the multi-agent portfolio review behind `POST /api/portfolio-review`.
+It may import `src`, `agent` and `analytics`; only `api/` imports it. It selects
+existing frontier points through the agent selectors, never alters weights or
+metrics, and its validator re-checks candidates and allocations against a fresh
+deterministic selection. News (opt-in `include_news`) and Groq stages (opt-in
+`use_llm`, called through LangChain's `ChatGroq` from `langchain-groq` with a
+strict JSON schema at temperature 0) degrade only their own sections; never fetch article or
+model-supplied URLs, and never send credentials, links or local paths to a model.
+
 ## Downstream implementation status and handoff
 
 `agent/` contains deterministic profiles, fractional allocation, read-only tools,

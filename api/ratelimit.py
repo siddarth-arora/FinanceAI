@@ -15,11 +15,13 @@ class LlmLimiter:
     the handler rather than by a route decorator. Offline calls are never limited.
     """
 
-    def __init__(self, rate: str):
+    def __init__(self, rate: str, namespace: str = "explain-llm",
+                 message: str = "Too many AI explanation requests; try again in a minute."):
         self._item = parse(rate)
         self._limiter = MovingWindowRateLimiter(MemoryStorage())
+        self._namespace, self._message = namespace, message
 
     def check(self, request: Request) -> None:
         client = request.client.host if request.client else "unknown"
-        if not self._limiter.hit(self._item, "explain-llm", client):
-            raise RateLimited("Too many AI explanation requests; try again in a minute.")
+        if not self._limiter.hit(self._item, self._namespace, client):
+            raise RateLimited(self._message)

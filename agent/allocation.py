@@ -93,13 +93,57 @@ def allocate_amount(
     if profile_name not in ("low", "medium", "high"):
         raise ValueError("Profile must be low, medium, or high.")
     profile = select_profiles(payload)[profile_name]
-    # A binary64 weight's decimal string can reach 324 fractional places.
-    # This covers exact products and sums, independent of the caller's context.
-    with localcontext() as context:
-        context.prec = 400 + len(str(len(profile.weights)))
-        targets = {
-            ticker: value * Decimal(str(weight))
-            for ticker, weight in profile.weights.items()
-        }
-        residual = value - sum(targets.values(), Decimal(0))
+    targets, residual = exact_targets(value, profile.weights)
     return AllocationResult(value, currency, profile, targets, residual)
+
+
+def exact_targets(value: Decimal, weights: dict[str, float]) -> tuple[dict[str, Decimal], Decimal]:
+    """Exact budget x weight per ticker and the weight-sum residual.
+
+    Shared by every allocation path so the money calculation exists once. Each
+    product uses the full round-trip string of the binary64 weight; a binary64
+    weight's decimal string can reach 324 fractional places, so the precision
+    covers exact products and sums independent of the caller's context.
+    """
+    with localcontext() as context:
+        context.prec = 400 + len(str(len(weights)))
+        targets = {ticker: value * Decimal(str(weight)) for ticker, weight in weights.items()}
+        residual = value - sum(targets.values(), Decimal(0))
+    return targets, residual
+
+
+def allocate_frontier_point(
+    amount: str | int | float | Decimal,
+    currency: str,
+    payload: dict[str, Any],
+    frontier_index: int,
+    *,
+    hide_dust: bool = False,
+) -> dict[str, Any]:
+    """Allocate to a validated frontier point (e.g. a preference-based bucket).
+
+    The weights come from the payload through AnalysisTools, whose constructor
+    re-validates every frontier point's metrics against its weights; the caller
+    never supplies weights. Money uses the same exact_targets() and display
+    reconciliation as allocate_amount().
+    """
+    from agent.tools import AnalysisTools
+
+    value, currency = validate_allocation_input(amount, currency)
+    point = AnalysisTools(payload).get_frontier_point(frontier_index)
+    targets, residual = exact_targets(value, point["weights"])
+    return {
+        "mode": "fractional",
+        "amount": format(value, "f"),
+        "currency": currency,
+        "frontier_index": frontier_index,
+        "weights": dict(point["weights"]),
+        "target_amounts": {ticker: format(target, "f") for ticker, target in targets.items()},
+        "numerical_residual": format(residual, "f"),
+        "display": format_allocation_display(value, targets, hide_dust=hide_dust),
+        "notice": (
+            "Target monetary allocations only; no trades, share counts, "
+            "live prices, or currency conversion. Portfolio metrics describe "
+            "the unchanged target weights."
+        ),
+    }

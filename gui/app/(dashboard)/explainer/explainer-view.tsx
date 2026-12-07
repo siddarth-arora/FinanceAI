@@ -6,12 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { PageSkeleton } from "@/components/common/blocks";
 import { PageHeader } from "@/components/shell/page-header";
-import { Badge, Button, Card, CardHeader, EmptyState, ErrorCard, Footnote, Note, Select, Switch } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, EmptyState, ErrorCard, Footnote, Note, Select, Switch, Tabs } from "@/components/ui/primitives";
 import { ApiError, type Schemas } from "@/lib/api/client";
 import { useExplain, useHealth, type ExplainParams } from "@/lib/api/queries";
 import { isValidAmount, money, type Currency } from "@/lib/format";
 import { EMPHASIS_LABELS, FALLBACK_TEXT, PROFILE_LABELS, PROFILE_NAMES, type Emphasis, type ProfileName } from "@/lib/labels";
 import { useSettings, useSettingsHydrated } from "@/lib/store/settings";
+import { ReviewPanel } from "./review-panel";
 
 const SUGGESTIONS = [
   "What is Modern Portfolio Theory?",
@@ -135,6 +136,7 @@ function ExplainerBody() {
   const [emphasis, setEmphasis] = useState<Emphasis | "">("");
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [tab, setTab] = useState<"review" | "explain">(() => (params.get("tab") === "explain" ? "explain" : "review"));
   const nextId = useRef(1);
   const controller = useRef<AbortController | null>(null);
   const pending = turns.some((turn) => !turn.result && turn.error === undefined);
@@ -160,6 +162,10 @@ function ExplainerBody() {
   return (
     <>
       <PageHeader title="AI Explainer" subtitle="Ask about the historical profiles. Answers are assembled from verified facts — never forecasts or advice." />
+      <div className="mb-5">
+        <Tabs value={tab} onChange={setTab} tabs={[{ value: "review", label: "Portfolio review" }, { value: "explain", label: "Quick explain" }]} />
+      </div>
+      {tab === "review" ? <ReviewPanel amount={amount} currency={currency} initialProfile={profile} /> : (
       <div className="grid gap-5 xl:grid-cols-[minmax(300px,1fr)_minmax(0,2.4fr)]">
         <div className="space-y-5">
           <Card>
@@ -225,6 +231,7 @@ function ExplainerBody() {
           ) : turns.map((turn) => <AnswerCard key={turn.id} turn={turn} />)}
         </div>
       </div>
+      )}
     </>
   );
 }

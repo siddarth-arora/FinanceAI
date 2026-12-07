@@ -10,7 +10,8 @@ from api.config import ApiSettings
 from api.db import create_db_engine
 from api.errors import register_error_handlers
 from api.ratelimit import LlmLimiter
-from api.routers import allocation, explain, frontier, meta, performance, plans, profiles, universe
+from api.routers import allocation, explain, frontier, meta, performance, plans, profiles, review, universe
+from api.runtime import ReviewRuntime, build_review_runtime
 from api.state import AnalysisState, load_state
 
 
@@ -18,7 +19,8 @@ FROZEN_GET_PREFIXES = ("/api/metadata", "/api/universe", "/api/frontier", "/api/
 
 
 def create_app(state_loader: Callable[[], AnalysisState] = load_state,
-               settings: ApiSettings | None = None) -> FastAPI:
+               settings: ApiSettings | None = None,
+               review_runtime: ReviewRuntime | None = None) -> FastAPI:
     settings = settings or ApiSettings()
 
     @asynccontextmanager
@@ -27,11 +29,18 @@ def create_app(state_loader: Callable[[], AnalysisState] = load_state,
         app.state.analysis = state_loader()
         app.state.engine = create_db_engine(settings.database_url) if settings.enable_plans else None
         app.state.llm_limiter = LlmLimiter(settings.explain_llm_rate_limit)
+        app.state.review_llm_limiter = LlmLimiter(settings.explain_llm_rate_limit, "review-llm",
+                                                  "Too many AI review requests; try again in a minute.")
+        app.state.news_limiter = LlmLimiter(settings.news_rate_limit, "review-news",
+                                            "Too many news requests; try again in a minute.")
+        app.state.review = review_runtime or build_review_runtime(settings)
+        app.state.settings = settings
         try:
             yield
         finally:
             if app.state.engine is not None:
                 app.state.engine.dispose()
+            app.state.review.close()
 
     app = FastAPI(title="FinanceAI API", version="0.1.0", lifespan=lifespan,
                   description="Historical in-sample MPT analysis over a frozen dataset. "
@@ -49,7 +58,7 @@ def create_app(state_loader: Callable[[], AnalysisState] = load_state,
         return response
 
     register_error_handlers(app)
-    routers = [meta, universe, frontier, profiles, performance, allocation, explain]
+    routers = [meta, universe, frontier, profiles, performance, allocation, explain, review]
     if settings.enable_plans:
         routers.append(plans)
     for module in routers:

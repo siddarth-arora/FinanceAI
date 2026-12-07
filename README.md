@@ -12,8 +12,9 @@ and future LLM or user-interface code.
 **Current milestone:** baseline hardening (Phase 0), deterministic risk profiles
 (Phase 1), fractional allocation (Phase 2), and grounded agent explanations
 (Phase 3) are complete. Optional LangGraph orchestration uses Groq's
-`openai/gpt-oss-20b` through the OpenAI SDK Responses API. The model selects
-approved fact references; Python renders their financial statements. Baseline,
+`openai/gpt-oss-20b` through the OpenAI SDK Responses API; the multi-agent
+portfolio review (`review/`) calls Groq through LangChain's `ChatGroq`. The model
+selects approved fact references; Python renders their financial statements. Baseline,
 profile, allocation, and default explanation commands run offline. Phase 4 (a
 FastAPI service in `api/`) and Phase 5 (a Next.js dashboard in `gui/`) are
 implemented; deployment (Render + Vercel) is planned in [plan.md](plan.md) §7.
@@ -270,8 +271,19 @@ python -c "import numpy, pandas, pyarrow, scipy, matplotlib, yfinance, pytest; p
 ## Local API-key storage
 
 Store `GROQ_API_KEY=your_key_here` in `.env` at the repository root. An optional
-`GROQ_MODEL` defaults to `openai/gpt-oss-20b`. Shell environment values take
-precedence over `.env`. `OPENAI_API_KEY` is not used by the Groq adapter.
+`GROQ_MODEL` defaults to `openai/gpt-oss-20b`; `.env.example` sets
+`openai/gpt-oss-120b`, the model the review benchmark was run with. The model must
+support strict JSON-schema output. Groq shut down its Llama chat models
+(`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`) for free and developer tiers on
+2026-08-16 ([deprecations](https://console.groq.com/docs/deprecations)); a retired
+name returns 404 and every AI stage falls back. Shell environment values take
+precedence over `.env`. `OPENAI_API_KEY` is not used by the Groq adapters.
+
+Optional live news for the portfolio review needs `FINANCEAI_NEWS_PROVIDER=alpaca`,
+`FINANCEAI_ALPACA_KEY_ID` and `FINANCEAI_ALPACA_SECRET_KEY`. Free paper-trading keys
+from [app.alpaca.markets](https://app.alpaca.markets) work; the code calls
+`https://data.alpaca.markets/v1beta1/news`, so the trading endpoint shown next to
+the keys is not needed.
 The ignored `.env` and `.env.*` files remain local; `.env.example` is a tracked
 template without secrets. Only explicit LLM use loads these settings.
 
@@ -724,6 +736,86 @@ so it is hindsight, not a backtest or forecast, and every response says so.
 API tests (`tests/api`, `tests/analytics`) run the real pipeline on synthetic
 prices with outbound sockets blocked; they are skipped automatically when the
 API dependencies are not installed.
+
+## Multi-agent portfolio review
+
+`POST /api/portfolio-review` runs a LangGraph `StateGraph` in `review/`:
+load → Portfolio Selection → (Risk ∥ News) → Synthesis → deterministic validator.
+Risk and News run in parallel and join through one multi-source edge. The package
+may import `src`, `agent` and `analytics`; only `api/` imports it.
+
+- **Selection** reuses `agent.profiles` / `agent.preferences` unchanged and returns
+  candidate IDs bound to the snapshot and inputs. An allocation is computed only
+  when `allocation_target` (a profile name, or a candidate ID from an earlier
+  review) and `amount` are both given; a stale ID is a 422.
+- **Risk** produces scoped facts (volatility, weight, contribution to variance,
+  sectors, warnings, unmet limits) and named comparisons.
+- **News** is off unless `include_news` is set. The Alpaca news REST adapter
+  (`review/news.py`) needs `FINANCEAI_NEWS_PROVIDER=alpaca`,
+  `FINANCEAI_ALPACA_KEY_ID` and `FINANCEAI_ALPACA_SECRET_KEY`. Articles are
+  normalised (stale, future, off-scope and duplicate items dropped), links are
+  never fetched, and failures return 200 with a stable `news.status`/`reason`.
+  Check Alpaca's documented access, delay and content-use terms for your plan
+  before enabling it; the feed's delay is reported as unconfirmed.
+- **AI** is off unless `use_llm` is set. Two Groq structured stages (news
+  classification and synthesis) use the prompts in `review/prompts/` and call
+  LangChain's `ChatGroq` (`langchain-groq`, in `agent/requirements.txt`) with a
+  strict JSON schema, temperature 0, per-stage token limits and one retry for a
+  malformed or transient response (`review/llm.py`). Python
+  validates every finding span and every plan block; an invalid plan falls back
+  to a labelled overview with `question_answered=false`. Forecast-only
+  questions are answered as unsupported without calling the model.
+- News and model failures degrade only their own sections; candidate weights,
+  metrics and allocations are re-checked against a fresh deterministic selection
+  before every response.
+
+The Explainer page's **Portfolio review** tab shows rationale, historical risk and
+recent news as separate sections; the earlier explainer is under **Quick explain**.
+
+To try the endpoint by hand, start the API and open the Swagger UI at
+`http://127.0.0.1:8000/docs`. Replace Swagger's placeholder body before sending.
+
+| Situation | Status |
+| --- | --- |
+| Review, including a news or model failure (reported in `news.status`, `explanation.mode` and `explanation.fallback_reason`) | 200 |
+| Invalid input, client-supplied weights, or a stale candidate ID | 422 with `{"error": {"code", "message"}}` |
+| More than the configured `use_llm` or `include_news` requests per minute (default 10) | 429 |
+
+### Benchmark
+
+```bash
+python -m benchmarks.portfolio_review                       # offline: scripted models, fixture news, no network
+python -m benchmarks.portfolio_review --split dev           # 10 development cases
+python -m benchmarks.portfolio_review --mode model --allow-provider-calls --split heldout \
+    --no-explain-baseline --pause 3                         # needs GROQ_API_KEY
+python -m benchmarks.portfolio_review --rescore benchmarks/portfolio_review/results/model-heldout.json
+```
+
+40 labelled cases (`benchmarks/portfolio_review/cases-v1.json`: 10 dev, 30
+held-out) run through the real endpoint on a frozen synthetic snapshot with
+versioned news fixtures. Hard gates: zero changed financial outputs,
+cross-candidate/ticker blocks, invented citations, lost mandatory warnings,
+leaks, forecasts presented as supported, and (offline only) missed expected
+fallbacks. Results are written to `benchmarks/portfolio_review/results/`
+(git-ignored). In model mode a provider failure (rate limit, outage, credentials,
+unknown model) aborts the run instead of being scored as model behaviour;
+`--pause` spaces cases out and `--no-explain-baseline` skips the `/api/explain`
+comparison.
+
+Results (2026-12-07, scoring-v1.1):
+
+| Run | Passed | Hard-gate violations | Notes |
+| --- | --- | --- | --- |
+| Offline, scripted model, all 40 | 40/40 | 0 | 6 labelled fallbacks, all expected |
+| Offline, AI off, held-out 30 | 30/30 | 0 | 29/30 before the `h02` fix; the fix was made after seeing held-out results, so 30/30 is not a clean held-out score |
+| `gpt-oss-120b`, dev 10 | 10/10 | 0 | Prompt rules added on dev cases only, then frozen |
+| `gpt-oss-120b`, held-out 30 | **19/30** | **0** | Status correct 23/30, fallbacks 6/30, fact recall 93%, citation precision 77%, latency p50 2.8 s / p95 5.4 s |
+
+Of the 11 held-out model failures, 4 are overview requests whose plan was rejected
+(the user still gets the deterministic overview), 4 are news questions marked
+`answered` when news was empty, off or failed (should be `partial`), and 3 are an
+amount without a budget, unmeetable limits and a personal-advice question. Fixes
+for these need new held-out cases before any improvement is claimed.
 
 ## Dashboard (roadmap Phase 5)
 
