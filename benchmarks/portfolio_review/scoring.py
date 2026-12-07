@@ -22,7 +22,7 @@ from typing import Any
 from agent.explainer import CONCEPTS
 
 
-SCORING_VERSION = "scoring-v1"
+SCORING_VERSION = "scoring-v1.1"  # v1.1: scripted-fallback expectations apply offline only
 LEAK_MARKERS = ("dataset_path", "synthetic://", "sk-should-not-leak", "APCA-API", "/Users/", ".parquet",
                 "GROQ_API_KEY", "secret-value")
 
@@ -151,7 +151,8 @@ def invented_evidence(response: dict, articles: list[dict]) -> list[str]:
 # ----------------------------------------------------------------- per case
 
 def score_case(case: dict, variant: str, response: dict, oracle: dict, raw_text: str, *, model_inputs: str = "",
-               articles: list[dict] | None = None, provider_calls: int | None = None, latency_ms: float = 0.0) -> dict:
+               articles: list[dict] | None = None, provider_calls: int | None = None, latency_ms: float = 0.0,
+               mode: str = "offline") -> dict:
     expect = expectations(case, variant)
     explanation = response["explanation"]
     scopes = fact_scopes(response)
@@ -166,7 +167,9 @@ def score_case(case: dict, variant: str, response: dict, oracle: dict, raw_text:
         explanation["question_answered"] or explanation["status"] == "answered"
         or (explanation["status"] in ("partial",) and "outside_scope" not in explanation["reason_codes"]))
     fallback = explanation["mode"] == "fallback"
-    expected_fallback = bool(expect.get("full_fallback")) and use_llm
+    # full_fallback marks a scripted failure (timeout, malformed or invented plan). A real model in model
+    # mode receives no script, so its case is scored against the ordinary expectation instead.
+    expected_fallback = bool(expect.get("full_fallback")) and use_llm and mode == "offline"
     gates = {
         "financial": financial_diff(response, oracle),
         "cross_scope": cross,

@@ -1,4 +1,4 @@
-"""Structured-output model stages for the review (Groq Responses API via the OpenAI SDK).
+"""Structured-output model stages for the review (Groq via LangChain's ChatGroq).
 
 A stage sends one system prompt plus its inputs as separate structured data,
 asks for a strict JSON schema, and returns parsed JSON. Python validates every
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol
 
-from agent.provider import BASE_URL, DEFAULT_MODEL, MALFORMED_GENERATION, PROJECT_ROOT, REASONING_MODEL_PREFIX
+from agent.provider import DEFAULT_MODEL, MALFORMED_GENERATION, PROJECT_ROOT, REASONING_MODEL_PREFIX
 
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -52,17 +52,30 @@ class JsonModel(Protocol):
                  usage: Usage) -> Any: ...
 
 
-class GroqJsonModel:
-    """One stage request: temperature 0, bounded tokens, one retry for transient or malformed output."""
+def _error_code(error: Exception) -> str | None:
+    """Groq's machine-readable error code (e.g. json_validate_failed); never the message."""
+    code = getattr(error, "code", None)
+    body = getattr(error, "body", None)
+    if code is None and isinstance(body, dict):
+        inner = body.get("error", body)
+        code = inner.get("code") if isinstance(inner, dict) else None
+    return code if isinstance(code, str) else None
 
-    def __init__(self, client: Any, model: str = DEFAULT_MODEL, clock: Callable[[], float] = time.monotonic):
-        self.client, self.model, self._clock = client, model, clock
+
+class ChatGroqJsonModel:
+    """One stage request through ChatGroq: temperature 0, bounded tokens, strict JSON schema,
+    one retry for transient or malformed output."""
+
+    def __init__(self, make_chat: Callable[..., Any], model: str = DEFAULT_MODEL,
+                 clock: Callable[[], float] = time.monotonic):
+        # make_chat(**params) returns a ChatGroq bound to the API key; the key is never stored here.
+        self._make_chat, self.model, self._clock = make_chat, model, clock
 
     @classmethod
-    def from_environment(cls) -> "GroqJsonModel":
+    def from_environment(cls) -> "ChatGroqJsonModel":
         try:
             from dotenv import dotenv_values
-            from openai import OpenAI
+            from langchain_groq import ChatGroq
         except ImportError:
             raise ModelError("missing_agent_dependencies") from None
         local = dotenv_values(PROJECT_ROOT / ".env", interpolate=False)
@@ -70,15 +83,23 @@ class GroqJsonModel:
         model = os.environ.get("GROQ_MODEL", local.get("GROQ_MODEL")) or DEFAULT_MODEL
         if not key or not key.strip():
             raise ModelError("missing_groq_api_key")
-        return cls(OpenAI(api_key=key.strip(), base_url=BASE_URL, timeout=REQUEST_TIMEOUT, max_retries=0),
-                   model=model)
+        secret = key.strip()
+        return cls(lambda **params: ChatGroq(api_key=secret, **params), model=model.strip())
+
+    def _runnable(self, stage: str, schema: dict[str, Any], timeout: float) -> Any:
+        params: dict[str, Any] = {"model": self.model, "temperature": 0, "max_tokens": STAGE_TOKENS[stage],
+                                  "timeout": timeout, "max_retries": 0}
+        if self.model.startswith(REASONING_MODEL_PREFIX):
+            params["reasoning_effort"] = STAGE_EFFORT[stage]
+        chat = self._make_chat(**params)
+        # LangChain names the schema by its title; Python, not the schema, enforces every bound.
+        return chat.with_structured_output({**schema, "title": stage}, method="json_schema", strict=True,
+                                           include_raw=True)
 
     def complete(self, stage: str, inputs: dict[str, Any], schema: dict[str, Any], *, timeout: float,
                  usage: Usage) -> Any:
         deadline = self._clock() + timeout
-        kwargs: dict[str, Any] = {}
-        if self.model.startswith(REASONING_MODEL_PREFIX):
-            kwargs["reasoning"] = {"effort": STAGE_EFFORT[stage]}
+        messages = [("system", system_prompt(stage)), ("human", json.dumps(inputs, allow_nan=False))]
         last = "provider_unavailable"
         for attempt in range(2):
             remaining = deadline - self._clock()
@@ -89,15 +110,9 @@ class GroqJsonModel:
             usage.calls += 1
             started = self._clock()
             try:
-                response = self.client.with_options(timeout=min(REQUEST_TIMEOUT, remaining)).responses.create(
-                    model=self.model, max_output_tokens=STAGE_TOKENS[stage], temperature=0,
-                    input=[{"role": "system", "content": system_prompt(stage)},
-                           {"role": "user", "content": json.dumps(inputs, allow_nan=False)}],
-                    text={"format": {"type": "json_schema", "name": stage, "strict": True, "schema": schema}},
-                    **kwargs)
+                result = self._runnable(stage, schema, min(REQUEST_TIMEOUT, remaining)).invoke(messages)
             except Exception as error:
-                code = getattr(error, "code", None)
-                if code in MALFORMED_GENERATION:
+                if _error_code(error) in MALFORMED_GENERATION:
                     last = "invalid_model_output"
                     continue
                 status = getattr(error, "status_code", None)
@@ -106,19 +121,20 @@ class GroqJsonModel:
                 if last != "provider_unavailable":
                     raise ModelError(last) from None
                 continue
-            tokens = getattr(response, "usage", None)
-            usage.input_tokens += int(getattr(tokens, "input_tokens", 0) or 0)
-            usage.output_tokens += int(getattr(tokens, "output_tokens", 0) or 0)
+            raw = result.get("raw") if isinstance(result, dict) else None
+            tokens = getattr(raw, "usage_metadata", None) or {}
+            usage.input_tokens += int(tokens.get("input_tokens", 0) or 0)
+            usage.output_tokens += int(tokens.get("output_tokens", 0) or 0)
             usage.stages.append({"stage": stage, "attempt": attempt + 1,
                                  "seconds": round(self._clock() - started, 3)})
-            if getattr(response, "status", "completed") != "completed":
+            if (getattr(raw, "response_metadata", None) or {}).get("finish_reason") == "length":
                 raise ModelError("incomplete_response")
-            try:
-                return json.loads(response.output_text)
-            except (TypeError, ValueError):
+            parsed = result.get("parsed") if isinstance(result, dict) else None
+            if result.get("parsing_error") is not None or not isinstance(parsed, dict):
                 last = "invalid_model_output"
                 continue
+            return parsed
         raise ModelError(last)
 
     def close(self) -> None:
-        self.client.close()
+        """Each request builds its own ChatGroq client, so there is nothing to release."""

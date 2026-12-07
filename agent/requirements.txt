@@ -1,4 +1,5 @@
 # Optional agent dependencies; install baseline requirements separately.
 openai==3.16.2
 langgraph==1.2.11
+langchain-groq==1.2.1
 python-dotenv==1.2.3

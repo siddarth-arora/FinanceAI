@@ -313,7 +313,8 @@ FORECAST = re.compile(
 INTENTS = {
     "allocation": re.compile(r"how much|\bamount|allocat|\bmoney\b|\bdollars?\b|\brupees?\b|\bbudget\b|\bcash\b", re.I),
     "comparison": re.compile(r"less volatile|more volatile|riskier|less risky|more risky|\bcompar|\bversus\b|\bvs\.?\b|"
-                             r"difference between|higher return|lower return|\bwhich (one|portfolio|option|profile)? ?(is|has)\b", re.I),
+                             r"difference between|higher return|lower return|\bwhich (one|portfolio|option|profile)? ?(is|has)\b|"
+                             r"\b(look|looks|seem|seems|are|is) (the same|similar|identical|alike)\b|\bdiffer(s|ent|ence)?\b", re.I),
     "news": re.compile(r"\bnews\b|\breport|\bheadline|\barticle|\bannounce|\bevent\b|\bhappen", re.I),
     "risk": re.compile(r"\brisk|volatil|concentrat|diversif|\bsector|\bexposure", re.I),
     "holding": re.compile(r"\bwhy\b|\binclud|\bhold|\bweight|so much|so little", re.I),
@@ -591,6 +592,9 @@ def mandatory_ids(plan: dict, selection: dict, catalog: dict[str, dict]) -> list
             discussed.update(scope.get("candidates", []))
     if plan["status"] == "overview":
         discussed = {c["key"] for c in selection["candidates"]}
+    elif plan["status"] == "clarification_required":
+        # The reader is asked to choose among these options, so each one's warnings stay visible.
+        discussed |= {c["key"] for c in selection["candidates"] if c["kind"] != "illustration"}
     ids = [fid for fid, f in catalog.items() if f["kind"] == "infeasible" or f["kind"] == "preference_breach"]
     ids += [fid for fid, f in catalog.items() if f["kind"] == "warning" and f["scope"]["candidate"] in discussed]
     ids += [fid for fid in ("selection.window", "coverage.interpretation") if fid in catalog]

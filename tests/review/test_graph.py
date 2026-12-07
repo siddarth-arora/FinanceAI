@@ -280,3 +280,15 @@ def test_langgraph_runs_risk_and_news_in_parallel(payload, reference):
     finally:
         graph_module.assess_risk = original
     assert result["news"]["status"] == "available"
+
+
+def test_clarification_keeps_warnings_of_every_option(payload, reference):
+    result = review(payload, reference, question="Why so much?")
+    explanation = result["explanation"]
+    assert explanation["status"] == "clarification_required"
+    warnings = {f["id"] for f in explanation["mandatory"] if ".warning." in f["id"]}
+    expected = {w for c in result["candidates"] if c["kind"] != "illustration" for w in
+                (f"{c['key']}.warning.{code}" for code in c["warnings"])}
+    assert expected and expected <= warnings
+    for fid in expected:
+        assert next(f["text"] for f in explanation["mandatory"] if f["id"] == fid) in explanation["text"]

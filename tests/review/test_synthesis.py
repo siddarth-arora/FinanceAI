@@ -130,3 +130,18 @@ def test_infeasible_never_presents_illustration_as_meeting_limits(payload, refer
     assert "selection.infeasible" in rendered["mandatory_fact_ids"]
     assert any(i.endswith("max_volatility") for i in rendered["mandatory_fact_ids"])
     assert "Illustration only" in rendered["text"] and "highlighted because" not in rendered["text"]
+
+
+def test_same_looking_profiles_route_to_comparison(payload, reference):
+    selection, catalog, news = setup(payload, reference)
+    plan = deterministic_plan("Why do Conservative and Growth look the same?", selection, catalog, [], news, reference)
+    assert plan["status"] == "answered"
+    assert plan["blocks"] == [block("comparison", "compare.volatility.low.high")]
+
+
+def test_prompt_lists_exactly_the_allowed_fact_kinds():
+    import re
+    from review.llm import system_prompt
+    from review.synthesis import ALLOWED
+    listed = dict(re.findall(r"^- (\w+): ([\w, ]+)$", system_prompt("synthesis"), re.M))
+    assert {t: set(k.split(", ")) for t, k in listed.items() if t in ALLOWED} == ALLOWED

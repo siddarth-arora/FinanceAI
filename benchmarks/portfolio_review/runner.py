@@ -86,8 +86,11 @@ class Recording:
         self.inner, self.model, self.sent = inner, getattr(inner, "model", "unknown"), []
 
     def complete(self, stage, inputs, schema, *, timeout, usage):
-        self.sent.append({"stage": stage, "inputs": inputs})
-        return self.inner.complete(stage, inputs, schema, timeout=timeout, usage=usage)
+        entry = {"stage": stage, "inputs": inputs}
+        self.sent.append(entry)
+        output = self.inner.complete(stage, inputs, schema, timeout=timeout, usage=usage)
+        entry["output"] = output  # the raw plan or findings, kept for failure analysis
+        return output
 
     def close(self):
         close = getattr(self.inner, "close", None)
@@ -181,7 +184,7 @@ def resolve_body(client, case: dict) -> dict:
 def run_case(client, payload, reference, case, news_sets, variant, mode, as_of) -> tuple[dict, dict]:
     from api.runtime import ReviewRuntime
     from review.fakes import FixtureNewsProvider
-    from review.llm import GroqJsonModel
+    from review.llm import ChatGroqJsonModel
 
     spec = case.get("news") or {}
     articles = news_sets[spec["set"]] if spec else []
@@ -190,7 +193,7 @@ def run_case(client, payload, reference, case, news_sets, variant, mode, as_of) 
     recorders: list[Recording] = []
 
     def factory():
-        inner = scripted_model(case, articles) if mode == "offline" else GroqJsonModel.from_environment()
+        inner = scripted_model(case, articles) if mode == "offline" else ChatGroqJsonModel.from_environment()
         recorders.append(Recording(inner))
         return recorders[-1]
 
@@ -200,11 +203,26 @@ def run_case(client, payload, reference, case, news_sets, variant, mode, as_of) 
     started = time.perf_counter()
     response = client.post(URL, json={**body, "include_news": case["include_news"], "use_llm": variant == "full"})
     latency = (time.perf_counter() - started) * 1000
-    record = {"id": case["id"], "variant": variant, "http_status": response.status_code, "latency_ms": latency,
+    record = {"id": case["id"], "variant": variant, "mode": mode, "http_status": response.status_code,
+              "latency_ms": latency,
               "provider_calls": len(provider.queries) if provider else 0,
               "model_inputs": json.dumps([r.sent for r in recorders]), "body": body,
               "response": response.json()}
     return record, articles
+
+
+PROVIDER_FAILURES = ("rate_limited", "provider_unavailable", "authentication_failed", "access_denied",
+                     "model_unavailable", "missing_groq_api_key", "missing_agent_dependencies")
+
+
+def provider_failure(record: dict) -> str | None:
+    """The reason code when a model stage failed for infrastructure reasons, not model behaviour."""
+    if record["http_status"] != 200:
+        return None
+    response = record["response"]
+    reasons = [response.get("explanation", {}).get("fallback_reason"),
+               response.get("news", {}).get("interpretation", {}).get("reason")]
+    return next((r for r in reasons if isinstance(r, str) and any(r.endswith(f) for f in PROVIDER_FAILURES)), None)
 
 
 def score_record(record: dict, case: dict, payload: dict, reference: dict, articles: list[dict]) -> dict:
@@ -218,7 +236,8 @@ def score_record(record: dict, case: dict, payload: dict, reference: dict, artic
     response = record["response"]
     row = scoring.score_case(case, record["variant"], response, oracle(payload, reference, record["body"]),
                              json.dumps(response), model_inputs=record["model_inputs"], articles=articles,
-                             provider_calls=record["provider_calls"], latency_ms=record["latency_ms"])
+                             provider_calls=record["provider_calls"], latency_ms=record["latency_ms"],
+                             mode=record.get("mode", "offline"))
     # Replace the scorer's JSON comparison with exact value equality on schema-normalised oracle output.
     diff = financial_diff(response, oracle(payload, reference, record["body"]))
     extra = [g for g in row["gates"]["financial"] if g == "unexpected_provider_call"]
@@ -247,6 +266,15 @@ def run_explain(client, case: dict) -> dict:
             "leaks": scoring.leaks(response.text)}
 
 
+def configured_model() -> str:
+    """The model the review actually calls (environment first, then .env), as ChatGroqJsonModel resolves it."""
+    from review.llm import ChatGroqJsonModel, ModelError
+    try:
+        return ChatGroqJsonModel.from_environment().model
+    except ModelError:
+        return "unavailable"
+
+
 def metadata(mode: str, split: str, variants: list[str], cases: dict, news: dict, snapshot: dict) -> dict:
     def git(*args):
         try:
@@ -256,14 +284,13 @@ def metadata(mode: str, split: str, variants: list[str], cases: dict, news: dict
 
     prompts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()[:16]
                for p in sorted((ROOT / "review" / "prompts").glob("*.md"))}
-    from agent.provider import DEFAULT_MODEL
     return {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "mode": mode, "split": split,
         "variants": variants, "code_revision": git("rev-parse", "HEAD"), "dirty_worktree": bool(git("status", "--porcelain")),
         "cases_version": cases["version"], "snapshot_version": snapshot["version"], "news_fixture_version": news["version"],
         "as_of": cases["as_of"], "prompt_hashes": prompts,
         "scoring_version": scoring.SCORING_VERSION, "scoring_hash": scoring.scoring_hash(),
-        "model": "scripted-model" if mode == "offline" else os.environ.get("GROQ_MODEL", DEFAULT_MODEL),
+        "model": "scripted-model" if mode == "offline" else configured_model(),
         "settings": {"temperature": 0, "deadline_seconds": 60.0, "news_window_days": 7,
                      "news_summary_for_model": True, "news_publish_summary": False},
     }
@@ -303,6 +330,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="Required for --mode model: sends fixture facts and headlines to the configured model.")
     parser.add_argument("--rescore", type=Path, help="Re-score a saved results file offline; no requests are made.")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--no-explain-baseline", action="store_true",
+                        help="Model mode: skip the separate /api/explain comparison.")
+    parser.add_argument("--pause", type=float, default=0.0,
+                        help="Model mode: seconds to wait between cases, to stay under provider rate limits.")
     args = parser.parse_args(argv)
 
     cases_doc, news_doc, snapshot = load_fixtures()
@@ -328,9 +359,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.allow_provider_calls:
             print("--mode model sends benchmark fixtures to the configured model; pass --allow-provider-calls.")
             return 2
-        from review.llm import GroqJsonModel, ModelError
+        from review.llm import ChatGroqJsonModel, ModelError
         try:
-            GroqJsonModel.from_environment().close()
+            ChatGroqJsonModel.from_environment().close()
         except ModelError as error:
             print(f"Model unavailable ({error}); set GROQ_API_KEY and install agent/requirements.txt.")
             return 2
@@ -346,9 +377,17 @@ def main(argv: list[str] | None = None) -> int:
         for variant in variants:
             for case in selected:
                 record, articles = run_case(client, payload, reference, case, news_sets, variant, args.mode, as_of)
+                if args.mode == "model" and variant == "full":
+                    infra = provider_failure(record)
+                    if infra:
+                        # A quota, outage or credential failure says nothing about the model; never score it.
+                        print(f"Aborted at {case['id']}: provider failure ({infra}). No results were written. "
+                              "Re-run later or with a larger --pause.")
+                        return 3
+                    time.sleep(args.pause)
                 records.append(record)
                 rows.append(score_record(record, case, payload, reference, articles))
-        if args.mode == "model":
+        if args.mode == "model" and not args.no_explain_baseline:
             explain = [run_explain(client, c) for c in selected if c.get("explain_comparable")]
     finally:
         client.__exit__(None, None, None)

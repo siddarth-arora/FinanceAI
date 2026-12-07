@@ -6,7 +6,7 @@ from benchmarks.portfolio_review import runner, scoring
 # Held-out failures recorded on the first frozen run (offline-heldout.json). Not tuned away:
 # deterministic routing asks for clarification when a question names two candidates without a
 # comparison keyword, which also omits their overlap warnings.
-KNOWN_FAILURES = {("h02", "deterministic")}
+KNOWN_FAILURES: set[tuple[str, str]] = set()
 
 
 def test_offline_benchmark_gates(tmp_path):
@@ -22,4 +22,4 @@ def test_offline_benchmark_gates(tmp_path):
     assert all(r["status_ok"] and r["complete"] for r in full)
     assert {r["id"] for r in full if r["fallback"]} == {r["id"] for r in full if r["expected_fallback"]}
     assert all(not r["gates"]["financial"] and not r["gates"]["leaks"] for r in rows)
-    assert scoring.SCORING_VERSION == "scoring-v1"
+    assert scoring.SCORING_VERSION == "scoring-v1.1"

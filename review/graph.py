@@ -20,7 +20,7 @@ from agent.cache import load_analysis
 from analytics.reference import load_reference
 from review.classify import classify
 from review.contracts import ReviewRequest
-from review.llm import GroqJsonModel, JsonModel, ModelError, Usage
+from review.llm import ChatGroqJsonModel, JsonModel, ModelError, Usage
 from review.news import DEFAULT_WINDOW, ReviewNewsProvider, iso, research
 from review.risk import assess_risk
 from review.selection import select_candidates
@@ -67,7 +67,7 @@ def run_review(request: ReviewRequest, payload: dict | None = None, *, reference
     runtime: dict[str, Any] = {"model": model, "model_error": None, "owned": False}
     if request.use_llm and model is None:
         try:
-            runtime["model"] = (model_factory or GroqJsonModel.from_environment)()
+            runtime["model"] = (model_factory or ChatGroqJsonModel.from_environment)()
             runtime["owned"] = True
         except ModelError as error:
             runtime["model_error"] = str(error)
