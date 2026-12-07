@@ -1,0 +1,2 @@
+# Research-only forecast dependencies; install baseline requirements separately.
+scikit-learn==1.9.1
