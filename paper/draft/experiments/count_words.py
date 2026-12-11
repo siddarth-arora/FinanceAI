@@ -22,7 +22,7 @@ for group in re.findall(re.escape(BS) + r"cite[pt]?\{([^}]*)\}", TEX):
     keys |= {k.strip() for k in group.split(",")}
 print("distinct cited references:", len(keys))
 
-body = TEX[TEX.index(BS + "section{Introduction}"):TEX.index(BS + "section*{Declaration")]
+body = TEX[TEX.index(BS + "section{Introduction}"):TEX.index(BS + "bibliographystyle")]
 body = re.sub(re.escape(BS) + r"begin\{(figure|table)\}.*?" + re.escape(BS) + r"end\{\1\}", "", body, flags=re.S)
 body = re.sub(re.escape(BS) + r"begin\{(equation|align)\}.*?" + re.escape(BS) + r"end\{\1\}", "", body, flags=re.S)
 parts = re.split(re.escape(BS) + r"section\{([^}]*)\}", body)

@@ -4,8 +4,10 @@
 
 For each claim the script formats the artifact value as the text prints it and
 asserts that string occurs in main.tex. It writes results/claims_check.json,
-which evidence_notes.md summarises. Claims that rest on the README (model-mode
-review benchmark) are listed separately because no result file exists.
+which evidence_notes.md summarises. The fault-injection and review-benchmark
+figures are no longer quoted in the paper; they are reported, with their
+artifacts, in SUPPLEMENTARY_EVALUATION.md. The model-mode review figures there
+rest on the README because no per-case result file exists.
 """
 
 from __future__ import annotations
@@ -23,9 +25,7 @@ def load(path: str) -> dict:
 
 
 PR = load("paper/draft/results/portfolio_results.json")
-ST = load("paper/draft/results/guardrail_stress.json")
-BM = load("paper/draft/results/review_benchmark_offline_all.json")["summary"]["by_variant"]
-LAT = load("paper/draft/results/api_latency.json")
+EARLIER = load("paper/results/portfolio_results.json")["walk_forward"]
 LS = load("paper/results/llm_scores.json")
 CS = load("paper/results/covariance_study.json")
 FR = load("forecast/results/results.json")
@@ -33,6 +33,7 @@ ENV = load("paper/draft/results/environment.json")
 
 ins, wf504, wf252 = PR["in_sample"], PR["walk_forward"]["504"], PR["walk_forward"]["252"]
 t504, t252 = wf504["table"], wf252["table"]
+E504, E252 = EARLIER["504"]["table"], EARLIER["252"]["table"]
 pct = lambda x, d=2: f"{x * 100:.{d}f}"  # noqa: E731
 
 G = [r["G"] for r in LS]
@@ -86,22 +87,18 @@ claims = [
     ("Weight-sum error", "portfolio_results.json", f"{PR['validation']['max_abs_weight_sum_error']:.1e}".replace("e-16", "")),
     ("Max display minus target", "portfolio_results.json",
      f"{float(PR['validation']['allocation_max_display_minus_target']):.4f}"),
-    ("Pipeline mean time (ms)", "portfolio_results.json", f"{PR['timings']['pipeline_mean_s'] * 1000:.0f}"),
-    ("Frontier mean time (ms)", "portfolio_results.json", f"{PR['timings']['frontier_50_mean_ms']:.0f}"),
-    ("Walk-forward elapsed (s)", "portfolio_results.json", f"{wf504['elapsed_s']:.1f}"),
-    ("Stress: answer figure faults", "paper/draft/results/guardrail_stress.json",
-     str(sum(ST[k]["rejected"] for k in ("fabricated_figure", "borrowed_uncited_figure", "rounded_figure")))),
-    ("Stress: valid answers accepted", "guardrail_stress.json",
-     str(ST["valid_answer_cited_figure (should accept)"]["trials"])),
-    ("Review offline full: passed", "paper/draft/results/review_benchmark_offline_all.json",
-     f"{BM['full']['all']['passed']['count']}/40"),
-    ("Review offline full: precision", "review_benchmark_offline_all.json",
-     f"{BM['full']['all']['evidence_precision']['count']}/{BM['full']['all']['evidence_precision']['of']}"),
-    ("Review offline full: fallbacks", "review_benchmark_offline_all.json",
-     f"{BM['full']['all']['fallback_rate']['count']}/{BM['full']['all']['fallback_rate']['count']} expected"),
-    ("API GET /profiles median (ms)", "paper/draft/results/api_latency.json",
-     f"{LAT['GET /api/profiles']['median_ms']:.1f}"),
-    ("API POST /allocate median (ms)", "api_latency.json", f"{LAT['POST /api/allocate']['median_ms']:.1f}"),
+    ("Max target-return error", "portfolio_results.json",
+     f"{PR['validation']['max_target_return_error']:.1e}".split("e")[0]),
+    ("Max implied-weight deviation, M >= 1000", "portfolio_results.json",
+     f"{PR['validation']['allocation_max_display_weight_dev_amount_ge_1000']:.1e}".split("e")[0]),
+    ("Earlier run: medium Sharpe 504", "paper/results/portfolio_results.json", f"{E504['Medium|sample']['sharpe']:.3f}"),
+    ("Earlier run: medium Sharpe 252", "paper/results/portfolio_results.json", f"{E252['Medium|sample']['sharpe']:.3f}"),
+    ("Earlier run: high Sharpe 504", "paper/results/portfolio_results.json", f"{E504['High|sample']['sharpe']:.3f}"),
+    ("Earlier run: high Sharpe 252", "paper/results/portfolio_results.json", f"{E252['High|sample']['sharpe']:.3f}"),
+    ("LLM U0 figures", "paper/results/llm_scores.json", f"of {sum(r['figures'] for r in U0)} figures"),
+    ("LLM U1 figures", "paper/results/llm_scores.json", f"& {sum(r['figures'] for r in U1)} &"),
+    ("LLM U0 answers with unattributable figures", "paper/results/llm_scores.json",
+     f"{sum(r['figures'] > r['attributed'] for r in U0)} of 15 answers contained specific figures"),
     ("LLM U0 attributable", "paper/results/llm_scores.json",
      f"{sum(r['attributed'] for r in U0)} ({sum(r['attributed'] for r in U0) / sum(r['figures'] for r in U0) * 100:.1f}"),
     ("LLM U1 attributable", "llm_scores.json",
@@ -125,12 +122,12 @@ for desc, src, text in claims:
     if not found:
         missing.append((desc, text))
 
-readme_only = [
+supplementary_readme_only = [
     "Review benchmark, gpt-oss-120b development 10/10 and held-out 19/30, 0 gate violations, status 23/30, "
     "fallbacks 6/30, fact recall 93%, citation precision 77%, latency p50 2.8 s / p95 5.4 s, failure breakdown "
     "(README.md, 'Benchmark', results dated 2026-12-07); the per-case JSON is git-ignored and absent.",
 ]
-(DRAFT / "results" / "claims_check.json").write_text(json.dumps({"checked": rows, "readme_only": readme_only},
+(DRAFT / "results" / "claims_check.json").write_text(json.dumps({"checked": rows, "supplementary_readme_only": supplementary_readme_only},
                                                                 indent=1))
 print(f"{len(rows) - len(missing)}/{len(rows)} claims found in main.tex")
 for desc, text in missing:

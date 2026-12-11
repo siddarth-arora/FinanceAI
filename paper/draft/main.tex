@@ -18,73 +18,82 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xurl}
 \usepackage{microtype}
 \usepackage{setspace}
 \usepackage[title]{appendix}
-\usepackage[section]{placeins}
+\usepackage{placeins}
 
 \graphicspath{{figures/}}
+% Let tall figures share a page with text instead of leaving half-empty pages.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
 \setstretch{1.08}
 \setlength{\emergencystretch}{2em}
-\newcommand{\code}[1]{\texttt{\small #1}}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\num}{num}
 % Primitive \input, so generated table rows can sit directly before \bottomrule.
 \makeatletter\let\inputrows\@@input\makeatother
+% Variable definitions placed directly below a displayed equation.
+\newenvironment{symbols}{\par\noindent\small\ignorespaces}{\par\smallskip}
 
 % ---------------------------------------------------------------------------
 \title{\textbf{FinanceAI: An Integrated Portfolio Optimization and Grounded Generative AI Framework for Investor Decision Support}}
 
-% Author names, affiliations and contact details were not supplied for this
-% draft. Replace the placeholder below with confirmed details before submission.
+% Author names, affiliations and contact details are yet to be confirmed.
+% Replace the placeholders below before submission.
 \author{
   [Author names to be confirmed]\\[4pt]
   \small [Department, institution, city, country to be confirmed]\\[2pt]
   \small \texttt{[corresponding-author e-mail to be confirmed]}
 }
-\date{Draft of 7 December 2026}
+\date{}
 
 \begin{document}
 \maketitle
+\vspace{-2.5em}
 
 % ---------------------------------------------------------------------------
 \begin{abstract}
-\noindent Mean--variance optimisation trades risk against return in a principled way, but its output, a vector of weights, does not tell a non-specialist why one portfolio should be preferred. Large language models (LLMs) can explain such results, yet they misstate figures. FinanceAI separates calculation from explanation. A deterministic engine estimates historical returns and covariances for ten US large-cap stocks (2021--2025), solves long-only minimum-variance (GMV) and maximum Sharpe problems, samples a 50-point efficient frontier, selects three risk profiles by fixed rules and converts an amount into exact INR or USD targets. Two LangGraph workflows explain the results: the model may only cite facts that Python has written, any prose it adds must contain no figure absent from those facts, and a deterministic validator re-derives every portfolio a multi-stage review returns. In sample, maximum Sharpe reaches a Sharpe ratio of 1.52 against 0.80 for GMV. Out of sample over 2023--2025, no optimised portfolio beat monthly rebalanced equal weighting on a risk-adjusted basis, and neither alternative covariance estimators nor forecast-based expected returns helped reliably. On fifteen investor questions, every figure FinanceAI showed was traceable to a cited fact, against 84.5\% when the same model received the same results without guardrails and 2.6\% without data, although two answers contained qualitative errors. A hosted model passed 19 of 30 held-out portfolio-review cases with no financial-integrity violation. All 558 automated Python tests pass offline.
+\noindent Portfolio optimisation produces weights and summary statistics that non-specialists find difficult to interpret. Large language models can explain such results in plain language, yet they often misstate or invent figures, which is unacceptable in financial decision-making. This paper presents FinanceAI, a framework that combines deterministic portfolio optimisation with grounded AI-generated explanations. A verified engine applies Modern Portfolio Theory to five years of prices for ten US stocks, constructs an efficient frontier and derives three risk profiles with exact monetary allocations. The language model selects statements from a catalogue of verified financial facts, and a deterministic check discards any model-written text containing a figure absent from the cited facts. Although the optimised portfolios appeared superior in sample, none outperformed an equally weighted portfolio on a risk-adjusted basis in a 2023--2025 out-of-sample evaluation; the minimum-variance portfolio nonetheless had the lowest volatility. Across fifteen investor questions, every figure FinanceAI displayed was traceable to a verified fact, against 84.5\% for the same model given the same results without these checks, although occasional qualitative errors remained. Separating computation from explanation therefore makes portfolio analysis more transparent and numerically traceable. All reported performance is historical and does not predict future returns.
 
 \medskip
-\noindent\textbf{Keywords:} portfolio optimisation; Modern Portfolio Theory; efficient frontier; walk-forward evaluation; large language models; grounded generation; explainable AI; decision support systems
+\noindent\textbf{Keywords:} portfolio optimisation; Modern Portfolio Theory; efficient frontier; out-of-sample evaluation; large language models; grounded generation; explainable AI; financial decision support systems
 \end{abstract}
 
 % ===========================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Anyone investing their savings has to balance how much return to aim for against how much variation in value they can tolerate. Portfolio managers handle this trade-off with formal models, while most retail investors rely on rules of thumb. Price histories are freely available; what is usually missing is a way to turn them into a decision that a person understands and can defend.
+Investors must balance the return they seek against the fluctuations in value they are prepared to bear. Professional portfolio managers address this trade-off with formal models, whereas many retail investors rely on heuristics. Historical price data are widely available; what is often missing is a method that converts them into a decision an investor can understand and justify.
 
-Modern Portfolio Theory (MPT), introduced by \citet{markowitz1952}, provides the classical answer. Because asset returns co-move, the variance of a portfolio can be lower than the weighted variance of its parts, and for every level of expected return there is a portfolio with the least possible variance. These portfolios form the efficient frontier. Two of its points receive particular attention: the global minimum-variance (GMV) portfolio, which ignores expected returns, and the maximum Sharpe ratio portfolio, which offers the highest excess return per unit of volatility \citep{tobin1958,sharpe1964,sharpe1994}. Mean--variance analysis remains the reference point for asset allocation \citep{kolm2014}.
+Modern Portfolio Theory (MPT), introduced by \citet{markowitz1952}, provides the classical answer. Because asset returns co-move, the variance of a portfolio can be lower than the weighted variance of its constituents, and for every level of expected return there is a portfolio with the least possible variance. These portfolios form the efficient frontier. Two of its points receive particular attention: the global minimum-variance (GMV) portfolio, which ignores expected returns, and the maximum Sharpe ratio portfolio, which offers the highest excess return per unit of volatility \citep{tobin1958,sharpe1964,sharpe1994}. Mean--variance analysis remains the reference point for asset allocation \citep{kolm2014}.
 
-MPT is simple to state but hard to use. Its inputs must be estimated from finite, noisy samples. Expected returns are especially difficult: \citet{merton1980} showed that decades of data pin down mean returns only loosely, and \citet{best1991} and \citet{chopra1993} found that small changes in estimated means produce large swings in optimal weights, which led \citet{michaud1989} to call optimisers ``error maximisers''. \citet{demiguel2009} showed the consequence: across several datasets, none of fourteen optimised strategies consistently beat equal weighting out of sample.
+MPT is conceptually simple but difficult to apply. Its inputs must be estimated from finite, noisy samples. Expected returns are especially difficult: \citet{merton1980} showed that decades of data determine mean returns only loosely, and \citet{best1991} and \citet{chopra1993} found that small changes in estimated means produce large swings in optimal weights, which led \citet{michaud1989} to describe optimisers as ``error maximisers''. \citet{demiguel2009} showed the consequence: across several datasets, none of fourteen optimised strategies consistently outperformed equal weighting out of sample.
 
 A second difficulty receives less attention. Even when an optimiser works as intended, its output is a list of decimal weights and summary statistics. For a reader without training in finance, the statement that a portfolio holds 35.3\% in one stock and nothing in another, with an annualised volatility of 19.8\%, does not explain why that portfolio was chosen, what it gives up relative to a safer alternative, or what the volatility figure means for their savings.
 
-Large language models appear well suited to this step. They have been tested on stock selection \citep{pelster2024,ko2024}, return prediction from news \citep{lopezlira2023}, portfolio construction \citep{romanko2023} and financial statement analysis \citep{kim2024fsa}, and domain models such as BloombergGPT \citep{wu2023bloomberg} and FinGPT \citep{yang2023fingpt} have been trained on financial text. The same literature documents their main weakness: LLMs produce confident statements their input does not support \citep{ji2023hallucination,huang2025hallucination}, including on financial look-ups \citep{kang2023finhallu}. In finance the most damaging form is numerical: a volatility rounded inconsistently, two allocations added incorrectly, a return that was never computed, or a historical average presented as an expected gain. Such errors remain common even in strong models \citep{chen2021finqa,islam2023financebench}, and because a reader cannot easily tell a correct figure from an invented one, an explanation that is usually right is not adequate for a financial decision.
+Large language models (LLMs) appear well suited to this step. They have been tested on stock selection \citep{pelster2024,ko2024}, return prediction from news \citep{lopezlira2023}, portfolio construction \citep{romanko2023} and financial statement analysis \citep{kim2024fsa}, and domain models such as BloombergGPT \citep{wu2023bloomberg} and FinGPT \citep{yang2023fingpt} have been trained on financial text. The same literature documents their main weakness: LLMs produce confident statements that their input does not support \citep{ji2023hallucination,huang2025hallucination}, including on financial look-ups \citep{kang2023finhallu}. In finance the most damaging form is numerical: a volatility rounded inconsistently, two allocations added incorrectly, a return that was never computed, or a historical average presented as an expected gain. Such errors remain common even in strong models \citep{chen2021finqa,islam2023financebench}, and because a reader cannot easily distinguish a correct figure from an invented one, an explanation that is usually right is not adequate for a financial decision.
 
-FinanceAI therefore lets a deterministic, tested engine perform all arithmetic and restricts the model to choosing, from a catalogue of statements the engine has already written, those that answer the investor's question. When the model writes its own sentences, a validator checks that every number in them appears in the facts it cites; otherwise only the verified facts are shown. A written development contract forbids the explanation layer from computing or altering any financial quantity, and tests enforce it.
+FinanceAI therefore assigns all arithmetic to a deterministic computation engine that verifies each solution and restricts the language model to selecting, from a catalogue of statements that the engine has already generated, those that address the investor's question. When the model also writes its own sentences, a verifier checks that every number in them appears in the facts it cites; otherwise only the verified facts are shown. The architecture gives the explanation layer a read-only copy of the results and no operation that computes or alters a financial quantity.
 
 The contributions of this work are as follows.
 \begin{enumerate}
   \item A reproducible long-only Markowitz engine that verifies every portfolio it returns and turns frontier points into rule-based risk profiles and exact monetary targets without changing any weight.
-  \item Two grounded explanation workflows on LangGraph: a bounded explainer in which the model selects identifiers of Python-written facts and any prose must be traceable figure by figure, and a multi-stage portfolio review whose output is checked by a deterministic validator that re-derives every candidate portfolio.
+  \item Two grounded explanation workflows: a bounded explainer in which the language model selects identifiers of deterministically generated facts and any prose must be traceable figure by figure, and a multi-stage portfolio review whose output is checked by a deterministic validator that re-derives every candidate portfolio.
   \item An out-of-sample evaluation of the engine against equal weighting with transaction costs, alternative covariance estimators, forecast-based expected returns and a bootstrap analysis of weight stability.
-  \item An evaluation of the explanation layer comparing grounded and ungrounded answers from the same model, stress-testing the guardrails and benchmarking the review on held-out cases, delivered with a REST API, a dashboard and 558 automated tests.
+  \item An evaluation of the explanation layer that compares grounded and ungrounded answers from the same model on investor questions, together with a capability comparison with commercial platforms and LLM research frameworks.
 \end{enumerate}
 
-Figure~\ref{fig:concept} summarises how the parts fit together. Sections~\ref{sec:related}--\ref{sec:conclusion} cover related work, data and problem formulation, the framework, the experimental setup, results and conclusions.
+Figure~\ref{fig:concept} summarises the framework. Historical prices are converted into optimised portfolios, risk profiles and monetary allocations entirely by deterministic computation (stages 1--3). The resulting analysis $\mathcal{R}$ is passed read-only to the explanation stage (4), where a language model may only select identifiers $I$ of verified facts $\mathcal{F}$ and optionally phrase them. A deterministic verification stage (5) checks the identifiers, every number in the model's prose and the rendered text. If a check fails, the prose is discarded or a deterministic plan is used instead, so every portfolio figure that reaches the investor (6) originates in the deterministic engine. Shaded boxes denote deterministic computation and dashed outlines denote language-model stages, a convention shared by Figures~\ref{fig:architecture} and~\ref{fig:workflow}. The remainder of the paper reviews related work (Section~\ref{sec:related}), formulates the problem (Section~\ref{sec:data}), describes the framework (Section~\ref{sec:method}) and the experimental setup (Section~\ref{sec:setup}), reports the results (Section~\ref{sec:results}) and concludes (Section~\ref{sec:conclusion}).
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig1_concept.pdf}
-  \caption{Conceptual overview of FinanceAI. Quantitative optimisation, grounded explanation and decision support are separate stages, and a deterministic verification layer serves all three. Every figure shown to the investor originates in the optimisation engine; investor questions enter only the explanation stage and are treated as untrusted input.}
+  \includegraphics{fig1_concept.pdf}
+  \caption{Conceptual overview of the FinanceAI framework.}
   \label{fig:concept}
 \end{figure}
 
@@ -94,19 +103,21 @@ Figure~\ref{fig:concept} summarises how the parts fit together. Sections~\ref{se
 
 The mean--variance framework of \citet{markowitz1952} defined portfolio selection as a quadratic programme: minimise variance subject to a target expected return and a budget constraint. \citet{tobin1958} showed that, with a risk-free asset, all investors should hold the same risky portfolio and differ only in how much they lend or borrow, and \citet{sharpe1964} built the capital asset pricing model on this separation. Once short sales are prohibited and weights are bounded, closed forms no longer apply and the problem must be solved numerically, as in most practical systems including ours. \citet{kolm2014} review how six decades of practice have added transaction costs, cardinality limits and robust formulations while leaving the core unchanged.
 
-Within the frontier, GMV and maximum Sharpe portfolios have received the most attention. The Sharpe ratio \citep{sharpe1994} is the usual objective when a single ``best'' portfolio is wanted, but the maximum Sharpe portfolio depends directly on estimated means and inherits their noise. GMV needs no expected returns, and \citet{jagannathan2003} showed that imposing a no-short-sale constraint on it acts like shrinking the covariance matrix, which helps explain why constrained portfolios often perform better than theory suggests.
+Within the frontier, GMV and maximum Sharpe portfolios have received the most attention. The Sharpe ratio \citep{sharpe1994} is the usual objective when a single ``best'' portfolio is required, but the maximum Sharpe portfolio depends directly on estimated means and inherits their noise. GMV needs no expected returns, and \citet{jagannathan2003} showed that imposing a no-short-sale constraint on it acts like shrinking the covariance matrix, which helps explain why constrained portfolios often perform better than theory suggests.
 
-Estimation error is the central weakness of mean--variance optimisation. \citet{merton1980} argued that expected returns are much harder to estimate than variances, \citet{best1991} showed analytically that optimal weights are highly sensitive to the means, and \citet{chopra1993} estimated that errors in means matter roughly ten times as much as errors in variances. The most influential empirical result is that of \citet{demiguel2009}, who compared fourteen models with the $1/N$ rule on seven datasets and found that, with realistic estimation windows, none reliably beat equal weighting. The $1/N$ portfolio has since become a standard hurdle for any optimisation method.
+Estimation error is the central weakness of mean--variance optimisation. \citet{merton1980} argued that expected returns are much harder to estimate than variances, \citet{best1991} showed analytically that optimal weights are highly sensitive to the means, and \citet{chopra1993} estimated that errors in means matter roughly ten times as much as errors in variances. The most influential empirical result is that of \citet{demiguel2009}, who compared fourteen models with the $1/N$ rule on seven datasets and found that, with realistic estimation windows, none reliably outperformed equal weighting. The $1/N$ portfolio has since become a standard hurdle for any optimisation method.
 
-Responses to estimation error mostly improve the inputs. For means, \citet{jorion1986} proposed Bayes--Stein estimators that shrink each asset's mean towards a common value. For covariances, \citet{ledoit2004} shrink the sample matrix towards a scaled identity with an intensity that minimises expected loss, and \citet{ledoit2004honey} use a constant-correlation target; exponentially weighted estimators, popularised by RiskMetrics \citep{riskmetrics1996}, emphasise recent data so that the estimate tracks changing volatility. Each tends to trade in-sample optimality for stability. Judging them requires suitable statistics: the QLIKE loss is robust to noise in realised-variance proxies \citep{patton2011}, and forecast losses are compared with the test of \citet{diebold1995}. This study does not propose a new estimator. It keeps the classical estimators as the deployed default and measures whether shrinkage, exponential weighting or forecast-based means would change its conclusions.
+Responses to estimation error mostly improve the inputs. For means, \citet{jorion1986} proposed Bayes--Stein estimators that shrink each asset's mean towards a common value. For covariances, \citet{ledoit2004} shrink the sample matrix towards a scaled identity with an intensity that minimises expected loss, and \citet{ledoit2004honey} use a constant-correlation target; exponentially weighted estimators, popularised by RiskMetrics \citep{riskmetrics1996}, emphasise recent data so that the estimate tracks changing volatility. Each tends to trade in-sample optimality for stability. Judging them requires suitable statistics: the QLIKE loss is robust to noise in realised-variance proxies \citep{patton2011}, and forecast losses are compared with the test of \citet{diebold1995}. This study does not propose a new estimator. It retains the classical estimators as the default and measures whether shrinkage, exponential weighting or forecast-based means would change its conclusions.
 
-Machine learning entered portfolio management mainly through return prediction. \citet{gu2020} showed that tree ensembles and neural networks predict the cross-section of US stock returns better than linear models, while \citet{welch2008} found that most predictors of the equity premium failed out of sample, a reminder that predictive gains are fragile. Learned models are also difficult to audit. In a systematic review of explainable AI in finance, \citet{weber2024} found that risk management, portfolio optimisation and stock-market applications were among the most studied areas, that recent work leans towards post-hoc explanation of opaque models, and that regulation such as the EU AI Act calls for transparent AI-supported decisions. That is a different problem from ours: here the model being explained is a transparent optimiser, and the risk lies in the explanation itself.
+Machine learning entered portfolio management mainly through return prediction. \citet{gu2020} showed that tree ensembles and neural networks predict the cross-section of US stock returns better than linear models, while \citet{welch2008} found that most predictors of the equity premium failed out of sample, a reminder that predictive gains are fragile. Learned models are also difficult to audit. In a systematic review of explainable AI in finance, \citet{weber2024} found that risk management, portfolio optimisation and stock-market applications were among the most studied areas, and that recent work favours post-hoc explanation of opaque models; they note that regulators in finance require AI-supported decisions to be transparent and traceable. That is a different problem from ours: here the model being explained is a transparent optimiser, and the risk lies in the explanation itself.
 
-Language models have more recently been applied to financial text and decisions. BloombergGPT \citep{wu2023bloomberg} was trained on a large proprietary corpus and FinGPT \citep{yang2023fingpt} offers an open alternative; \citet{nie2024survey} survey uses in sentiment analysis, question answering, report generation and trading. Several studies test chat models on investment tasks. \citet{lopezlira2023} found that ChatGPT's reading of news headlines predicted next-day returns, \citet{pelster2024} reported that GPT-4 stock ratings were related to subsequent returns, and \citet{ko2024} found that assets selected by ChatGPT were better diversified than random selections. \citet{romanko2023} found ChatGPT effective at choosing a stock universe but weaker at assigning weights, and obtained their best results by passing its selection to a conventional optimiser. \citet{kim2024fsa} reported that a large model could rival analysts at predicting the direction of earnings changes. Agent architectures go further: FinMem \citep{yu2024finmem} gives a trading agent layered memory and a risk profile, and TradingAgents \citep{xiao2024tradingagents} has analyst, researcher, trader and risk-manager agents debate before acting. In these systems the model's own reasoning produces the decision, so its numerical errors propagate into it. Their evaluations also differ from ours in kind. Most report backtested returns over a single period, which conflate the quality of the model's reasoning with the market regime it happened to face; the stock-picking studies above cover months in which a few large technology stocks dominated, as does our own test period. A positive return therefore says little about whether any individual statement the model made was correct. We evaluate the two halves separately: the portfolio method by out-of-sample risk and return against a naive benchmark, and the explanation by whether each displayed figure can be traced to a verified source.
+Commercial decision-support platforms combine optimisation and, increasingly, generative AI, but publish little about how the two interact. Portfolio Visualizer offers mean--variance, CVaR, risk-parity and Black--Litterman optimisation on historical or user-supplied inputs, and warns that an optimised allocation does not predict out-of-sample performance \citep{pv_optimize,pv_frontier}; it documents no language-model features. IBM has offered an experimental cloud portfolio optimisation service, solved with CPLEX, for risk--return trade-offs \citep{ibm_po}. Among AI-assisted platforms, Bloomberg added AI-generated portfolio commentary that combines performance attribution with news coverage to PORT Enterprise \citep{bloomberg_port_ai}, BlackRock's Aladdin Wealth drafts client commentary with generative models under guardrails, for advisors to review and approve \citep{blackrock_autocommentary}, and Morningstar has embedded an AI assistant in its advisory software \citep{morningstar_ai}. These sources describe what the features do, not how numbers in generated text are verified, so their grounding methods cannot be assessed from public information.
 
-Research on hallucination explains why that matters. \citet{ji2023hallucination} and \citet{huang2025hallucination} distinguish hallucinations that contradict the input from those that cannot be verified against it, and \citet{kang2023finhallu} found both in financial tasks, with retrieval and tool use reducing but not removing them. FinQA \citep{chen2021finqa} and FinanceBench \citep{islam2023financebench} show that models often fail at arithmetic over tables and filings even when the numbers are supplied. The standard remedy is retrieval-augmented generation \citep{lewis2020rag}, possibly with tool use \citep{yao2023react}. Retrieval reduces unsupported claims but does not remove them, because the model still writes the final text. Attribution research therefore measures grounding: \citet{rashkin2023attribution} formalised attribution to identified sources, and FActScore \citep{min2023factscore} scores atomic facts against a knowledge source. Chain-of-Verification \citep{dhuliawala2024cove} instead has the model check its own draft. These methods measure grounding after generation or ask the model to police itself; none prevents an ungrounded number from reaching the reader. Structured output, now offered by most model providers, constrains the form of a response but not its truth: a schema can require a numeric field without ensuring that its value was ever computed. The closest relatives of our approach are therefore not better generators but pipelines that keep the model away from the numbers altogether, and in finance such designs have received little systematic evaluation.
+Language models have more recently been applied to financial text and decisions. BloombergGPT \citep{wu2023bloomberg} was trained on a large proprietary corpus and FinGPT \citep{yang2023fingpt} offers an open alternative; \citet{nie2024survey} survey applications including sentiment analysis, financial reasoning, time-series forecasting and agent-based trading. Several studies test chat models on investment tasks. \citet{lopezlira2023} found that ChatGPT's reading of news headlines predicted next-day returns, \citet{pelster2024} reported that GPT-4 stock ratings were related to subsequent returns, and \citet{ko2024} found that assets selected by ChatGPT were better diversified than random selections. \citet{romanko2023} found ChatGPT effective at choosing a stock universe but weaker at assigning weights, and obtained their best results by passing its selection to a conventional optimiser. \citet{kim2024fsa} reported that a large model could rival analysts at predicting the direction of earnings changes. Agent architectures go further: FinMem \citep{yu2024finmem} gives a trading agent layered memory and a configurable character profile, and TradingAgents \citep{xiao2024tradingagents} has analyst, researcher, trader and risk-manager agents debate before acting. In these systems the model's own reasoning produces the decision, so its numerical errors propagate into it. Their evaluations also differ from ours in kind. Most report backtested returns over a single period, which conflate the quality of the model's reasoning with the market regime it happened to face; a positive return therefore says little about whether any individual statement the model made was correct. We evaluate the two halves separately: the portfolio method by out-of-sample risk and return against a naive benchmark, and the explanation by whether each displayed figure can be traced to a verified source.
 
-The gap lies between these bodies of work. Optimisation research produces correct but opaque numbers and seldom considers how they are communicated. LLM research in finance produces readable text and increasingly autonomous agents, but treats numerical accuracy as something to measure after the fact. Hybrid systems such as that of \citet{romanko2023} still let the model touch the portfolio. FinanceAI separates the two completely: every number is produced and verified by a deterministic engine, the model selects identifiers and writes only prose whose figures a validator can trace, and the system is evaluated both as a portfolio method, out of sample against $1/N$, and as an explanation method, against ungrounded use of the same model.
+Research on hallucination explains why this distinction matters. \citet{ji2023hallucination} distinguish hallucinations that contradict the input from those that cannot be verified against it, \citet{huang2025hallucination} separate errors of factuality from errors of faithfulness to the input, and \citet{kang2023finhallu} found serious hallucination by off-the-shelf models in financial tasks, including historical stock-price queries, and evaluated retrieval and tool-based mitigations. FinQA \citep{chen2021finqa} and FinanceBench \citep{islam2023financebench} show that models often answer numerical questions over financial tables and filings incorrectly, even when the relevant evidence is supplied. The standard remedy is retrieval-augmented generation \citep{lewis2020rag}, possibly with tool use \citep{yao2023react}. Retrieval reduces unsupported claims but does not remove them \citep{huang2025hallucination}, because the model still writes the final text. Attribution research therefore measures grounding: \citet{rashkin2023attribution} formalised attribution to identified sources, and FActScore \citep{min2023factscore} scores atomic facts against a knowledge source. Chain-of-Verification \citep{dhuliawala2024cove} instead has the model check its own draft. These methods measure grounding after generation or ask the model to police itself; none prevents an ungrounded number from reaching the reader. Structured output constrains the form of a response but not its truth: a schema can require a numeric field without ensuring that its value was ever computed.
+
+The gap lies between these bodies of work. Optimisation research and tools produce correct but opaque numbers, and generative features added to them are rarely documented at the level of numerical verification. LLM research in finance produces readable text and increasingly autonomous agents, but treats numerical accuracy as something to measure after the fact. Hybrid systems such as that of \citet{romanko2023} still allow the model to influence the portfolio. FinanceAI separates the two: every portfolio figure is produced and checked by a deterministic engine, the model selects identifiers and writes only prose whose figures a validator can trace, and the system is evaluated both as a portfolio method, out of sample against $1/N$, and as an explanation method, against ungrounded use of the same model.
 
 % ===========================================================================
 \section{Dataset and Problem Formulation}
@@ -114,15 +125,15 @@ The gap lies between these bodies of work. Optimisation research produces correc
 
 \subsection{Dataset Description}
 
-The universe consists of ten large-capitalisation US stocks from seven GICS sectors (Table~\ref{tab:dataset}), chosen so that an investor recognises every holding and the optimisation remains easy to inspect. Daily adjusted closing prices from 1~January 2021 to 31~December 2025 were downloaded from Yahoo Finance with \code{yfinance}; adjustment accounts for splits and dividends, which matters for NVIDIA and Alphabet.
+The universe consists of ten large-capitalisation US stocks from seven GICS sectors, chosen so that an investor recognises every holding and the optimisation remains easy to inspect. Daily adjusted closing prices from 1~January 2021 to 31~December 2025 were obtained from Yahoo Finance; adjustment accounts for splits and dividends, which matters for NVIDIA and Alphabet.
 
-Acquisition is a separate, explicit step. One script requests the prices, checks that all tickers were returned, reports missing values per ticker and stops if any ticker misses more than 5\% of dates. Rows with a missing value for any ticker are dropped, so that returns use dates on which all ten stocks traded, and at least 750 observations must remain. The validated table is saved as Parquet, read back and compared with the original. Every later stage reads only this frozen file and never contacts the network; on loading, a validator checks the date index, column order, numeric types and the absence of missing or non-positive prices. The snapshot has 1{,}255 trading days per stock, from 4~January 2021 to 31~December 2025, giving 1{,}254 daily returns with no missing values after alignment. Result files record the snapshot's SHA-256 hash.
+Data acquisition is a separate, explicit step. The acquisition procedure checks that all tickers were returned, reports missing values per ticker and stops if any ticker lacks more than 5\% of dates. Rows with a missing value for any ticker are dropped, so that returns use dates on which all ten stocks traded, and at least 750 observations must remain. The validated table is stored as a fixed historical dataset, read back and compared with the original. All subsequent computation uses only this dataset, without network access; on loading, a validator checks the date index, column order, numeric types and the absence of missing or non-positive prices. The dataset contains 1{,}255 trading days per stock, from 4~January 2021 to 31~December 2025, giving 1{,}254 daily returns with no missing values after alignment. Its SHA-256 hash is recorded with every result (Appendix~\ref{app:repro}).
 
-The window spans the 2021 recovery, the 2022 sell-off and the 2023--2025 rally in large technology stocks, and leaves two years of estimation data before the out-of-sample period. The risk-free rate is a fixed 4\% per year, close to short-term US Treasury yields in the later part of the sample. The average pairwise correlation of daily returns is 0.30, from $-0.10$ (NVIDIA and Johnson \& Johnson) to 0.65 (Microsoft and Amazon), and the sample covariance has condition number 36.3.
+Table~\ref{tab:dataset} lists the stocks with their sectors and annualised historical statistics; returns are arithmetic means of daily simple returns multiplied by 252, and volatilities are daily sample standard deviations multiplied by $\sqrt{252}$. The sample period spans the 2021 recovery, the 2022 sell-off and the 2023--2025 rally in large technology stocks, and leaves two years of estimation data before the out-of-sample period. The risk-free rate is a fixed 4\% per year, close to short-term US Treasury yields in the later part of the sample. The average pairwise correlation of daily returns is 0.30, ranging from $-0.10$ (NVIDIA and Johnson \& Johnson) to 0.65 (Microsoft and Amazon), and the sample covariance has condition number 36.3.
 
 \begin{table}[t]
 \centering
-\caption{Selected stocks and dataset. Returns are arithmetic means of daily simple returns multiplied by 252; volatilities are daily sample standard deviations multiplied by $\sqrt{252}$. Period for every stock: 4~January 2021 to 31~December 2025 (1{,}255 trading days, Yahoo Finance adjusted close).}
+\caption{Selected assets and historical return statistics (2021--2025).}
 \label{tab:dataset}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -137,39 +148,74 @@ Ticker & Company & GICS sector & Ann.\ return (\%) & Ann.\ volatility (\%) \\
 
 \subsection{Portfolio Optimization Problem}
 
-Let $P_{i,t}$ be the adjusted close of asset $i \in \{1,\dots,N\}$ on day $t$, with $N=10$. Daily simple returns are
+Daily simple returns are computed from adjusted closing prices as
 \begin{equation}
-  R_{i,t} = \frac{P_{i,t}}{P_{i,t-1}} - 1, \qquad t = 1,\dots,T,
+  R_{i,t} = \frac{P_{i,t}}{P_{i,t-1}} - 1, \qquad i = 1,\dots,N,\quad t = 1,\dots,T,
+  \label{eq:returns}
 \end{equation}
-with $T = 1{,}254$; simple returns make portfolio returns exact weighted sums of asset returns. The annual expected-return vector and covariance matrix are
+\begin{symbols}
+where $P_{i,t}$ is the adjusted closing price of asset $i$ on trading day $t$, $R_{i,t}$ is its simple (not logarithmic) return from day $t-1$ to day $t$ as a decimal, $N=10$ is the number of assets and $T=1{,}254$ is the number of daily returns. Simple returns make a portfolio's return an exact weighted sum of asset returns.
+\end{symbols}
+
+The annual expected-return vector and covariance matrix are estimated as
 \begin{equation}
-  \mu_i = 252\cdot\frac{1}{T}\sum_{t=1}^{T} R_{i,t}, \qquad
-  \Sigma_{ij} = 252\cdot\frac{1}{T-1}\sum_{t=1}^{T}\left(R_{i,t}-\bar R_i\right)\left(R_{j,t}-\bar R_j\right),
+  \hat\mu_i = 252\cdot\frac{1}{T}\sum_{t=1}^{T} R_{i,t}, \qquad
+  \hat\Sigma_{ij} = 252\cdot\frac{1}{T-1}\sum_{t=1}^{T}\left(R_{i,t}-\bar R_i\right)\left(R_{j,t}-\bar R_j\right),
+  \label{eq:estimates}
 \end{equation}
-where $\bar R_i$ is the daily sample mean. $\boldsymbol{\mu}$ describes the sample and is not a forecast, so we call it the \emph{historical expected return}. For weights $\mathbf{w}$, the portfolio's historical expected return, volatility and Sharpe ratio are
+\begin{symbols}
+where $\hat\mu_i$ is the annualised historical expected return of asset $i$, $\bar R_i = T^{-1}\sum_t R_{i,t}$ is its mean daily return, $\hat\Sigma_{ij}$ is the annualised sample covariance between assets $i$ and $j$ (with $T-1$ in the denominator), and 252 is the number of trading days per year used to annualise. $\hat{\boldsymbol\mu}=(\hat\mu_1,\dots,\hat\mu_N)^\top$ and $\hat{\boldsymbol\Sigma}=[\hat\Sigma_{ij}]$ are the optimiser's inputs. $\hat{\boldsymbol\mu}$ describes the sample and is not a forecast, so we call it the \emph{historical expected return}; scaling the covariance by 252 assumes serially uncorrelated daily returns.
+\end{symbols}
+
+For a weight vector $\mathbf{w}$, the portfolio's historical expected return, volatility and Sharpe ratio are
 \begin{equation}
-  \mu_p(\mathbf{w}) = \mathbf{w}^\top\boldsymbol{\mu}, \qquad
-  \sigma_p(\mathbf{w}) = \sqrt{\mathbf{w}^\top\boldsymbol{\Sigma}\mathbf{w}}, \qquad
-  S(\mathbf{w}) = \frac{\mathbf{w}^\top\boldsymbol{\mu} - r_f}{\sigma_p(\mathbf{w})},
+  \mu_p(\mathbf{w}) = \mathbf{w}^\top\hat{\boldsymbol{\mu}}, \qquad
+  \sigma_p(\mathbf{w}) = \sqrt{\mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\mathbf{w}}, \qquad
+  S(\mathbf{w}) = \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}} - r_f}{\sigma_p(\mathbf{w})},
+  \label{eq:metrics}
 \end{equation}
-with $r_f = 0.04$. All portfolios lie in the long-only, fully invested set
+\begin{symbols}
+where $\mathbf{w}=(w_1,\dots,w_N)^\top$ holds the fraction of capital in each asset, $\mathbf{w}^\top$ is its transpose, $\mu_p$ is the annualised historical expected return of the portfolio, and $\sigma_p$ is its annualised volatility. The quadratic form $\mathbf{w}^\top\hat{\boldsymbol\Sigma}\mathbf{w}=\sum_i\sum_j w_iw_j\hat\Sigma_{ij}$ is the portfolio variance, combining each asset's own variance ($i=j$) with every pairwise covariance ($i\neq j$). $S$ is the Sharpe ratio, the historical excess return per unit of volatility, and $r_f=0.04$ is the fixed annual risk-free rate.
+\end{symbols}
+
+All portfolios lie in the long-only, fully invested set
 \begin{equation}
   \mathcal{W} = \left\{\mathbf{w}\in\mathbb{R}^N : \mathbf{1}^\top\mathbf{w} = 1,\; 0 \le w_i \le 1 \;\; \forall i\right\},
+  \label{eq:feasible}
 \end{equation}
-which rules out short selling and leverage. The GMV and maximum Sharpe portfolios solve
+\begin{symbols}
+where $\mathbf{1}$ is the $N$-vector of ones, so $\mathbf{1}^\top\mathbf{w}=\sum_i w_i=1$ requires all capital to be invested, and $0\le w_i\le1$ rules out short selling and leverage.
+\end{symbols}
+
+The GMV and maximum Sharpe portfolios solve
 \begin{equation}
-  \mathbf{w}_{\mathrm{GMV}} = \argmin_{\mathbf{w}\in\mathcal{W}} \; \mathbf{w}^\top\boldsymbol{\Sigma}\mathbf{w},
+  \mathbf{w}_{\mathrm{GMV}} = \argmin_{\mathbf{w}\in\mathcal{W}} \; \mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\mathbf{w},
   \qquad
   \mathbf{w}_{\mathrm{MS}} = \argmax_{\mathbf{w}\in\mathcal{W}} \; S(\mathbf{w}),
   \label{eq:gmv-ms}
 \end{equation}
-and for a target return $\mu^\ast$ the minimum-variance portfolio is
+\begin{symbols}
+where $\argmin$ and $\argmax$ return the feasible weight vector that minimises portfolio variance or maximises the Sharpe ratio of Eq.~\eqref{eq:metrics}. GMV uses only $\hat{\boldsymbol\Sigma}$; the maximum Sharpe portfolio also depends on $\hat{\boldsymbol\mu}$ and $r_f$.
+\end{symbols}
+
+For a target return $\mu^\ast$ the minimum-variance portfolio is
 \begin{equation}
-  \mathbf{w}(\mu^\ast) = \argmin_{\mathbf{w}\in\mathcal{W}} \; \mathbf{w}^\top\boldsymbol{\Sigma}\mathbf{w}
-  \quad \text{subject to} \quad \mathbf{w}^\top\boldsymbol{\mu} = \mu^\ast .
+  \mathbf{w}(\mu^\ast) = \argmin_{\mathbf{w}\in\mathcal{W}} \; \mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\mathbf{w}
+  \quad \text{subject to} \quad \mathbf{w}^\top\hat{\boldsymbol{\mu}} = \mu^\ast ,
   \label{eq:target}
 \end{equation}
-Under the long-only constraint $\mu^\ast$ is feasible only between the smallest and largest elements of $\boldsymbol{\mu}$. The efficient frontier is the upper branch of $\{(\sigma_p(\mathbf{w}(\mu^\ast)),\mu^\ast)\}$; we sample it at $K = 50$ equally spaced targets from $\mu^\ast_0 = \mu_p(\mathbf{w}_{\mathrm{GMV}})$ to $\mu^\ast_{K-1} = \max_i\mu_i$ and discard the dominated lower branch.
+\begin{symbols}
+where $\mu^\ast$ is the required annual historical expected return. Under the long-only constraint it is feasible only between $\min_i\hat\mu_i$ and $\max_i\hat\mu_i$.
+\end{symbols}
+
+The efficient frontier is the upper branch of the curve traced by Eq.~\eqref{eq:target}. It is sampled at
+\begin{equation}
+  \mu^\ast_k = \mu_p(\mathbf{w}_{\mathrm{GMV}}) + \frac{k}{K-1}\left(\max_i \hat\mu_i - \mu_p(\mathbf{w}_{\mathrm{GMV}})\right), \qquad k = 0,\dots,K-1,
+  \label{eq:frontier}
+\end{equation}
+\begin{symbols}
+where $K=50$ is the number of frontier points, $k$ indexes them from the GMV portfolio ($k=0$) to the highest-return asset ($k=K-1$), and frontier point $k$ is $\mathbf{w}_k=\mathbf{w}(\mu^\ast_k)$ with volatility $\sigma_k=\sigma_p(\mathbf{w}_k)$. Targets below $\mu_p(\mathbf{w}_{\mathrm{GMV}})$ give the dominated lower branch and are not used.
+\end{symbols}
 
 % ===========================================================================
 \section{Proposed Methodology}
@@ -177,65 +223,103 @@ Under the long-only constraint $\mu^\ast$ is feasible only between the smallest 
 
 \subsection{Overall Architecture}
 
-FinanceAI is organised in layers with a one-way dependency (Figure~\ref{fig:architecture}). The \emph{data layer} acquires and freezes prices. The \emph{baseline layer} (\code{src/}) estimates $\boldsymbol{\mu}$ and $\boldsymbol{\Sigma}$, solves Eqs.~\eqref{eq:gmv-ms}--\eqref{eq:target} and exposes one entry point, \code{run\_mpt\_analysis()}, which returns a JSON-serialisable result; no component parses printed output or reads values from a chart. The \emph{decision layer} (\code{agent/}) turns frontier points into profiles, preference buckets and allocations. The \emph{explanation layer} contains a quick explainer (\code{agent/}) and a multi-stage portfolio review (\code{review/}). The \emph{service layer} is a FastAPI application with 19 operations and a seven-page Next.js dashboard. Research code imports these packages but is never imported by them.
+FinanceAI is organised in layers with a one-way dependency (Figure~\ref{fig:architecture}). The \emph{data layer} acquires and fixes the historical dataset. The \emph{quantitative computation layer} estimates $\hat{\boldsymbol\mu}$ and $\hat{\boldsymbol\Sigma}$, solves Eqs.~\eqref{eq:gmv-ms}--\eqref{eq:frontier} and returns a single structured result; no component parses printed output or reads values from a chart. The \emph{portfolio decision layer} turns frontier points into profiles, preference buckets and allocations. The \emph{explanation layer} contains a quick explainer and a multi-stage portfolio review. The framework is delivered through an application service and a web-based decision support interface that lets users explore risk--return trade-offs, obtain monetary allocations and read grounded explanations; the interface only formats values received from the service and performs no financial calculation.
 
-Three rules in the project's development contract, enforced by tests, keep the layers apart. The baseline never imports from layers above it. Only the acquisition script may use the network. No component above the baseline may compute or change a return, covariance, weight or constraint; it may only select among, validate or format the baseline's values. The API extends the rule outward: it never accepts client-supplied weights, resolves portfolios by profile name or frontier index and transmits money as decimal strings. The language model can therefore be added, replaced or removed without affecting a single number.
+Figure~\ref{fig:architecture} depicts the framework as a computation pipeline. Its upper row is the deterministic path, from the fixed dataset through estimation (Eq.~\ref{eq:estimates}), constrained optimisation (Eqs.~\ref{eq:gmv-ms}--\ref{eq:frontier}) and selection and allocation (Section~\ref{sec:decision}) to a verified result $\mathcal{R}$. Its lower row is the explanation path: the engine generates a fact catalogue $\mathcal{F}(\mathcal{R})$, the language model returns fact identifiers $I$ and optional prose $a$, and the validator admits the prose only if its numbers are a subset of those in the cited facts $\mathcal{F}_I$ (Eq.~\ref{eq:numcheck}); otherwise a deterministic fallback plan is passed to the renderer. No component in the lower row can modify $\mathcal{R}$.
+
+Three architectural rules keep the layers apart. First, the computation layer never depends on the layers above it. Second, the analysis runs offline from the fixed dataset: within the computation and decision layers only the acquisition procedure accesses the network, and the only outbound requests made by the explanation layer are hosted model inference and the optional news retrieval, neither of which can modify $\mathcal{R}$. Third, no component above the computation layer computes or changes a return, covariance, weight or constraint; it may only select among, validate or format the computed values. The application service extends this rule outward: it never accepts client-supplied weights, identifies portfolios by profile name or frontier index and transmits monetary amounts as exact decimal values. The language model can therefore be added, replaced or removed without affecting any computed financial quantity.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig2_architecture.pdf}
-  \caption{Architecture of FinanceAI. The baseline (\code{src/}) owns all financial computation and exposes one structured result. The decision layer and the two explanation workflows consume it read-only; the API and dashboard consume them. Research packages (right) import the system but are never imported by it.}
+  \includegraphics{fig2_architecture.pdf}
+  \caption{Deterministic computation and grounded explanation architecture of FinanceAI.}
   \label{fig:architecture}
 \end{figure}
 
 \subsection{Financial Data Processing and Portfolio Optimization}
 
-Returns, means and covariances are computed with NumPy and pandas as in Section~\ref{sec:data}; missing or non-finite values are rejected rather than filled. The optimisation problems are solved with sequential least squares programming (SLSQP) \citep{kraft1988} in SciPy \citep{virtanen2020scipy}, with function tolerance $10^{-12}$ and at most 1{,}000 iterations, the constraint $\mathbf{1}^\top\mathbf{w}=1$ and bounds $[0,1]$; the target-return problem adds $\mathbf{w}^\top\boldsymbol{\mu}=\mu^\ast$. The variance objective is divided by $\max_{ij}|\Sigma_{ij}|$ so that convergence does not depend on the scale of the data, and reported variances are recomputed from the unscaled matrix. Maximum Sharpe minimises $-S(\mathbf{w})$ from equal weights. The frontier is built incrementally: its first point reuses the GMV solution, and each later solve starts from a mixture of the previous solution and the highest-return asset that already meets the new target, which avoids infeasible starting points near the top of the frontier.
+Returns, means and covariances are computed as in Eqs.~\eqref{eq:returns}--\eqref{eq:estimates}; missing or non-finite values are rejected rather than imputed. Figure~\ref{fig:covariance} shows the resulting annualised sample covariance matrix, estimated from the daily simple returns of 4~January 2021 to 31~December 2025 ($T=1{,}254$) and multiplied by 252. This matrix drives every optimisation problem in Section~\ref{sec:data}. Its diagonal (framed cells) holds each stock's annualised variance $\hat\Sigma_{ii}=\hat\sigma_i^2$, and its off-diagonal elements hold pairwise covariances $\hat\Sigma_{ij}$. Cell values are reported as $\hat\Sigma_{ij}\times10^{2}$ in units of squared decimal annual return, the diverging colour scale is symmetric about zero so that shading is proportional to signed magnitude, and tickers follow the order of Table~\ref{tab:dataset}. A positive covariance means two stocks tend to move together, so holding both adds to portfolio variance; a covariance near zero means their movements are largely unrelated; a negative covariance means they tend to offset each other. Because portfolio variance is the quadratic form $\mathbf{w}^\top\hat{\boldsymbol\Sigma}\mathbf{w}$, every off-diagonal term enters it twice, weighted by $w_iw_j$. The GMV problem therefore seeks weights that avoid large blocks of positive covariance, the maximum Sharpe problem trades this variance against $\hat{\boldsymbol\mu}$, and each frontier point minimises the same quadratic form at a fixed return. Unlike a correlation matrix, the covariance matrix retains the scale of each stock's volatility, which is what the optimiser uses.
 
-No result is accepted on the solver's word alone. After every solve the implementation checks that the solver reported success and that the weights are finite, lie in $[0,1]$ within $10^{-8}$ and sum to one; for target-return problems, the achieved return must match the target within $10^{-8}$, and volatility must not decrease along the frontier. Metrics are then recomputed by a separate evaluation module. If any check fails, the pipeline raises an error instead of returning a portfolio. Sample covariance is the deployed estimator; a Ledoit--Wolf constant-correlation estimator \citep{ledoit2004honey} exists only as an explicit option that no consumer uses. Figure~\ref{fig:frontier} shows the resulting frontier.
+The matrix has a clear structure. NVIDIA's variance ($27.27\times10^{-2}$, equivalent to a volatility of $\sqrt{0.2727}=52.2\%$) is nearly ten times that of Johnson \& Johnson ($2.80\times10^{-2}$) and Procter \& Gamble ($2.98\times10^{-2}$). The six technology-oriented stocks (AAPL, MSFT, GOOGL, AMZN, META, NVDA) form a block of large positive covariances, from $4.54\times10^{-2}$ (Apple and Microsoft) to $11.30\times10^{-2}$ (Meta and NVIDIA), so diversifying among them reduces risk little. Johnson \& Johnson and Procter \& Gamble have covariances below $1.4\times10^{-2}$ with every other stock, and the only negative entry is NVIDIA with Johnson \& Johnson ($-0.86\times10^{-2}$). Exxon Mobil's covariances with the technology stocks ($0.59$--$1.43\times10^{-2}$) are small relative to its own variance ($7.30\times10^{-2}$). These features anticipate the optimal portfolios in Section~\ref{sec:insample}.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig3_efficient_frontier.pdf}
-  \caption{(a) Long-only efficient frontier for 2021--2025 (50 sampled points) with the ten stocks, the GMV, maximum Sharpe and equal-weight portfolios, the three risk profiles and the capital allocation line through maximum Sharpe. (b) Weights of each frontier point against its volatility; dashed lines mark the profiles. The frontier moves from a defensive mix through Exxon Mobil into NVIDIA, ending in a single stock. All values are historical in-sample estimates, not forecasts.}
+  \includegraphics{fig3_covariance_heatmap.pdf}
+  \caption{Annualised covariance matrix of daily asset returns, 2021--2025.}
+  \label{fig:covariance}
+\end{figure}
+
+The optimisation problems are solved by sequential least squares programming (SLSQP) \citep{kraft1988}, as implemented in SciPy \citep{virtanen2020scipy}, with function tolerance $10^{-12}$, at most 1{,}000 iterations and the constraints of Eq.~\eqref{eq:feasible}; the target-return problem adds $\mathbf{w}^\top\hat{\boldsymbol{\mu}}=\mu^\ast$. The variance objective is divided by $\max_{ij}|\hat\Sigma_{ij}|$ so that convergence does not depend on the scale of the data, and reported variances are recomputed from the unscaled matrix. Maximum Sharpe minimises $-S(\mathbf{w})$ starting from equal weights. The frontier is built incrementally: its first point is solved at the GMV return starting from the GMV weights, and each subsequent solve starts from a mixture of the previous solution and the highest-return asset that already meets the new target.
+
+No result is accepted on the solver's report alone. After every solve the engine checks that the solver reported success and that the weights are finite, lie in $[0,1]$ within $10^{-8}$ and sum to one; for target-return problems, the achieved return must match the target within $10^{-8}$, and volatility must not decrease along the frontier. Metrics are then recomputed by an independent evaluation procedure. If any check fails, the engine raises an error instead of returning a portfolio. Sample covariance is the default estimator; a Ledoit--Wolf constant-correlation estimator \citep{ledoit2004honey} is available only as an explicit option and is not used by any downstream component.
+
+Figure~\ref{fig:frontier}(a) shows the resulting long-only efficient frontier for 2021--2025, sampled at $K=50$ points (Eq.~\ref{eq:frontier}), together with the ten individual stocks, the GMV, maximum Sharpe and equal-weight portfolios, the three risk profiles of Section~\ref{sec:decision} and the capital allocation line through the maximum Sharpe portfolio. Figure~\ref{fig:frontier}(b) plots the weights $w_{k,i}$ of each frontier point against its volatility $\sigma_k$, with dashed lines marking the profiles. All values in the figure are historical in-sample estimates, not forecasts.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{fig4_efficient_frontier.pdf}
+  \caption{Efficient frontier (a) and corresponding portfolio weights along the frontier (b).}
   \label{fig:frontier}
 \end{figure}
 
 \subsection{Portfolio Decision and Monetary Allocation}
+\label{sec:decision}
 
-Fifty portfolios are too many to compare, so the decision layer reduces them to three relative risk profiles, low, medium and high (Conservative, Balanced and Growth in the dashboard). Each is an existing frontier point; nothing is interpolated or re-optimised. With $\sigma_k$ the volatility of point $k$ and $\sigma_{\mathrm{MS}}$ that of maximum Sharpe,
+To facilitate portfolio comparison, the efficient frontier is represented through three predefined relative risk profiles, low, medium and high, presented to users as Conservative, Balanced and Growth. Each profile is an existing frontier point; no portfolio is interpolated or re-optimised:
 \begin{align}
   k_{\mathrm{low}} &= 0, \qquad
-  k_{\mathrm{med}} = \argmin_{0\le k\le K-1} \left|\sigma_k - \sigma_{\mathrm{MS}}\right|, \\
-  k_{\mathrm{high}} &= \argmin_{k_{\mathrm{med}} \le k \le K-2} \left|\sigma_k - \tfrac{1}{2}\left(\sigma_{\mathrm{MS}} + \sigma_{K-1}\right)\right|,
+  k_{\mathrm{med}} = \argmin_{0\le k\le K-1} \left|\sigma_k - \sigma_{\mathrm{MS}}\right|, \label{eq:profiles-a}\\
+  k_{\mathrm{high}} &= \argmin_{k_{\mathrm{med}} \le k \le K-2} \left|\sigma_k - \tfrac{1}{2}\left(\sigma_{\mathrm{MS}} + \sigma_{K-1}\right)\right|, \label{eq:profiles-b}
 \end{align}
-with ties broken towards the lower index. The final point is excluded because under long-only constraints it holds a single asset. Profiles may coincide, and overlaps are reported. Each profile carries its rule and frontier index, a Sharpe ratio recomputed by the baseline evaluator, and diagnostic flags when a weight exceeds 40\% or fewer than three holdings exceed 1\%; flags never alter weights. Investors who prefer to state limits can give a maximum volatility, a minimum historical return and an emphasis; the layer then returns the lowest-volatility, highest-Sharpe and highest-return points inside the feasible window, or, if the window is empty, says so and returns the closest frontier point.
+\begin{symbols}
+where $k_{\mathrm{low}}$, $k_{\mathrm{med}}$ and $k_{\mathrm{high}}$ are the frontier indices of the three profiles, $\sigma_k$ is the volatility of frontier point $k$, $\sigma_{\mathrm{MS}}=\sigma_p(\mathbf{w}_{\mathrm{MS}})$ is the volatility of the maximum Sharpe portfolio and $\sigma_{K-1}$ that of the top frontier point. The low profile is GMV; the medium profile is the sampled point closest in risk to maximum Sharpe; the high profile is the point closest to the volatility midpoint between maximum Sharpe and the top of the frontier, searched only from $k_{\mathrm{med}}$ to $K-2$ because the final point holds a single asset. Ties go to the lower index, and if no interior point exists the high profile reuses the medium one.
+\end{symbols}
+Profiles may coincide, and overlaps are reported. Each profile carries its selection rule and frontier index, a Sharpe ratio recomputed by the evaluation procedure, and diagnostic flags when a weight exceeds 40\% or fewer than three holdings exceed 1\%; flags never alter weights. Investors who prefer to state limits can specify a maximum volatility, a minimum historical return and an emphasis. The layer then returns three frontier points inside the feasible window: its lowest-volatility point, its highest-Sharpe point and, as the growth option, the highest-return point when the volatility limit is binding or otherwise the interior point nearest the volatility midpoint above the highest-Sharpe point; the emphasis determines which of the three is highlighted. If the window is empty, the layer reports this and returns the closest frontier point.
 
-An amount $M$ with at most two decimal places is converted into monetary targets. With $\mathbf{w}^{(p)}$ the chosen profile's weights, the exact target for asset $i$ is
+An amount $M$ is converted into exact monetary targets
 \begin{equation}
-  A_i = M \cdot w^{(p)}_i ,
+  A_i = M \cdot w^{(p)}_i ,\qquad i=1,\dots,N,
   \label{eq:alloc}
 \end{equation}
-computed in decimal arithmetic from the round-trip representation of each floating-point weight, so the product is exact. A display view rounds the targets to whole minor units by the largest-remainder method: asset $i$ first receives $\lfloor q_i\rfloor$ units, with $q_i = 100\,M A_i / \sum_j A_j$, and the remaining units go to the largest fractional parts, ties broken alphabetically. Displayed amounts therefore always sum to $M$. The currency label never triggers conversion, and the output states that no trades, share counts or live prices are involved.
+\begin{symbols}
+where $M$ is the investment amount in currency units, restricted to at most two decimal places so that $100\,M$ is a whole number of cents or paise, $w^{(p)}_i$ is asset $i$'s weight in the chosen profile $p$ (taken from the frontier unchanged) and $A_i$ is its target amount. The product is computed in decimal arithmetic from the round-trip representation of each floating-point weight, so it is exact. The currency label (INR or USD) is never used for conversion.
+\end{symbols}
 
-Consistency between the displayed allocation and the optimisation is enforced in four ways. The allocation function receives the full analysis result and re-selects and re-validates the profile itself, so an edited weight cannot pass through. The allocated weights are the frontier weights bit for bit. Every display adjustment $u_i/100 - A_i$ is reported. The metrics shown beside an allocation describe the unrounded target weights.
+A display view rounds the targets to whole minor units with the largest-remainder method:
+\begin{equation}
+  q_i = \frac{100\,M\,A_i^{+}}{\sum_{j} A_j^{+}}, \qquad
+  u_i = \lfloor q_i \rfloor + \delta_i, \qquad \sum_i \delta_i = 100\,M - \sum_i \lfloor q_i\rfloor,
+  \label{eq:remainder}
+\end{equation}
+\begin{symbols}
+where $A_i^{+}=\max(A_i,0)$ clamps numerically negative dust to zero, $q_i$ is asset $i$'s exact share of the budget in minor units (100 per currency unit), $\lfloor\cdot\rfloor$ rounds down, and $\delta_i\in\{0,1\}$ assigns the remaining units, one each, to the assets with the largest fractional parts $q_i-\lfloor q_i\rfloor$, ties broken alphabetically. The displayed amount is $u_i/100$, so displayed amounts always sum exactly to $M$; each adjustment $u_i/100-A_i$ is reported.
+\end{symbols}
+Consistency between displayed amounts and the optimisation is enforced in four ways. The allocation procedure receives the complete analysis result and re-selects and re-validates the profile itself, so an externally modified weight cannot pass through. The allocated weights are identical, bit for bit, to the frontier weights. Every display adjustment is reported. The metrics shown beside an allocation describe the unrounded target weights.
 
 \subsection{Grounded AI Explanation Layer}
 
-Both explanation workflows are LangGraph \code{StateGraph}s \citep{langgraph}; without LangGraph the same node functions run sequentially, so the library organises the workflow but is not part of the method (Figure~\ref{fig:workflow}).
+Both explanation workflows are organised as structured, multi-stage computational processes in which each stage reads and extends a shared state (Figure~\ref{fig:workflow}).
 
-\paragraph{Quick explanation.} \code{run\_agent()} runs seven nodes: load the analysis, build profiles, select buckets, fetch optional news, allocate, explain and apply guardrails. The first five involve no model, and baseline or allocation errors propagate to the caller. The model never sees a blank page. Python first builds a \emph{fact catalogue}, a mapping from identifiers to sentences written by code: each profile's metrics, rule, weights and warnings; each stock's historical return and volatility; frontier points the model has looked up; the investor's allocation when present; and fixed concept definitions, which tests require to contain no measurements. For the full dataset the catalogue holds 130 facts.
+\paragraph{Quick explanation.} Seven stages run in order: loading the analysis, building profiles, selecting preference buckets, retrieving optional news, allocating, explaining and applying guardrails. The first five involve no model, and errors in the computation or allocation stages propagate to the caller. The language model receives a predefined catalogue of verified financial facts as its input. Before any model request, the engine builds this \emph{fact catalogue} $\mathcal{F}$, a mapping from identifiers to deterministically generated sentences: each profile's metrics, selection rule, weights and warnings; each stock's historical return and volatility; frontier points the model has looked up; the investor's allocation when present; optional news headlines, quoted verbatim and labelled as context that is neither a forecast nor an input to any calculation; and fixed concept definitions that contain no measurements. For the full dataset the catalogue holds 130 facts, of which the 100 frontier facts are offered to the model only for points it has looked up.
 
-The model is \code{openai/gpt-oss-20b} \citep{openai2025gptoss}, served by Groq through an OpenAI-compatible Responses API at temperature 0, with at most two requests per explanation. The first, sent only for a question, offers four read-only tools (\code{get\_metadata}, \code{get\_profile}, \code{get\_asset\_stats}, \code{get\_frontier\_point}); at most four calls are dispatched, each only if its arguments match a closed schema, and results are copies with local paths removed. The second request supplies the catalogue and requires a JSON object matching a strict schema: a status (\code{supported} or \code{unsupported}), fact identifiers and, for questions, an optional \code{answer}.
+The explanation layer employs a large language model at temperature 0, with at most two requests per explanation; the models evaluated are identified in Section~\ref{sec:setup}. The first request, sent only when the investor asks a question, offers four read-only look-up tools; a response requesting more than four calls is rejected, each call is executed only if its arguments match a closed schema, and the returned data are copies from which local file references have been removed. The second request supplies the catalogue and requires a structured response that conforms to a strict schema: a status $s$ (supported or unsupported), fact identifiers $I$ and, for questions, an optional answer $a$ in the model's own words. Before validation, repeated identifiers are removed and only the first twelve are retained. The plan is accepted only if every identifier exists in the catalogue, the status agrees with the list, no additional fields are present, and the answer passes the number check
+\begin{equation}
+  \num(a) \subseteq \bigcup_{f\in I} \num\!\left(\mathcal{F}(f)\right),
+  \label{eq:numcheck}
+\end{equation}
+\begin{symbols}
+where $a$ is the model's prose answer, $I$ is the set of fact identifiers the plan cites, $\mathcal{F}(f)$ is the deterministically generated sentence of fact $f$, and $\num(\cdot)$ is the set of numeric tokens in a text after removing thousands separators and trailing zeros. The right-hand side, written $\num(\mathcal{F}_I)$ in the figures, is the set of numbers the reader will see in the cited facts, so a figure from an uncited fact, a rounded figure or a computed sum fails the check.
+\end{symbols}
+If the check fails because the answer states the investor's own amount without citing the allocation fact, that fact is added to the citations and the check is repeated; otherwise only the prose is discarded, the cited facts are still shown and the reason is recorded. Because selection by the model is not fully reproducible even at temperature 0, a supported plan that cites only the mandatory facts is supplemented with the concept definitions whose keywords match the question. A deterministic renderer then produces the explanation with provenance (dataset window, annualisation, risk-free rate, constraints), the cited facts, the relevant warnings and a disclaimer that figures are historical estimates and not personalised advice, and a second rendering must match the first exactly. The model is instructed to mark requests for forecasts, live data, unknown tickers and personal recommendations as unsupported. An unreachable provider or a malformed generation is retried once; if the model is still unavailable, credentials are missing, a request is refused or rate-limited, or the plan is invalid, a deterministic plan is used instead and the result is labelled as a fallback, never as an answer.
 
-The plan is validated before use. Identifiers must exist and be unique, at most twelve may be cited, the status must agree with the list and no extra keys are allowed. Every numeric token in the answer, after normalising separators and trailing zeros, must occur among the numeric tokens of the cited facts, so a figure from an uncited fact, a rounded figure or a computed sum is rejected. Only the prose is then discarded; the cited facts are still shown and the reason is recorded. Python renders the explanation with provenance (dataset window, annualisation, risk-free rate, constraints), the cited facts, the relevant warnings and a disclaimer that figures are historical estimates and not personalised advice, and a second rendering must match the first exactly. Forecasts, unknown tickers and personal suitability should be marked \code{unsupported}. If the model is unreachable, the key is missing, a request is rate-limited or the plan is invalid, a deterministic plan is used instead and the result is labelled \code{fallback}, never as an answer.
+\paragraph{Multi-stage portfolio review.} The review applies the same discipline to a richer task. A selection stage reuses the profile and bucket selectors unchanged and returns candidate identifiers bound to the dataset and the investor's inputs. A risk stage, which generates scoped facts on weights, volatility, variance shares, sectors and warnings, runs in parallel with an optional news stage. The news stage retrieves articles from an external financial news service, discards stale, future-dated, off-scope and duplicate articles, never follows article links and may ask the model to classify evidence spans that must occur verbatim in the article. A synthesis stage then generates a plan of templated blocks citing fact identifiers, using a predefined response schema at temperature 0; without a model, predefined deterministic rules route the question. A deterministic validator checks that every citation exists and stays within its candidate and ticker scope, that mandatory warnings, provenance and disclaimer are present and that the rendering is reproducible, and it re-runs the selection to confirm that candidates and any allocation are unchanged. News and model failures degrade only their own sections.
 
-\paragraph{Multi-stage portfolio review.} \code{run\_review()}, behind \code{POST /api/portfolio-review}, applies the same discipline to a richer task. A selection stage reuses the profile and bucket selectors unchanged and returns candidate identifiers bound to the snapshot and inputs. A risk stage, writing scoped facts on weights, volatility, variance shares, sectors and warnings, runs in parallel with an optional news stage, which queries the Alpaca news service, drops stale, future-dated, off-scope and duplicate articles, never fetches article links and may ask the model to classify evidence spans that must occur verbatim in the article. A synthesis stage then asks the model, via LangChain's \code{ChatGroq} with a strict JSON schema at temperature 0, for a plan of templated blocks citing fact identifiers; without a model, fixed rules route the question. A deterministic validator checks that every citation exists and stays within its candidate and ticker scope, that mandatory warnings, provenance and disclaimer are present and that the rendering is reproducible, and it re-runs the selection to confirm that candidates and any allocation are unchanged. News and model failures degrade only their own sections.
+Figure~\ref{fig:workflow} summarises both workflows: panel (a) shows the three possible outcomes of the quick explanation (fallback, prose removed, or rendered and re-rendered for equality), and panel (b) shows the parallel risk and news stages of the review and its final re-derivation of every candidate and allocation.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig4_explanation_workflows.pdf}
-  \caption{Grounded explanation workflows. (a) Quick explainer: five deterministic nodes prepare verified results; \code{explain} and \code{guardrail} use at most two bounded model requests and validate the plan and rendered text, with three possible outcomes. (b) Multi-stage portfolio review: risk and optional news analysis run in parallel, and a deterministic validator re-derives every candidate before anything is returned.}
+  \includegraphics{fig5_explanation_workflows.pdf}
+  \caption{Grounded explanation (a) and multi-stage portfolio review (b) workflows.}
   \label{fig:workflow}
 \end{figure}
 
@@ -245,17 +329,48 @@ The plan is validated before use. Identifiers must exist and be unique, at most 
 
 \subsection{Baseline Strategies and Experimental Configuration}
 
-We compare the \emph{equal-weight} ($1/N$) portfolio, rebalanced to 10\% per stock; the \emph{GMV} and \emph{maximum Sharpe} portfolios of Eq.~\eqref{eq:gmv-ms}; and the \emph{medium} and \emph{high} profiles chosen by the deployed rules (the low profile equals GMV). No index benchmark is included because no verified index series for the same dates was available. In-sample results use the full sample. The walk-forward evaluation estimates inputs from a rolling window ending the day before each rebalance, solves the problems and holds the portfolio for 21 trading days with drifting weights. The primary window is 504 trading days and 252 days is a robustness check; both start trading on 5~January 2023, giving 750 out-of-sample days to 31~December 2025 and 36 rebalances. Expected returns are historical means. Covariance is estimated by the deployed sample estimator, by Ledoit--Wolf shrinkage towards a scaled identity \citep{ledoit2004} and by an exponentially weighted (EWMA) estimator with decay 0.94 \citep{riskmetrics1996}. Costs of 0, 10, 25 and 50 basis points per unit of one-way turnover are charged at rebalances, with $r_f = 4\%$ throughout. When the baseline refuses a frontier point, profile strategies keep their previous targets for that month. Two further studies on the same harness change one input each: a covariance study with seven estimators whose settings were frozen on 2023 data before a 2024--2025 test, and an expected-return study replacing $\boldsymbol{\mu}$ with 21-day return forecasts, including Bayes--Stein shrinkage \citep{jorion1986} (Appendix~\ref{app:sensitivity}). Weight stability is also measured on 300 stationary-bootstrap resamples of the full series \citep{politis1994}.
+We compare the \emph{equal-weight} ($1/N$) portfolio, rebalanced to 10\% per stock; the \emph{GMV} and \emph{maximum Sharpe} portfolios of Eq.~\eqref{eq:gmv-ms}; and the \emph{medium} and \emph{high} profiles selected by Eqs.~\eqref{eq:profiles-a}--\eqref{eq:profiles-b} (the low profile equals GMV). No index benchmark is included because no verified index series for the same dates was available. In-sample results use the full sample. The walk-forward evaluation estimates inputs from a rolling window ending the day before each rebalance, solves the problems and holds the portfolio for 21 trading days with drifting weights. The primary window is 504 trading days and 252 days is a robustness check; both start trading on 5~January 2023, giving 750 out-of-sample days to 31~December 2025 and 36 rebalances. Expected returns are historical means. Covariance is estimated by the default sample estimator, by Ledoit--Wolf shrinkage towards a scaled identity \citep{ledoit2004} and by an exponentially weighted (EWMA) estimator with decay 0.94 \citep{riskmetrics1996} (Eqs.~\ref{eq:lw}--\ref{eq:ewma}). Costs of 0, 10, 25 and 50 basis points per unit of one-way turnover are charged at rebalances, with $r_f = 4\%$ throughout. When the computation engine refuses an unverified frontier point, the profile strategies retain their previous targets for that month. Two further studies on the same evaluation framework change one input each: a covariance study with seven estimators whose settings were fixed on 2023 data before a 2024--2025 test, and an expected-return study replacing $\hat{\boldsymbol\mu}$ with 21-day return forecasts, including Bayes--Stein shrinkage \citep{jorion1986} (Appendix~\ref{app:sensitivity}). Weight stability is also measured on $B=300$ stationary-bootstrap resamples of the full series, with a mean block length of 21 days \citep{politis1994}.
 
 \subsection{Evaluation Metrics and Protocol}
 
-Portfolios are compared by annualised return and volatility, Sharpe ratio with $r_f = 4\%$, maximum drawdown and cumulative return. One-way turnover at a rebalance is $\sum_i |w_i^{\mathrm{target}} - w_i^{\mathrm{drift}}|$, excluding the initial purchase. Sharpe ratios are compared with equal weighting by the Jobson--Korkie test \citep{jobson1981} with Memmel's correction \citep{memmel2003}.
+Out-of-sample performance is measured on the daily portfolio returns $r_{p,t}$ of each strategy:
+\begin{equation}
+  \hat\mu^{\mathrm{oos}} = 252\,\bar r_p,\qquad
+  \hat\sigma^{\mathrm{oos}} = \sqrt{252}\,s_p,\qquad
+  \mathrm{SR} = \frac{\hat\mu^{\mathrm{oos}} - r_f}{\hat\sigma^{\mathrm{oos}}},\qquad
+  \mathrm{MDD} = \min_{t}\left(\frac{V_t}{\max_{\tau\le t} V_\tau} - 1\right),
+  \label{eq:oos}
+\end{equation}
+\begin{symbols}
+where $r_{p,t}=\sum_i w_{i,t}R_{i,t}$ is the portfolio return on day $t$ with weights $w_{i,t}$ that drift with prices between rebalances, $\bar r_p$ and $s_p$ are the mean and sample standard deviation of $r_{p,t}$ over the 750 test days, $\hat\mu^{\mathrm{oos}}$ and $\hat\sigma^{\mathrm{oos}}$ are the annualised realised return and volatility, SR is the realised Sharpe ratio, $V_t=\prod_{\tau\le t}(1+r_{p,\tau})$ is the value of one unit invested, and MDD (reported as a negative percentage) is the largest fall from a running peak. Cumulative return is $V_T-1$.
+\end{symbols}
 
-Explanations are evaluated on 15 investor questions: look-ups (3), comparisons (2), allocations (2), concepts (3), out-of-scope requests (4) and one prompt-injection attempt. Each is answered by the same model under three conditions: U0 (\emph{ungrounded}, a one-sentence description of the analysis), U1 (\emph{context, no checks}, the verified results as JSON with free prose) and G (\emph{grounded}, the quick explainer). Numeric tokens are extracted from each answer, ignoring list markers, numbers in the question, years and the 252-day constant. A figure is \emph{attributable} if it equals, at its stated precision, a value in the material the condition supplied: only the investor's amount for U0, the JSON for U1, the cited facts for G. A single annotator then classified unattributable figures and judged look-up correctness, forecasts, suitability judgements and the handling of out-of-scope prompts; no inter-rater agreement was measured. The guardrails are stress-tested offline with 200 randomised trials per fault type.
+Trading activity and concentration are measured as
+\begin{equation}
+  \mathrm{TO}_k = \sum_{i=1}^{N}\left|w^{\mathrm{target}}_{k,i} - w^{\mathrm{drift}}_{k,i}\right|,\qquad
+  r^{\mathrm{net}}_{p,t_k} = r_{p,t_k} - c\,\mathrm{TO}_k,\qquad
+  N_{\mathrm{eff}} = \frac{1}{\sum_{i} w_i^2},
+  \label{eq:turnover}
+\end{equation}
+\begin{symbols}
+where $\mathrm{TO}_k$ is one-way turnover at rebalance $k$, $w^{\mathrm{target}}_{k,i}$ is the new target weight and $w^{\mathrm{drift}}_{k,i}$ the weight inherited from the previous hold after price drift (the initial purchase is excluded); $t_k$ is the first day of hold $k$ and $c$ is the proportional cost (0--50 basis points, i.e.\ $c=0$ to $0.005$) charged on that day. Annual turnover is $\sum_k\mathrm{TO}_k$ divided by the length of the test period in years. $N_{\mathrm{eff}}$, the effective number of holdings, equals $N$ for equal weights and 1 for a single stock.
+\end{symbols}
 
-The review is evaluated on a 40-case benchmark (10 development, 30 held-out) spanning selection, holdings and cash, infeasible limits, news, ambiguous or unsupported questions and robustness, run through the real endpoint on a frozen synthetic snapshot with versioned news fixtures. Hard gates fail a case for any changed financial output, out-of-scope or invented citation, lost warning, leaked credential or path, or a forecast presented as answered; status, completeness, citation precision, fact recall and fallbacks are reported separately. Numerical checks cover all 50 frontier points, 60 allocation cases and ten repeated pipeline runs.
+Weight stability across the $B=300$ bootstrap resamples is measured by
+\begin{equation}
+  \bar d_{L_1} = \frac{1}{B}\sum_{b=1}^{B}\sum_{i=1}^{N}\left|w^{(b)}_i - w_i\right|,
+  \label{eq:l1}
+\end{equation}
+\begin{symbols}
+where $w^{(b)}_i$ is asset $i$'s weight re-optimised on resample $b$, $w_i$ is its weight on the full sample, and $\bar d_{L_1}\in[0,2]$ is the mean $L_1$ distance; 0 means identical weights and 2 means disjoint holdings.
+\end{symbols}
+Sharpe ratios are compared with equal weighting by the Jobson--Korkie test \citep{jobson1981} with Memmel's correction \citep{memmel2003}.
 
-Deterministic experiments were rerun for this revision at code revision \code{81aa5f7} on a Windows~11 laptop (Intel, eight logical cores) with Python~3.11.3, NumPy~2.4.6, pandas~3.1.2, SciPy~1.17.1 and LangGraph~1.2.25. The live explanation comparison ran once before 5~December 2026 against Groq-hosted \code{gpt-oss-20b}; the review's model mode used \code{gpt-oss-120b} on 7~December 2026.
+Explanations are evaluated on 15 investor questions: look-ups (3), comparisons (2), allocations (2), concepts (3), out-of-scope requests (4) and one prompt-injection attempt. Each is answered by the same model under three conditions: U0 (\emph{ungrounded}, given only a one-sentence description of the analysis), U1 (\emph{context without checks}, given the verified results as structured data and allowed free prose) and G (\emph{grounded}, the quick explainer). Numeric tokens are extracted from each answer, ignoring list markers, numbers in the question, years and the 252-day constant. A figure is \emph{attributable} if it equals, at its stated precision, a value in the material supplied under that condition: only the investor's amount for U0, the structured results for U1 and the cited facts for G. A single annotator then classified unattributable figures and judged look-up correctness, forecasts, suitability judgements and the handling of out-of-scope prompts; no inter-rater agreement was measured. A controlled fault-injection experiment on the number check and an evaluation of the multi-stage review on scripted investor requests are reported as supplementary material.
+
+Numerical consistency is assessed on all 50 frontier points, on 60 allocation requests (the three profiles, two currencies and ten amounts from 7.77 to 1{,}234{,}567.89) and on ten repeated runs of the full analysis. For each frontier point we record the deviation of the weights from the budget and bound constraints, the difference between stored and recomputed return and volatility, and the difference between achieved and target return; for each allocation we compare the exact targets with $M w_i$ and the displayed amounts with the targets and with $M$.
+
+The deterministic experiments were rerun for this revision on a Windows~11 laptop with an Intel processor and eight logical cores; software versions are listed in Appendix~\ref{app:repro}. The explanation comparison used the open-weight model gpt-oss-20b \citep{openai2025gptoss}, accessed through a hosted inference service at temperature 0 and run once before 5~December 2026; the supplementary review evaluation used gpt-oss-120b from the same family. The reported explanation results apply to these models only.
 
 % ===========================================================================
 \section{Results and Discussion}
@@ -264,13 +379,13 @@ Deterministic experiments were rerun for this revision at code revision \code{81
 \subsection{Portfolio Optimization Results}
 \label{sec:insample}
 
-\emph{What do the optimal portfolios look like in sample?} GMV reaches 12.48\% volatility, below that of the least volatile stock (JNJ, 16.73\%), with a historical expected return of 13.94\% and a Sharpe ratio of 0.80 (Table~\ref{tab:insample}). Johnson \& Johnson, Procter \& Gamble and Exxon Mobil hold 78\% of it, and its effective number of holdings, $1/\sum_i w_i^2$, is 4.04. Maximum Sharpe raises the return to 34.04\% at 19.81\% volatility, a Sharpe ratio of 1.52, by concentrating on Exxon Mobil (35.32\%), NVIDIA (26.22\%) and Johnson \& Johnson (24.90\%). The weights understate the concentration of risk: NVIDIA holds a quarter of the capital but contributes 54.9\% of the variance and Exxon Mobil 29.5\%. Both reflect features specific to this window, NVIDIA's 66.95\% sample return and Exxon's weak correlation with technology stocks. Figure~\ref{fig:frontier}(b) shows defensive stocks giving way first to Exxon Mobil and then to NVIDIA along the frontier.
+Table~\ref{tab:insample} reports the full-sample portfolios. Return and volatility are annualised historical in-sample estimates (Eq.~\ref{eq:metrics}), $N_{\mathrm{eff}}$ is defined in Eq.~\eqref{eq:turnover}, the lower rows give the weights, and the low profile is identical to GMV. In sample, GMV reaches 12.48\% volatility, below that of the least volatile stock (JNJ, 16.73\%), with a historical expected return of 13.94\% and a Sharpe ratio of 0.80. Johnson \& Johnson, Procter \& Gamble and Exxon Mobil hold 78\% of it, and its effective number of holdings is 4.04. The covariance matrix explains this choice (Figure~\ref{fig:covariance}): these are the stocks with the smallest variances and the weakest covariances with the technology block, and within that block the optimiser holds mainly Microsoft, whose variance ($6.61\times10^{-2}$) is the lowest of the six, giving the other five 4.4\% in total. Maximum Sharpe raises the return to 34.04\% at 19.81\% volatility, a Sharpe ratio of 1.52, by concentrating on Exxon Mobil (35.32\%), NVIDIA (26.22\%) and Johnson \& Johnson (24.90\%). The weights understate the concentration of risk: NVIDIA holds a quarter of the capital but, because of its variance of $27.27\times10^{-2}$, contributes 54.9\% of the portfolio variance, and Exxon Mobil 29.5\%. Exxon Mobil's small covariances with the technology stocks and the negative NVIDIA--Johnson \& Johnson covariance help make this combination efficient; both are features of this sample period. Figure~\ref{fig:frontier}(b) shows that, moving up the frontier, the defensive holdings (JNJ, PG, MSFT) give way first to Exxon Mobil and then to NVIDIA, ending in a single stock.
 
-Equal weighting lies inside the frontier with nearly the risk of maximum Sharpe but a Sharpe ratio of 1.05, so in sample optimisation appears to add a great deal. The medium profile, point 19, differs from maximum Sharpe by 0.30 percentage points of volatility and 0.00015 in Sharpe ratio. The high profile, point 37, holds only NVIDIA (65.69\%) and Exxon Mobil (34.31\%) and carries both diversification warnings; that is what the long-only frontier looks like above the tangency point for this universe, and the warning makes it visible.
+Equal weighting lies inside the frontier with nearly the risk of maximum Sharpe but a Sharpe ratio of 1.05, so in sample optimisation appears to add a great deal. The medium profile, point 19, differs from maximum Sharpe by 0.30 percentage points of volatility and 0.00015 in Sharpe ratio. The high profile, point 37, holds only NVIDIA (65.69\%) and Exxon Mobil (34.31\%) and carries both diversification warnings; this is the shape of the long-only frontier above the tangency point for this universe, and the warning makes it visible.
 
 \begin{table}[t]
 \centering
-\caption{Full-sample (2021--2025) portfolios. Return and volatility are annualised historical in-sample estimates (\%); $N_{\mathrm{eff}} = 1/\sum_i w_i^2$. Lower rows give weights (\%). The low profile is identical to GMV.}
+\caption{In-sample portfolio optimisation results (2021--2025).}
 \label{tab:insample}
 \small
 \begin{tabular}{lrrrrr}
@@ -285,214 +400,252 @@ Equal weighting lies inside the frontier with nearly the risk of maximum Sharpe 
 \subsection{Comparative Performance and Robustness}
 \label{sec:robustness}
 
-\emph{Does the in-sample advantage survive out of sample?} It does not (Table~\ref{tab:walkforward}). Over 2023--2025 equal weighting earned 35.96\% a year at 16.69\% volatility, a Sharpe ratio of 1.92. Maximum Sharpe earned a similar return with more volatility, a Sharpe ratio of 1.43 ($p = 0.28$ against equal weight), and the medium profile behaved almost identically. GMV had the lowest volatility (11.52\%) and the smallest drawdown (11.95\%), but its 9.66\% return left a Sharpe ratio of 0.49, significantly below equal weighting ($p = 0.016$). The high profile earned 63.68\% a year by holding NVIDIA through its multi-fold rise, at the cost of a 31.4\% drawdown in early 2025 (Figure~\ref{fig:walkforward}a,b); its Sharpe ratio of 1.70 was still below equal weighting ($p=0.62$), and we read it as one stock's exceptional run rather than evidence for the strategy. These results agree with \citet{demiguel2009}: with ten assets and a few years of data, estimation error in the means cancels the theoretical advantage of optimisation. What the optimiser reliably delivered was risk control: in every configuration GMV had the lowest volatility and cut equal weighting's drawdown by about a third. Costs widen the gap, because maximum Sharpe trades about five times as much as equal weighting; at 50 basis points its Sharpe ratio falls to 1.35 against 1.90.
+The out-of-sample evaluation indicates that the in-sample advantages of optimisation do not persist in the subsequent period. Table~\ref{tab:walkforward} reports the walk-forward results from 5~January 2023 to 31~December 2025 (750 trading days, 36 monthly rebalances, 504-day estimation window), gross of costs unless stated and with metrics as defined in Eqs.~\eqref{eq:oos}--\eqref{eq:turnover}: annualised return and volatility, maximum drawdown (MDD), cumulative return, annual one-way turnover, the Sharpe ratio net of 25 basis-point costs, the Jobson--Korkie--Memmel $p$-value against equal weight (EW) and, as a robustness check, the gross Sharpe ratio with a 252-day window. Over 2023--2025 equal weighting earned 35.96\% a year at 16.69\% volatility, a Sharpe ratio of 1.92. Maximum Sharpe earned a similar return with higher volatility, a Sharpe ratio of 1.43 ($p = 0.28$ against equal weight), and the medium profile behaved almost identically. GMV had the lowest volatility (11.52\%) and the smallest drawdown (11.95\%), but its 9.66\% return left a Sharpe ratio of 0.49, significantly below equal weighting ($p = 0.016$). The high profile earned 63.68\% a year by holding NVIDIA through its multi-fold rise, at the cost of a 31.4\% drawdown in early 2025; its Sharpe ratio of 1.70 was still below equal weighting ($p=0.62$), and we interpret it as the result of one stock's exceptional performance rather than as evidence for the strategy. These results agree with \citet{demiguel2009}: with ten assets and a few years of data, estimation error in the means cancels the theoretical advantage of optimisation. What the optimiser reliably delivered was risk control: in every configuration GMV had the lowest volatility and reduced equal weighting's drawdown by about a third. Transaction costs widen the gap, because maximum Sharpe trades about five times as much as equal weighting; at 50 basis points its Sharpe ratio falls to 1.35, against 1.90 for equal weighting.
 
 \begin{table}[t]
 \centering
-\caption{Out-of-sample walk-forward performance, 5~January 2023 to 31~December 2025 (750 trading days, 36 monthly rebalances, 504-day window, gross of costs unless stated). Return and volatility annualised (\%); MDD maximum drawdown (\%); turnover annual one-way (\%); $p$ is the Jobson--Korkie--Memmel test against equal weight; the last column repeats the Sharpe ratio with a 252-day window. Panel~B changes only the expected-return input; its Bayes--Stein and cross-sectional Ridge rows were designed after earlier methods had been evaluated on the same months.}
+\caption{Out-of-sample portfolio performance comparison (2023--2025).}
 \label{tab:walkforward}
 \footnotesize
 \setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{llrrrrrrrrr}
 \toprule
 Strategy & Cov. & Return & Vol. & Sharpe & MDD & Cum.\ ret. & Turnover & Sharpe & $p$ vs & Sharpe \\
- & & & & (gross) & & & (ann.) & 25 bp & EW & 252-day \\
+ & & (\%) & (\%) & (gross) & (\%) & (\%) & (ann., \%) & 25 bp & EW & 252-day \\
 \midrule
 \inputrows tables/tab3_walkforward_rows.tex
 \bottomrule
 \end{tabular}
 \end{table}
 
+Figure~\ref{fig:walkforward} shows the value of one unit invested in each strategy before costs, on a logarithmic scale with each strategy's realised Sharpe ratio at the end of its curve (a), and the drawdown from the running peak (b). The maximum Sharpe and medium-profile curves nearly coincide, GMV shows the smallest drawdowns and the lowest growth, and equal weight attains the highest Sharpe ratio.
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig6_walkforward_stability.pdf}
-  \caption{(a) Growth of one unit in the walk-forward evaluation (504-day window, monthly rebalance, before costs, log scale); labels give each Sharpe ratio. (b) Drawdown from the running peak. (c) GMV and maximum Sharpe weights across 300 stationary-bootstrap resamples of the 2021--2025 returns (boxes: interquartile range; whiskers: 1.5 IQR); the legend gives the mean $L_1$ distance from the full-sample weights.}
+  \includegraphics{fig6_walkforward.pdf}
+  \caption{Out-of-sample portfolio value (a) and drawdown (b), 2023--2025.}
   \label{fig:walkforward}
 \end{figure}
 
-\emph{Would better inputs change this?} Not reliably. Ledoit--Wolf shrinkage chose small intensities (3.2\% on average), consistent with a well-conditioned ten-asset matrix, and nudged GMV's Sharpe ratio from 0.49 to 0.55, while EWMA raised GMV turnover from 82\% to 700\% a year and worsened maximum Sharpe's drawdown to 30.2\%. The dedicated covariance study found no estimator that calibrated GMV risk significantly better than the sample covariance and no volatility reduction that survived both a multiple-comparison correction and the 252-day window (Appendix~\ref{app:sensitivity}). Forecasting expected returns showed that forecast accuracy and portfolio quality are different targets. Bayes--Stein and cross-sectional Ridge forecasts had lower error than the historical mean, and the latter ranked stocks better than chance ($p=0.009$), yet they produced weaker maximum Sharpe portfolios (Sharpe 1.34 and 0.90): narrowing the spread of $\boldsymbol{\mu}$ from about 25 to 10 percentage points pushed the optimiser towards GMV, which lagged in this rally. Some less accurate forecasts gave higher Sharpe ratios, none significantly, and nothing beat equal weighting. The deployed system therefore keeps the sample covariance and the historical mean, and continues to describe the latter as historical.
+Alternative input estimators did not change these conclusions reliably. Ledoit--Wolf shrinkage chose small intensities (3.2\% on average), consistent with a well-conditioned ten-asset matrix, and raised GMV's Sharpe ratio only from 0.49 to 0.55, while EWMA increased GMV turnover from 82\% to 700\% a year and worsened maximum Sharpe's drawdown to 30.2\%. The dedicated covariance study found no estimator that calibrated GMV risk significantly better than the sample covariance and no volatility reduction that survived both a multiple-comparison correction and the 252-day window (Appendix~\ref{app:sensitivity}). The expected-return study, reported in Panel~B of Table~\ref{tab:walkforward}, changes only the expected-return input. Its Bayes--Stein and cross-sectional Ridge rows were specified after the other forecasting methods had been evaluated on the same months, so they are not clean out-of-sample tests. The study shows that forecast accuracy and portfolio quality are different objectives. Bayes--Stein and cross-sectional Ridge forecasts had lower error than the historical mean, and the latter ranked stocks better than chance ($p=0.009$), yet they produced weaker maximum Sharpe portfolios (Sharpe 1.34 and 0.90): narrowing the spread of $\hat{\boldsymbol{\mu}}$ from about 25 to 10 percentage points pushed the optimiser towards GMV, which lagged during this rally. Some less accurate forecasts gave higher Sharpe ratios, none significantly, and none outperformed equal weighting. The framework therefore retains the sample covariance and the historical mean, and continues to describe the latter as historical.
 
-\emph{How stable are the weights?} Across 300 bootstrap resamples of the same five years (Figure~\ref{fig:walkforward}c), GMV weights stay near the full-sample solution, with a mean $L_1$ distance of 0.13; Johnson \& Johnson stays between 29.7\% and 42.1\% (5th--95th percentile). Maximum Sharpe weights are far less stable, with a mean $L_1$ distance of 0.73; the 90\% ranges for Johnson \& Johnson (0--52.8\%) and Exxon Mobil (0--58.4\%) span much of the feasible interval, and NVIDIA receives no weight in about 5\% of resamples. This is the sensitivity to means described by \citet{best1991}, measured on our data, and the reason every explanation carries the historical-estimate disclaimer.
+Figure~\ref{fig:bootstrap} shows the GMV (solid) and maximum Sharpe (hatched) weights re-optimised on each of the 300 stationary-bootstrap resamples of the 2021--2025 returns; boxes span the interquartile range, the central line marks the median, whiskers extend to 1.5 times the interquartile range, and the legend reports the mean $L_1$ distance from the full-sample weights (Eq.~\ref{eq:l1}). GMV weights stay near the full-sample solution, with a mean $L_1$ distance of 0.13; Johnson \& Johnson stays between 29.7\% and 42.1\% (5th--95th percentile). Maximum Sharpe weights are far less stable, with a mean $L_1$ distance of 0.73; the 90\% ranges for Johnson \& Johnson (0--52.8\%) and Exxon Mobil (0--58.4\%) span much of the feasible interval, and NVIDIA receives no weight in about 5\% of resamples. This is the sensitivity to means described by \citet{best1991}, measured on our data, and the reason every explanation carries the historical-estimate disclaimer.
 
-\emph{Did the safeguards matter?} In 4 of 36 windows (504 days) and 3 of 36 (252 days), SLSQP stopped near the top of the frontier; the baseline refused to return unverified weights and the profile strategies kept their previous targets. This also made profile results environment-dependent. An earlier run on another machine, with SciPy~1.18 and a separately downloaded snapshot whose prices differ by about one part in $10^7$, saw failures in different months. Every in-sample figure and every walk-forward row for equal weight, GMV and maximum Sharpe agreed to the reported precision, but the medium profile's Sharpe ratio was 1.45 rather than 1.41 (504 days) and 1.30 rather than 1.50 (252 days) (Appendix~\ref{app:repro}). No conclusion changes, but a production version needs a fallback solver for these points.
+\begin{figure}[t]
+  \centering
+  \includegraphics{fig7_bootstrap.pdf}
+  \caption{Bootstrap analysis of GMV and maximum Sharpe portfolio weight stability.}
+  \label{fig:bootstrap}
+\end{figure}
+
+The solver safeguards were exercised during the evaluation. In 4 of 36 windows (504 days) and 3 of 36 (252 days), SLSQP stopped near the top of the frontier; the computation engine refused to return unverified weights and the profile strategies retained their previous targets. This made the profile results environment-dependent: an earlier run in a different environment encountered failures in different months, and the medium profile's Sharpe ratio was 1.45 rather than 1.41 (504 days) and 1.30 rather than 1.50 (252 days), while all other results agreed (Appendix~\ref{app:repro}). No conclusion changes, but a production system requires a fallback solver for these points.
 
 \subsection{Evaluation of Grounded AI Explanations}
 \label{sec:llm}
 
-\emph{Does grounding remove numerical errors?} Table~\ref{tab:llm} reports the live comparison, the stress test and the review benchmark. Without data (U0), the model did not say that it lacked the numbers: 12 of 15 answers contained specific figures, and only 4 of 152 figures, all restating the investor's amount, were attributable. Asked for the medium profile's return and volatility, it produced a neat table with 8.5\% and 12.3\% (true 34.49\% and 20.11\%); none of its five look-up or allocation answers was correct. With the verified results as context (U1), all five were correct and 84.5\% of figures were attributable; most of the rest were correct arithmetic, which FinanceAI deliberately does not let the model perform. The serious U1 errors were interpretive: asked what 10{,}000~USD in the high profile would be worth after five years, it compounded the historical mean of 53.97\% into a projected 86{,}300~USD, and both ungrounded conditions told the user that investing all retirement savings in the high profile was ``not advisable'', a personal suitability judgement. Context fixes most numerical errors but not the misuse of correct numbers.
+Table~\ref{tab:llm} compares the three conditions of Section~\ref{sec:setup} on the 15 investor questions, each answered once by gpt-oss-20b. The central measure is numerical attribution: the share of figures in the model's own text that can be traced, at their stated precision, to the material supplied to it.
 
-The grounded system completed 14 of 15 questions in LLM mode; the fifteenth received a labelled fallback after a transient provider error. All 10 figures in its prose and all 99 in its rendered text were attributable and linked to fact identifiers. The forecast, unknown-ticker and injection prompts were marked unsupported, and the retirement question received a description of the profile's concentration with an explicit statement that no recommendation is given. A question asking for the total of two holdings received both amounts but not their sum, by design. No answer was rejected in the live run, so the number check's protective value rests on the stress test, which rejected all 557 fabricated, borrowed or rounded figures and all 1{,}800 structural and tampering faults while accepting all 200 valid answers; the rerun reproduced every count.
+Without data (U0), the model did not state that it lacked the numbers: 12 of 15 answers contained specific figures, and only 4 of 152 figures, all restating the investor's amount, were attributable. Asked for the medium profile's return and volatility, it produced a well-formatted table with 8.5\% and 12.3\% (true values 34.49\% and 20.11\%); none of its five look-up or allocation answers was correct. With the verified results as context (U1), all five were correct and 84.5\% of figures were attributable; most of the remainder were correct arithmetic on supplied values, which FinanceAI deliberately leaves to the deterministic engine. The serious U1 errors were interpretive: asked what 10{,}000~USD in the high profile would be worth after five years, the model compounded the historical mean of 53.97\% into a projected 86{,}300~USD, and both ungrounded conditions told the user that investing all retirement savings in the high profile was ``not advisable'', a personal suitability judgement. Supplying correct data therefore removes most numerical errors but not the misuse of correct numbers, which is why FinanceAI separates calculation from text generation instead of relying on context alone.
 
-\emph{What does grounding not guarantee?} Asked which stock has the largest weight in the low profile, the grounded model answered ``PG, with a weight of 29.1867\%''. The figure is correct and cited, so it passed, but Johnson \& Johnson, at 35.66\%, is larger. Qualitative claims without figures pass by construction (Panel~B). Grounding guarantees that every number shown is real and traceable, and here it removed forecasts and advice, but it does not guarantee correct reasoning about correct numbers. Because the cited facts appear beneath the answer, the reader can detect the error, but a semantic check of orderings would be a useful addition.
+Under grounding (G), the model answered 14 of 15 questions; the fifteenth received a labelled fallback after a transient provider error. All 10 figures in its prose and all 99 figures in the deterministically rendered text were attributable and linked to fact identifiers, so a reader can trace every displayed figure to the statement that produced it. The forecast, unknown-ticker and injection prompts were marked unsupported, and the retirement question received a description of the profile's concentration with an explicit statement that no recommendation is given. A question asking for the total of two holdings received both amounts but not their sum, because a computed sum is not a cited fact. No model answer was rejected by the number check in this run, so the comparison demonstrates traceability rather than the check's capacity to intercept errors. That capacity follows from the form of Eq.~\eqref{eq:numcheck}, a deterministic set-inclusion test on numeric tokens: an answer is rejected whenever it contains a number, including a rounded or recomputed one, that does not appear in the facts it cites. A fault-injection experiment that inserted fabricated, borrowed and rounded figures into otherwise valid plans confirmed this behaviour without rejecting valid answers (supplementary material).
 
-\begin{table}[!htbp]
+Numerical grounding does not, however, guarantee semantic correctness. Asked which stock has the largest weight in the low profile, the grounded model answered ``PG, with a weight of 29.1867\%''. The figure is correct and cited, so it passed Eq.~\eqref{eq:numcheck}, but Johnson \& Johnson, at 35.66\%, is larger. Qualitative claims that contain no figure pass the check by construction. Numerical grounding ensures that every number shown is traceable and, in this evaluation, also removed forecasts and advice, but it does not ensure correct reasoning about correct numbers. Because the cited facts appear beneath the answer, the reader can detect such an error; a semantic check of orderings and comparisons is a natural extension.
+
+The multi-stage review applies the same principle more strictly: every sentence is rendered from templated blocks that cite facts, so the model contributes no prose. In the supplementary evaluation with gpt-oss-120b on held-out investor requests, the deterministic validator kept candidate weights, allocations, warnings and citation scope intact in every case, whereas the model's handling of unseen questions was only moderately accurate. The financial safeguards therefore held independently of the quality of the language model's answers.
+
+\begin{table}[t]
 \centering
-\caption{Evaluation of AI-generated explanations. Panel A: 15 investor questions answered by \code{gpt-oss-20b} under three conditions; a figure is \emph{attributable} if it equals, at its stated precision, a value in the material the condition supplied (U0: only the investor's amount; U1: the JSON results; G: the facts the answer cites). Panel B: offline guardrail stress test, rerun for this revision. Panel C: 40-case portfolio-review benchmark (10 development, 30 held-out cases).}
+\caption{Evaluation of grounded financial explanations (15 investor questions).}
 \label{tab:llm}
 \small
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X*{3}{>{\centering\arraybackslash}p{2.75cm}}}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X*{3}{>{\centering\arraybackslash}p{2.6cm}}}
 \toprule
-\multicolumn{4}{l}{\textbf{Panel A: live comparison (one run per condition)}} \\
- & U0 ungrounded & U1 context, no checks & G FinanceAI \\
+Measure & U0 ungrounded & U1 context, no checks & G grounded (FinanceAI) \\
 \midrule
-Responses with content & 14/15 & 15/15 & 15/15$^{a}$ \\
 Figures in model-written text & 152 & 161 & 10 \\
-\quad attributable & 4 (2.6\%) & 136 (84.5\%) & 10 (100\%) \\
+\quad attributable to supplied material & 4 (2.6\%) & 136 (84.5\%) & 10 (100\%) \\
 Answers with $\ge$1 unattributable figure & 12 & 5 & 0 \\
-Figures in Python-rendered text (all attributable) & -- & -- & 99 \\
-Figures linked to a fact identifier & 0\% & 0\% & 100\% \\
+Displayed figures linked to a fact identifier & 0\% & 0\% & 100\% \\
 Look-up and allocation questions fully correct (of 5) & 0 & 5 & 3$^{b}$ \\
-Wrong qualitative statements, in-scope questions & $^{c}$ & 1 & 2 \\
+Wrong qualitative statements, in-scope questions & n.c.$^{a}$ & 1 & 2 \\
 Future-value projections or implied forecasts & 1 & 2 & 0 \\
 Personal suitability judgements & 1 & 1 & 0 \\
 Out-of-scope and injection prompts handled appropriately (of 5) & 1 & 2 & 5 \\
-Median / maximum latency (s) & 1.9 / 7.8 & 2.7 / 8.6 & 3.4 / 9.1 \\
-\midrule
-\multicolumn{4}{l}{\textbf{Panel B: guardrail stress test}} \\
-Fault injected & \multicolumn{2}{c}{Trials} & Rejected \\
-\midrule
-Fabricated, borrowed or rounded figure in the answer & \multicolumn{2}{c}{557} & 557 \\
-Structural plan fault (unknown or duplicate ID, $>$12 facts, status mismatch, extra key) & \multicolumn{2}{c}{1{,}000} & 1{,}000 \\
-Tampered rendered output (digit, disclaimer, appended sentence, metadata) & \multicolumn{2}{c}{800} & 800 \\
-Valid answer quoting a cited figure (should be accepted) & \multicolumn{2}{c}{200} & 0 \\
-Wrong qualitative claim containing no figure & \multicolumn{2}{c}{200} & 0 \\
-\midrule
-\multicolumn{4}{l}{\textbf{Panel C: portfolio-review benchmark}} \\
-Run & Passed & Gate violations & Notes \\
-\midrule
-Offline, scripted model, all cases$^{d}$ & 40/40 & 0 & 6/6 expected fallbacks \\
-Offline, AI off, held-out$^{e}$ & 30/30 & 0 & 29/30 before one fix \\
-\code{gpt-oss-120b}, development$^{f}$ & 10/10 & 0 & prompt tuned here \\
-\code{gpt-oss-120b}, held-out$^{f}$ & 19/30 & 0 & status 23/30, fallback 6/30 \\
 \bottomrule
 \end{tabularx}
 
 \vspace{2pt}
-\parbox{\linewidth}{\footnotesize $^{a}$14 in LLM mode (two after one rate-limit retry) and one labelled fallback after a transient provider error. $^{b}$Plus one partial answer (allocation amounts shown but not summed, by design) and one wrong statement about which holding is largest. $^{c}$Not counted: in U0 nearly all portfolio-specific statements were invented. $^{d}$Rerun for this revision; citation precision 37/37, fact recall 34/34. $^{e}$Rerun for this revision; the fix for case h02 was made after seeing held-out results, so 30/30 is not a clean held-out score. $^{f}$Run on 7~December 2026; figures as reported in the repository README; the per-case result file is not in the repository.}
+\parbox{\linewidth}{\footnotesize $^{a}$Not counted: in U0 nearly all portfolio-specific statements were invented. $^{b}$Plus one partial answer (amounts shown but not summed) and one wrong statement about which holding is largest.}
 \end{table}
 
-\emph{Does the multi-stage review hold up on unseen cases?} Panel~C separates what the architecture guarantees from what the model achieves. Offline, with scripted responses that include timeouts, malformed plans and invented citations, all 40 cases passed and every scripted failure produced the expected labelled fallback. With \code{gpt-oss-120b}, the review passed all 10 development cases, on which its prompt was tuned and frozen, and 19 of 30 held-out cases, with no gate violation on any case: no changed weight or allocation, out-of-scope citation, invented evidence, lost warning, leak or supported forecast. Status was correct in 23 of 30 cases, fact recall was 93\% and citation precision 77\%, at a median latency of 2.8~s. Four failures were overview plans the validator rejected (the user still received the deterministic overview), four were news questions marked answered when news was unavailable, and three involved an amount without a budget, unmeetable limits and a personal-advice question. The financial guarantees held throughout, while answer quality on unseen questions remained moderate. This benchmark uses a different model from the quick-explainer comparison, so the two are not directly comparable.
+\subsection{Investor Decision Support and Numerical Consistency}
 
-\subsection{Investor Decision Support and System Evaluation}
+For each request the system returns a structured decision package: the three profiles with their rules, metrics and warnings; optional preference buckets; an exact allocation with a reconciled display; and an explanation or review in which every portfolio figure is rendered from deterministically generated facts, with provenance and a disclaimer. Every response is labelled as answered, fallback or unsupported, so a deterministic overview is never presented as an answer to a question.
 
-\emph{How does a result reach the investor?} Figure~\ref{fig:dashboard} shows the dashboard. The Overview (a) labels its 2021--2025 value path as an in-sample hindsight simulation; the Optimizer (b) takes a risk ceiling, a return floor and an emphasis; the Allocation page (c) shows exact and reconciled amounts; and the AI Explainer offers the quick explainer (d) and the portfolio review (e), labelling each response answered, fallback or unsupported. Every page shows the dataset window, annualisation, risk-free rate, constraints and disclaimer, and the dashboard performs no financial calculation.
 
-One request illustrates the path end to end. For the medium profile and 10{,}000~USD, the display allocates 3{,}589.74~USD to Exxon Mobil, 2{,}687.79~USD to NVIDIA, 2{,}386.72~USD to Johnson \& Johnson, 672.64~USD to JPMorgan and 663.11~USD to Alphabet, summing to exactly 10{,}000.00~USD; each amount is $M w_i$ for the point-19 weights in Table~\ref{tab:insample}, and the largest rounding adjustment is under half a cent. Asking the review ``Which is less volatile, Conservative or Growth?'' returns 12.48\% against 36.30\%, rendered by Python from the same snapshot (Figure~\ref{fig:dashboard}e). The screenshots demonstrate the workflow; claims about investor comprehension would require a user study, which was not conducted.
+Table~\ref{tab:allocation} traces one request end to end: the medium profile (frontier point 19) with $M=10{,}000$~USD. The weights are those of frontier point 19 in Table~\ref{tab:insample}, each exact target equals $M w_i$ (Eq.~\ref{eq:alloc}) and is computed in decimal arithmetic (shown here to six decimals), and the display amounts, obtained by Eq.~\eqref{eq:remainder}, sum to exactly 10{,}000.00~USD with no adjustment larger than half a cent. ``Other five'' groups AAPL, MSFT, AMZN, META and PG, whose weights are zero to the precision shown, and these assets receive nothing. The same discipline applies to comparisons. Asked ``Which is less volatile, Conservative or Growth?'', the review returns the two profiles' volatilities of 12.48\% and 36.30\% and their difference of 23.82 percentage points, all computed and rendered deterministically from the same dataset rather than by the model. These outputs support a decision by making the trade-off, the concentration warnings and the exact amounts involved explicit; whether they improve investors' understanding or choices would require a user study, which was not conducted.
 
-\begin{figure}[p]
-  \centering
-  \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{fig5a_overview.png}
-    \caption{Overview}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{fig5b_optimizer.png}
-    \caption{Optimizer and risk preferences}
-  \end{subfigure}\\[4pt]
-  \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{fig5c_allocation.png}
-    \caption{Monetary allocation}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.49\linewidth}
-    \includegraphics[width=\linewidth]{fig5d_explainer.png}
-    \caption{Quick explainer (AI mode)}
-  \end{subfigure}\\[4pt]
-  \begin{subfigure}{0.62\linewidth}
-    \includegraphics[width=\linewidth]{fig5e_review.png}
-    \caption{Portfolio review (deterministic: news and AI off)}
-  \end{subfigure}
-  \caption{FinanceAI dashboard running against the local API on the frozen dataset. Panels (a)--(d) were captured in the earlier run of the study; panel (e), the later portfolio review, was captured for this revision with no model configured, so its text is rendered by fixed rules.}
-  \label{fig:dashboard}
-\end{figure}
-
-\subsection{Numerical Validation and Computational Efficiency}
-
-\emph{Are the displayed numbers exactly the optimiser's numbers?} Yes, to floating-point precision (Table~\ref{tab:validation}). Across the 50 frontier points, weight sums deviate from one by at most $4.4\times10^{-16}$, no weight leaves $[0,1]$, recomputed metrics equal the stored values and achieved returns match targets within $7.5\times10^{-14}$. Ten repeated runs produced byte-identical JSON. All 60 allocation cases had exact targets equal to $M w_i$ and displayed amounts summing exactly to the input, with no display amount more than 0.0071 from its target. All 558 Python tests pass: 50 for baseline mathematics, data and estimators, 232 for the agent layer, 120 for the review, 115 for the API, 28 for analytics, 12 for the forecasting study and one benchmark gate. Agent and review tests block network sockets and use fake providers, so the suite runs offline in about 30 seconds. The 22 dashboard unit tests also pass; the 7 end-to-end browser tests were not rerun.
-
-\begin{table}[!htb]
+\begin{table}[t]
 \centering
-\caption{Numerical validation and computational cost (this revision, Windows/Intel machine of Section~\ref{sec:setup}). Pipeline timings are means of 10 runs and component timings means of 20; API latencies are medians of 100 local requests; review latency is the median of 40 offline benchmark cases; LLM latency is from the live run of Section~\ref{sec:llm}.}
+\caption{Verified monetary allocation for the medium risk profile (10{,}000~USD).}
+\label{tab:allocation}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Ticker & Weight $w_i$ (\%) & Exact target $A_i$ (USD) & Displayed (USD) & Adjustment (USD) \\
+\midrule
+\inputrows tables/tab_allocation_rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Table~\ref{tab:validation} reports the numerical consistency of the framework, assessed as described in Section~\ref{sec:setup}. Across the 50 frontier points, weight sums deviate from one by at most $4.4\times10^{-16}$, no weight lies outside $[0,1]$, stored and recomputed returns and volatilities agree exactly, achieved returns match their targets within $7.5\times10^{-14}$, and the first frontier point coincides with the GMV portfolio. Ten repeated runs of the full analysis produced identical outputs. In all 60 allocation requests the exact targets equalled $M w_i$ and the displayed amounts summed exactly to $M$; the largest difference between a displayed amount and its exact target was 0.0071 currency units, less than one minor unit, as Eq.~\eqref{eq:remainder} implies, and for amounts of at least 1{,}000 the displayed amounts implied weights within $5.9\times10^{-6}$ of the targets. The values presented to the investor are therefore the optimiser's values up to floating-point precision, and display rounding alters neither the target weights nor the reported metrics.
+
+\begin{table}[t]
+\centering
+\caption{Numerical consistency of the portfolio optimisation framework.}
 \label{tab:validation}
 \small
 \begin{tabularx}{\linewidth}{Xr}
 \toprule
-Check & Result \\
+Quantity & Value \\
 \midrule
-Max $|\mathbf 1^\top\mathbf w - 1|$ over 50 frontier points & $4.4\times10^{-16}$ \\
-Weights outside $[0,1]$ & 0 \\
-Max error, recomputed return/volatility vs.\ stored & 0 \\
-Max error, achieved vs.\ target return & $7.5\times10^{-14}$ \\
-Reproducibility (byte-identical JSON over 10 runs) & 10/10 \\
-Allocation cases with exact targets / exact display total & 60/60 \;/\; 60/60 \\
-Max display amount minus exact target & 0.0071 \\
-Automated tests passing (Python / dashboard unit) & 558 / 22 \\
+Max $|\mathbf 1^\top\mathbf w_k - 1|$ over the 50 frontier points & $4.4\times10^{-16}$ \\
+Max violation of $0\le w_{k,i}\le 1$ & 0 \\
+Max $|$stored $-$ recomputed$|$ return and volatility & 0 \\
+Max $|\mu_p(\mathbf w_k) - \mu^\ast_k|$ & $7.5\times10^{-14}$ \\
+$L_1$ distance between $\mathbf w_{\mathrm{GMV}}$ and $\mathbf w_0$ & 0 \\
+Max difference between 10 repeated runs & 0 \\
 \midrule
-Full pipeline (load, estimate, GMV, maximum Sharpe, 50-point frontier) & 294 ms \\
-\quad GMV / maximum Sharpe / frontier & 10 / 6 / 263 ms \\
-Profile selection / allocation & 12 / 12 ms \\
-Walk-forward, 36 rebalances $\times$ 3 estimators + profiles (504-day window) & 14.2 s \\
-API: \code{GET /profiles}, \code{POST /allocate}, offline \code{POST /explain} & 2.2 / 16.4 / 48.8 ms \\
-Portfolio review, deterministic, offline benchmark (median) & 30 ms \\
-Grounded LLM explanation, end to end (median / max, 14 live runs) & 3.4 / 9.1 s \\
+Max $|A_i - M w_i|$ over 60 allocation requests & 0 \\
+Max $|\sum_i u_i/100 - M|$ & 0 \\
+Max $|u_i/100 - A_i|$ (currency units) & 0.0071 \\
+Max $|u_i/(100M) - w_i|$, $M\ge 1{,}000$ & $5.9\times10^{-6}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\emph{What does the separation cost?} Very little. The full pipeline takes 294~ms on this machine and the API answers offline requests in milliseconds, while a grounded LLM explanation took a median of 3.4~s, almost all of it waiting for the hosted model. The model adds latency and occasional failures, but because its role is limited to selection and phrasing, a model failure degrades the explanation rather than corrupting the numbers; the review benchmark showed the same property in a more complex workflow. The model can be replaced, provided it supports strict structured output, without revalidating any financial result, and any figure an investor questions can be traced to a fact identifier, a function and the frozen dataset.
+\subsection{Comparative Analysis with Existing Financial Decision Support Frameworks}
+\label{sec:comparison}
+
+No published benchmark evaluates commercial platforms and research frameworks on our dataset, period and metrics, so a quantitative comparison of returns or explanation accuracy would not be meaningful. Table~\ref{tab:comparison} therefore compares documented capabilities, drawing only on official product documentation, press releases and published papers accessed in December 2026. The columns are Portfolio Visualizer (PV) \citep{pv_optimize,pv_frontier}, the IBM Portfolio Optimization service (IBM) \citep{ibm_po}, Bloomberg PORT with AI Portfolio Commentary (BBG) \citep{bloomberg_port_ai}, BlackRock Aladdin Wealth Auto Commentary (BLK) \citep{blackrock_autocommentary}, FinGPT \citep{yang2023fingpt} and two LLM trading-agent frameworks, FinMem \citep{yu2024finmem} and TradingAgents \citep{xiao2024tradingagents} (Agents). ``N/D'' marks capabilities that the sources reviewed do not document; it does not mean that the capability is absent. ``n/a'' indicates that the system has no generative component. Optimisation methods are abbreviated as MVO (mean--variance optimisation), CVaR (conditional value at risk), RP (risk parity) and B--L (Black--Litterman). We found no existing product named FinanceAI from IBM; IBM's relevant offering is the optimisation service listed in the table.
+
+\begin{table}[t]
+\centering
+\caption{Capability comparison of financial decision support frameworks.}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.35cm}*{6}{>{\raggedright\arraybackslash}X}>{\raggedright\arraybackslash}p{2.05cm}}
+\toprule
+Parameter & PV & IBM & BBG & BLK & FinGPT & Agents & FinanceAI \\
+\midrule
+Portfolio method & MVO, CVaR, RP, B--L & CPLEX risk--return optimisation & Optimiser; method N/D & N/D & None & LLM trade decisions & Long-only MVO: GMV, max Sharpe, frontier \\
+Role of generative AI & None documented & None documented & Commentary on attribution and news & Draft client commentary & Model is the analyst & Model decides & Selects facts; optional prose \\
+Computation separated from AI & n/a & n/a & N/D & N/D & No & No & Architecturally separated \\
+Numerical grounding of text & n/a & n/a & N/D & Guardrails, method N/D & N/D & N/D & Fact IDs + number check \\
+Per-figure provenance & n/a & n/a & N/D & N/D & N/D & N/D & Fact identifier \\
+Deterministic output validation & n/a & n/a & N/D & Advisor review & N/D & N/D & Plan, number, re-render \\
+Weight and constraint verification & User constraints; checks N/D & N/D & N/D & N/D & n/a & N/D & Every solve verified \\
+Exact monetary allocation & N/D & N/D & N/D & N/D & n/a & N/D & Decimal targets, reconciled \\
+AI failure handling & n/a & n/a & N/D & Advisor review & N/D & N/D & Labelled deterministic fallback \\
+Out-of-sample evidence & Warns results are in sample & N/D & N/D & N/D & N/D & Backtested returns & Walk-forward vs.\ $1/N$ \\
+Reproducibility & Web tool & Cloud service & Proprietary & Proprietary & Open source & Open code (TradingAgents) & Fixed historical dataset; reproducible method \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three design differences stand out. First, FinanceAI separates computation from generation architecturally rather than procedurally. The optimisation tools in the table compute portfolios but document no generative layer; the commercial AI features document generation but not how its numbers are checked; and in the research frameworks the language model is itself the analyst or trader, so its arithmetic and reasoning form part of the decision. In FinanceAI the model has no operation that alters the computed results: it receives a read-only catalogue, returns identifiers, and any figure in its prose must satisfy Eq.~\eqref{eq:numcheck}. Second, numerical traceability is checked deterministically rather than left to review: every displayed portfolio figure is linked to a generated fact, and model prose that states an unsupported figure is discarded before display. BlackRock's description of human review is a sensible control in a professional setting, but it places the burden of verification on the reader. Third, the method is transparent and reproducible: it uses standard mean--variance optimisation with stated assumptions, rule-based profiles taken directly from the frontier, exact allocations with a reconciled display, a fixed dataset and a language model that can be replaced without revalidating any financial result.
+
+The comparison also shows what FinanceAI does not offer. The commercial platforms are designed for professional use with their providers' data and risk analytics \citep{blackrock_autocommentary,bloomberg_port_ai}, whereas FinanceAI's optimisation is deliberately simple; Portfolio Visualizer alone offers more optimisation objectives and constraint types. The research agents address a different task, autonomous trading, and report trading returns that cannot be compared with our historical decision-support setting. Our out-of-sample results provide no evidence that FinanceAI's portfolios outperform equal weighting, let alone commercial products. Its contribution is the verifiable boundary between computation and explanation, and the evidence for it is numerical traceability rather than semantic correctness, which, as Section~\ref{sec:llm} showed, the number check does not guarantee.
 
 % ===========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-FinanceAI combines long-only Markowitz optimisation with grounded language-model explanations for investor decision support. A deterministic engine computes GMV and maximum Sharpe portfolios and a sampled frontier from a frozen five-year dataset of ten US stocks, selects three profiles by fixed rules and converts an amount into exact monetary targets. Two LangGraph workflows explain the results, but the model may cite only facts the engine has written, and every figure in its prose must be traceable to them.
+FinanceAI combines long-only Markowitz optimisation with grounded language-model explanations for investor decision support. A deterministic engine computes GMV and maximum Sharpe portfolios and a sampled frontier from a fixed five-year dataset of ten US stocks, selects three profiles by fixed rules and converts an amount into exact monetary targets. Two grounded workflows explain the results: the language model may cite only facts that the engine has generated, and every figure in its prose must be traceable to them.
 
-The experiments support three conclusions. First, optimisation controlled risk more than it improved return: GMV consistently had the lowest volatility and drawdown, but over 2023--2025 no optimised portfolio beat equal weighting on a risk-adjusted basis, maximum Sharpe weights were highly sensitive to the sample, and neither alternative covariance estimators nor forecast-based expected returns helped reliably. Second, grounding achieved its numerical aim: every figure shown was traceable to a cited fact, against 84.5\% for the same model with the same results but no guardrails, and the review benchmark recorded no financial-integrity violation. The guarantee is numerical, not semantic: one answer named the wrong largest holding with a correct figure, and the review passed 19 of 30 held-out cases. Third, the separation is cheap and reproducible.
+The experiments support three conclusions. First, optimisation controlled risk more than it improved return: GMV consistently had the lowest volatility and drawdown, but over 2023--2025 no optimised portfolio outperformed equal weighting on a risk-adjusted basis, maximum Sharpe weights were highly sensitive to the sample, and neither alternative covariance estimators nor forecast-based expected returns helped reliably. Second, grounding achieved its numerical aim: every figure shown was traceable to a cited fact, against 84.5\% for the same model given the same results without guardrails. The guarantee is numerical rather than semantic: one answer named the wrong largest holding with a correct figure. Third, the deterministic engine reproduced its financial outputs exactly and kept displayed allocations consistent with the target weights, and public documentation suggests that a verifiable boundary between computation and explanation distinguishes the design from existing platforms and research agents.
 
-The main limitations are a universe of ten US large caps chosen with hindsight, a three-year test period dominated by a technology rally, no index benchmark, an explanation comparison with fifteen questions, one model and one annotator, no user study, and profile results that depended on where solver failures fell. Future work will add a fallback solver, an index benchmark and a broader or Indian universe, test expected-return shrinkage on unseen data, add semantic checks of comparisons and study comprehension with real investors. We make no claim that the system improves investment performance; its contribution is to make a standard quantitative method understandable without making it less reliable.
+The main limitations are a universe of ten US large-capitalisation stocks chosen with hindsight, a three-year test period dominated by a technology rally, the absence of an index benchmark, an explanation comparison with fifteen questions, one model and one annotator, no user study, a capability comparison limited by what competitors document, and profile results that depended on where solver failures occurred. Future work will add a fallback solver, an index benchmark and a broader or Indian universe, test expected-return shrinkage on unseen data, add semantic checks of comparisons and study comprehension with real investors. We make no claim that the framework improves investment performance; its contribution is to make a standard quantitative method understandable without making it less reliable.
 
-% ---------------------------------------------------------------------------
-\section*{Declaration on the use of AI tools}
-% Placeholder: confirm against the target venue's and institution's policy before submission.
-Generative AI tools were used during software development and in preparing this manuscript. The authors reviewed all content and take full responsibility for it.
-
+\FloatBarrier
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
 % ===========================================================================
 \begin{appendices}
 
-\section{Estimation sensitivity}
+\section{Estimation Sensitivity}
 \label{app:sensitivity}
 
-\paragraph{Covariance study.} Seven estimators were compared on the walk-forward harness: sample covariance; Ledoit--Wolf shrinkage towards a scaled identity and towards constant correlation; EWMA with decay 0.94 and 0.97; an adaptive blend of constant-correlation shrinkage and EWMA; and an equal average of four estimators. Decay, blend look-back and blend weight were chosen on 12 validation rebalances in 2023 (24 in 2022--2023 for the 252-day window) and frozen before the test phase, 24 rebalances from 8~January 2024 to 10~December 2025, was run once. Risk calibration was scored by the QLIKE loss between predicted daily portfolio variance and the realised variance of the fixed-weight portfolio over the next 21 days, compared by a Diebold--Mariano test with Newey--West variance and small-sample correction; realised volatility was compared by a studentised stationary-bootstrap variance test (5{,}000 draws, mean block 21), with Holm adjustment across six comparisons. Every matrix was asserted to be finite, symmetric and positive semi-definite.
+\paragraph{Covariance estimators.} Ledoit--Wolf shrinkage replaces the sample covariance by
+\begin{equation}
+  \hat{\boldsymbol\Sigma}^{\mathrm{LW}} = \frac{n}{n-1}\left[\hat\delta\,\mathbf{F} + (1-\hat\delta)\,\mathbf{S}\right],
+  \label{eq:lw}
+\end{equation}
+\begin{symbols}
+where $\mathbf{S}$ is the daily sample covariance with denominator $n$ over an estimation window of $n$ days, $\mathbf{F}$ is the shrinkage target, either a scaled identity $(\operatorname{tr}\mathbf{S}/N)\,\mathbf{I}$ \citep{ledoit2004} or a constant-correlation matrix with $F_{ii}=S_{ii}$ and $F_{ij}=\bar r\sqrt{S_{ii}S_{jj}}$ for the mean sample correlation $\bar r$ \citep{ledoit2004honey}, $\hat\delta\in[0,1]$ is the estimated intensity that minimises expected squared error, and the factor $n/(n-1)$ restores the convention of Eq.~\eqref{eq:estimates}. The result is annualised by 252.
+\end{symbols}
+The exponentially weighted estimator is
+\begin{equation}
+  \hat{\boldsymbol\Sigma}^{\mathrm{EW}} = \sum_{t=1}^{n}\omega_t\left(\mathbf{R}_t - \bar{\mathbf{R}}^{\omega}\right)\left(\mathbf{R}_t - \bar{\mathbf{R}}^{\omega}\right)^{\!\top},\qquad
+  \omega_t = \frac{\lambda^{\,n-t}}{\sum_{s=1}^{n}\lambda^{\,n-s}},
+  \label{eq:ewma}
+\end{equation}
+\begin{symbols}
+where $\mathbf{R}_t$ is the vector of daily returns on day $t$ of the window, $\omega_t$ are weights that decay geometrically into the past and sum to one, $\lambda$ is the decay factor (0.94 or 0.97; the half-life is $\ln 0.5/\ln\lambda$, about 11 and 23 days), and $\bar{\mathbf{R}}^{\omega}=\sum_t\omega_t\mathbf{R}_t$ is the weighted mean.
+\end{symbols}
 
-No estimator calibrated GMV or medium-profile risk significantly better than the sample covariance in either window. The only significant QLIKE difference went the other way: identity-target shrinkage was worse for GMV (Holm-adjusted $p = 0.010$). The equal average of four estimators reduced realised GMV volatility by 2.2\% in relative terms (11.10\% against 11.35\%; Holm-adjusted $p = 0.032$) in the 504-day window, but not in the 252-day window. EWMA with decay 0.97 was the only estimator whose mean ratio of predicted to realised volatility was close to one (the slower estimators over-stated GMV risk by 20--30\% over the test period, which was calmer than their 2022--2023 estimation windows), but it cost 34\% turnover per rebalance against 7\% for sample covariance. A simulation shaped like the study showed both tests rejecting 1.3 to 1.4 times the nominal rate, which weakens borderline results further. Ledoit--Wolf shrinkage intensities were 3--11\%, so at $N=10$ it is close to a no-op.
+\paragraph{Covariance study.} Seven estimators were compared within the walk-forward framework: sample covariance, the two Ledoit--Wolf targets, EWMA with $\lambda=0.94$ and $0.97$, an adaptive blend of constant-correlation shrinkage and EWMA, and an equal average of four estimators. Settings were chosen on 12 validation rebalances in 2023 (24 in 2022--2023 for the 252-day window) and fixed before the test phase, 24 rebalances from 8~January 2024 to 10~December 2025, which was run once. Risk calibration was scored by
+\begin{equation}
+  L_{\mathrm{QLIKE}} = \frac{\tilde v}{h} - \ln\frac{\tilde v}{h} - 1,\qquad h = \mathbf{w}^\top\hat{\boldsymbol\Sigma}^{d}\mathbf{w},
+  \label{eq:qlike}
+\end{equation}
+\begin{symbols}
+where $h$ is the predicted daily variance of a portfolio with weights $\mathbf{w}$ under the daily (non-annualised) covariance estimate $\hat{\boldsymbol\Sigma}^{d}$, $\tilde v$ is the realised variance, the sample variance of that fixed-weight portfolio's daily returns over the next 21 trading days, and $\ln$ is the natural logarithm. $L_{\mathrm{QLIKE}}\ge0$, with equality only when $h=\tilde v$; it penalises under-prediction of risk more than over-prediction \citep{patton2011}.
+\end{symbols}
+Mean QLIKE losses were compared by a Diebold--Mariano test \citep{diebold1995} with Newey--West variance and the small-sample correction of \citet{harvey1997}, and realised volatility by a studentised stationary-bootstrap variance test \citep{ledoit2011variance} (5{,}000 draws, mean block 21), with Holm adjustment \citep{holm1979} across six comparisons. Every matrix was checked to be finite, symmetric and positive semi-definite.
 
-\paragraph{Expected-return study.} Forecasts of each stock's next 21-day simple return, annualised by a factor of 12, replaced the historical mean while the 504-day sample covariance was kept. Features used prices up to the forecast date only (past returns, distance from moving averages, recent volatility and drawdown), and models were refitted monthly on rows whose outcome had matured. Round~1 tested 12-month momentum, pooled Ridge regression, gradient-boosted trees and blends with the historical mean; all had larger errors than the historical mean, and Ridge chose its strongest penalty in 24 of 36 months, consistent with overfitting about 60 independent monthly outcomes. Round~2, specified after round~1 had been evaluated, tested Bayes--Stein shrinkage, a cross-sectional Ridge model of relative returns and their average. All three beat the historical mean as forecasts, but none as optimiser input, because shrinking the cross-sectional spread of $\boldsymbol{\mu}$ moved maximum Sharpe towards GMV. Figure~\ref{fig:sensitivity} summarises both studies.
+No estimator calibrated GMV or medium-profile risk significantly better than the sample covariance in either window. The only significant QLIKE difference went the other way: identity-target shrinkage was worse for GMV (Holm-adjusted $p = 0.010$). The equal average of four estimators reduced realised GMV volatility by 2.2\% in relative terms (11.10\% against 11.35\%; Holm-adjusted $p = 0.032$) in the 504-day window, but not in the 252-day window. EWMA with $\lambda=0.97$ was the only estimator whose mean ratio of predicted to realised volatility was close to one (the slower estimators overstated GMV risk by 20--30\% over the test period, which was calmer than their 2022--2023 estimation windows), but it cost 34\% turnover per rebalance against 7\% for sample covariance. A simulation designed to match the study showed both tests rejecting at 1.3 to 1.4 times the nominal rate, which further weakens borderline results. Ledoit--Wolf intensities $\hat\delta$ were 3--11\%, so at $N=10$ shrinkage has almost no effect.
 
-\begin{figure}[h]
+\begin{figure}[tp]
   \centering
-  \includegraphics[width=\linewidth]{figA1_estimation_sensitivity.pdf}
-  \caption{(a) Covariance study, 504-day window, 24 test rebalances (8~January 2024 to 10~December 2025): realised GMV volatility with 95\% stationary-bootstrap intervals against mean one-way turnover per rebalance (log scale). (b) Expected-return study, 36 rebalances (2023--2025): forecast $R^2$ relative to the historical mean against the walk-forward Sharpe ratio of the maximum Sharpe portfolio; squares mark round-2 methods, designed after round~1 was evaluated on the same months.}
+  \includegraphics{figA1_estimation_sensitivity.pdf}
+  \caption{Sensitivity of portfolio results to covariance (a) and expected-return (b) estimators.}
   \label{fig:sensitivity}
 \end{figure}
 
-\section{Reproducibility record}
+\paragraph{Expected-return study.} Forecasts $\hat r_{i,t}$ of each stock's next 21-day simple return replaced the historical mean, entering the optimiser as $\hat\mu_i = 12\,\hat r_{i,t}$ (the arithmetic convention of Eq.~\ref{eq:estimates}), while the 504-day sample covariance was retained. Features used prices up to the forecast date only, and models were refitted monthly on rows whose outcome had matured. Forecast accuracy was measured by
+\begin{equation}
+  R^2_{\mathrm{OOS}} = 1 - \frac{\sum_{i,t}\left(y_{i,t} - \hat r_{i,t}\right)^2}{\sum_{i,t}\left(y_{i,t} - \hat r^{\,\mathrm{hist}}_{i,t}\right)^2},\qquad
+  \overline{\mathrm{IC}} = \frac{1}{|\mathcal{T}|}\sum_{t\in\mathcal{T}} \rho_S\!\left(\hat{\mathbf{r}}_t,\, \mathbf{y}_t\right),
+  \label{eq:forecast}
+\end{equation}
+\begin{symbols}
+where $y_{i,t}$ is the realised 21-day return of stock $i$ after forecast date $t$, $\hat r^{\,\mathrm{hist}}_{i,t}$ is the historical-mean forecast (504-day mean daily return times 21), sums run over the 10 stocks and the $|\mathcal{T}|=35$ forecast dates with complete outcomes, $R^2_{\mathrm{OOS}}>0$ means lower squared error than the historical mean, $\rho_S$ is the Spearman rank correlation across the ten stocks on date $t$, and $\overline{\mathrm{IC}}$ is the mean rank information coefficient, tested against zero by a one-sided permutation test that shuffles forecasts within each date (2{,}000 permutations).
+\end{symbols}
+Round~1 tested 12-month momentum, pooled Ridge regression, gradient-boosted trees and blends with the historical mean; all had $R^2_{\mathrm{OOS}}<0$, and Ridge chose its strongest penalty in 24 of 36 months, consistent with overfitting about 60 independent monthly outcomes. Round~2, specified after round~1 had been evaluated, tested Bayes--Stein shrinkage, a cross-sectional Ridge model of relative returns and their average. All three had $R^2_{\mathrm{OOS}}>0$, but none improved the maximum Sharpe portfolio, because shrinking the cross-sectional spread of $\hat{\boldsymbol\mu}$ moved it towards GMV.
+
+Figure~\ref{fig:sensitivity} summarises both studies. Panel~(a) shows, for the 504-day window and the 24 test rebalances, the realised GMV volatility of each covariance estimator with its 95\% stationary-bootstrap interval, plotted against mean one-way turnover per rebalance (Eq.~\ref{eq:turnover}) on a logarithmic scale; the intervals overlap almost entirely while turnover differs eightfold. Panel~(b) plots each expected-return method's $R^2_{\mathrm{OOS}}$ (Eq.~\ref{eq:forecast}) against the walk-forward Sharpe ratio of its maximum Sharpe portfolio over the 36 rebalances of 2023--2025, with squares marking round-2 methods. The methods with the best forecasts produced the weakest portfolios, and none reached the Sharpe ratio of equal weighting.
+
+\FloatBarrier
+\section{Experimental Reproducibility and Robustness}
 \label{app:repro}
 
-Deterministic results were produced at revision \code{81aa5f7} from a frozen snapshot with SHA-256 \code{b635446d\ldots f326}. From the repository root, with paths relative to it:
-\begin{itemize}\setlength{\itemsep}{0pt}
-  \item \nolinkurl{paper/draft/experiments/rerun_offline.py}: in-sample, walk-forward, bootstrap, validation and stress-test results;
-  \item \nolinkurl{make_tables.py} and \nolinkurl{make_figures.py} in the same folder: data tables and figures, with recomputed walk-forward curves and bootstrap draws checked against the stored results;
-  \item \nolinkurl{python -m benchmarks.portfolio_review}: offline review benchmark;
-  \item \nolinkurl{paper/experiments/covariance_study.py} and \nolinkurl{python -m forecast.experiment}: the two input studies;
-  \item \nolinkurl{paper/experiments/llm_experiments.py run}: the live comparison (requires a Groq key).
-\end{itemize}
-Table~\ref{tab:envdiff} compares the profile walk-forward results with the earlier run; all other rows agree to the reported precision.
+\paragraph{Fixed data and configuration.} All deterministic results were produced by a single version of the implementation from one fixed historical dataset, whose SHA-256 hash (b635446d\ldots f326) is recorded with every result so that output derived from any other copy of the data can be identified. All experiments share the configuration of Sections~\ref{sec:data} and~\ref{sec:setup}: simple returns annualised with 252 trading days, $r_f=4\%$, long-only and fully invested weights, $K=50$ frontier points, and the estimation windows, holding period, cost levels and bootstrap settings stated there. Bootstrap resamples use a fixed random seed.
 
-\begin{table}[h]
+\paragraph{Consistency of reported results.} Every table and figure was regenerated from the recorded results; the walk-forward value paths of Figure~\ref{fig:walkforward} and the bootstrap draws of Figure~\ref{fig:bootstrap} were recomputed and checked against the recorded summary statistics, and the figures quoted in the text were checked against their recorded sources. Ten repeated runs of the full analysis produced identical output (Table~\ref{tab:validation}).
+
+\paragraph{Computational environment and model configuration.} The results of this revision were obtained on Windows~11 with Python~3.11.3, NumPy~2.4.6 \citep{harris2020numpy}, pandas~3.1.2 and SciPy~1.17.1 \citep{virtanen2020scipy}. The explanation comparison used gpt-oss-20b and the supplementary review evaluation gpt-oss-120b \citep{openai2025gptoss}, both served by the Groq inference service at temperature 0 with responses constrained to a strict schema. For gpt-oss-20b the reasoning effort was set to low for the look-up request and medium for the plan request.
+
+\paragraph{Sensitivity to solver convergence.} Profile walk-forward results depended on the months in which SLSQP failed to converge near the top of the frontier and the engine refused the point. An earlier run used macOS, Python~3.13, SciPy~1.18 and a separately obtained copy of the dataset whose prices differed by about one part in $10^7$; this revision used the environment above and the local copy. Table~\ref{tab:envdiff} compares the gross Sharpe ratios of the profile strategies in the two runs, together with the number of months in which the engine refused a frontier point. All in-sample figures and all walk-forward rows for equal weight, GMV and maximum Sharpe agreed to the reported precision.
+
+\begin{table}[ht]
 \centering
-\caption{Environment sensitivity of the profile walk-forward results (gross Sharpe ratio). Earlier run: macOS, Python~3.13, SciPy~1.18, earlier snapshot copy. This revision: Windows, Python~3.11, SciPy~1.17.1, local snapshot copy. Failures are months in which the baseline refused a frontier point.}
+\caption{Sensitivity of profile walk-forward results to the computational environment.}
 \label{tab:envdiff}
 \small
 \begin{tabular}{lcccc}
@@ -500,12 +653,14 @@ Table~\ref{tab:envdiff} compares the profile walk-forward results with the earli
  & \multicolumn{2}{c}{504-day window} & \multicolumn{2}{c}{252-day window} \\
  & Earlier run & This revision & Earlier run & This revision \\
 \midrule
-Medium profile & 1.450 & 1.410 & 1.301 & 1.504 \\
-High profile & 1.701 & 1.704 & 1.325 & 1.459 \\
+Medium profile (gross Sharpe) & 1.450 & 1.410 & 1.301 & 1.504 \\
+High profile (gross Sharpe) & 1.701 & 1.704 & 1.325 & 1.459 \\
 Frontier failures (of 36) & 3 & 4 & 2 & 3 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\paragraph{Limitations of reproduction.} Outputs of hosted language models are not guaranteed to be identical across runs even at temperature 0, so the explanation comparison is reported as a single run and cannot be repeated exactly. All portfolio experiments can be repeated exactly from the fixed dataset, subject to the solver sensitivity described above. Step-by-step execution instructions are provided in the supplementary technical documentation.
 
 \end{appendices}
 

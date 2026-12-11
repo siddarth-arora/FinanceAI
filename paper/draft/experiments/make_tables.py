@@ -130,9 +130,47 @@ def numbers() -> None:
     (DRAFT / "results" / "quoted_numbers.json").write_text(json.dumps(keep, indent=1))
 
 
+def table_allocation(amount: str = "10000.00", currency: str = "USD", profile: str = "medium") -> None:
+    """Exact targets A_i = M w_i and reconciled display amounts for one verified request."""
+    import sys
+    from decimal import Decimal
+
+    sys.path.insert(0, str(REPO))
+    from agent.allocation import allocate_amount
+    from src.pipeline import run_mpt_analysis
+
+    payload = run_mpt_analysis().to_dict()
+    alloc = allocate_amount(amount, currency, payload, profile)
+    d = alloc.to_dict()
+    w = alloc.target_profile.weights
+    index = alloc.target_profile.selection["frontier_index"]
+    assert w == payload["efficient_frontier"][index]["weights"], "allocation weights must be the frontier weights"
+    def money(x, signed=False):
+        x = Decimal(0) if abs(x) < Decimal("5e-7") else x  # avoid printing -0.000000
+        return f"{x:+,.6f}".replace("-", "$-$") if signed else f"{x:,.6f}"
+
+    rows, rest_w, rest_t, rest_d = [], 0.0, Decimal(0), Decimal(0)
+    for t in TICKERS:
+        target = alloc.target_amounts[t]
+        shown = Decimal(d["display"]["amounts"][t])
+        assert target == Decimal(amount) * Decimal(str(w[t])), "target must equal M * w_i exactly"
+        if w[t] >= 0.01:
+            rows.append(f"{t} & {w[t] * 100:.4f} & {money(target)} & {shown:,.2f} & {money(shown - target, True)} \\\\")
+        else:
+            rest_w, rest_t, rest_d = rest_w + w[t], rest_t + target, rest_d + shown
+    rows.append(f"Other five & {rest_w * 100:.4f} & {money(rest_t)} & {rest_d:,.2f} & {money(rest_d - rest_t, True)} \\\\")
+    total_display = sum(Decimal(v) for v in d["display"]["amounts"].values())
+    assert total_display == Decimal(amount), "display must reconcile to the amount"
+    rows.append("\\midrule")
+    rows.append(f"Total & {sum(w.values()) * 100:.4f} & {money(sum(alloc.target_amounts.values()))} & "
+                f"{total_display:,.2f} & {money(total_display - sum(alloc.target_amounts.values()), True)} \\\\")
+    (OUT / "tab_allocation_rows.tex").write_text("\n".join(rows) + "\n")
+
+
 if __name__ == "__main__":
     table1()
     table2()
     table3()
+    table_allocation()
     numbers()
     print("tables written to", OUT)
