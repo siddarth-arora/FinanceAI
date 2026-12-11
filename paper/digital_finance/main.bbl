@@ -1,0 +1,871 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{56}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Markowitz}{1952}]{markowitz1952}
+\begin{barticle}
+\bauthor{\bsnm{Markowitz}, \binits{H.}}:
+\batitle{Portfolio selection}.
+\bjtitle{The Journal of Finance}
+\bvolume{7}(\bissue{1}),
+\bfpage{77}--\blpage{91}
+(\byear{1952})
+\doiurl{10.1111/j.1540-6261.1952.tb01525.x}
+\end{barticle}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Tobin}{1958}]{tobin1958}
+\begin{barticle}
+\bauthor{\bsnm{Tobin}, \binits{J.}}:
+\batitle{Liquidity preference as behavior towards risk}.
+\bjtitle{The Review of Economic Studies}
+\bvolume{25}(\bissue{2}),
+\bfpage{65}--\blpage{86}
+(\byear{1958})
+\doiurl{10.2307/2296205}
+\end{barticle}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Sharpe}{1964}]{sharpe1964}
+\begin{barticle}
+\bauthor{\bsnm{Sharpe}, \binits{W.F.}}:
+\batitle{Capital asset prices: A theory of market equilibrium under conditions of risk}.
+\bjtitle{The Journal of Finance}
+\bvolume{19}(\bissue{3}),
+\bfpage{425}--\blpage{442}
+(\byear{1964})
+\doiurl{10.1111/j.1540-6261.1964.tb02865.x}
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Sharpe}{1994}]{sharpe1994}
+\begin{barticle}
+\bauthor{\bsnm{Sharpe}, \binits{W.F.}}:
+\batitle{The {Sharpe} ratio}.
+\bjtitle{The Journal of Portfolio Management}
+\bvolume{21}(\bissue{1}),
+\bfpage{49}--\blpage{58}
+(\byear{1994})
+\doiurl{10.3905/jpm.1994.409501}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Kolm et~al.}{2014}]{kolm2014}
+\begin{barticle}
+\bauthor{\bsnm{Kolm}, \binits{P.N.}},
+\bauthor{\bsnm{T{\"u}t{\"u}nc{\"u}}, \binits{R.}},
+\bauthor{\bsnm{Fabozzi}, \binits{F.J.}}:
+\batitle{60 years of portfolio optimization: Practical challenges and current trends}.
+\bjtitle{European Journal of Operational Research}
+\bvolume{234}(\bissue{2}),
+\bfpage{356}--\blpage{371}
+(\byear{2014})
+\doiurl{10.1016/j.ejor.2013.10.060}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Merton}{1980}]{merton1980}
+\begin{barticle}
+\bauthor{\bsnm{Merton}, \binits{R.C.}}:
+\batitle{On estimating the expected return on the market: An exploratory investigation}.
+\bjtitle{Journal of Financial Economics}
+\bvolume{8}(\bissue{4}),
+\bfpage{323}--\blpage{361}
+(\byear{1980})
+\doiurl{10.1016/0304-405X(80)90007-0}
+\end{barticle}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Best and Grauer}{1991}]{best1991}
+\begin{barticle}
+\bauthor{\bsnm{Best}, \binits{M.J.}},
+\bauthor{\bsnm{Grauer}, \binits{R.R.}}:
+\batitle{On the sensitivity of mean-variance-efficient portfolios to changes in asset means: Some analytical and computational results}.
+\bjtitle{The Review of Financial Studies}
+\bvolume{4}(\bissue{2}),
+\bfpage{315}--\blpage{342}
+(\byear{1991})
+\doiurl{10.1093/rfs/4.2.315}
+\end{barticle}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Chopra and Ziemba}{1993}]{chopra1993}
+\begin{barticle}
+\bauthor{\bsnm{Chopra}, \binits{V.K.}},
+\bauthor{\bsnm{Ziemba}, \binits{W.T.}}:
+\batitle{The effect of errors in means, variances, and covariances on optimal portfolio choice}.
+\bjtitle{The Journal of Portfolio Management}
+\bvolume{19}(\bissue{2}),
+\bfpage{6}--\blpage{11}
+(\byear{1993})
+\doiurl{10.3905/jpm.1993.409440}
+\end{barticle}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Michaud}{1989}]{michaud1989}
+\begin{barticle}
+\bauthor{\bsnm{Michaud}, \binits{R.O.}}:
+\batitle{The {Markowitz} optimization enigma: Is `optimized' optimal?}
+\bjtitle{Financial Analysts Journal}
+\bvolume{45}(\bissue{1}),
+\bfpage{31}--\blpage{42}
+(\byear{1989})
+\doiurl{10.2469/faj.v45.n1.31}
+\end{barticle}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{DeMiguel et~al.}{2009}]{demiguel2009}
+\begin{barticle}
+\bauthor{\bsnm{DeMiguel}, \binits{V.}},
+\bauthor{\bsnm{Garlappi}, \binits{L.}},
+\bauthor{\bsnm{Uppal}, \binits{R.}}:
+\batitle{Optimal versus naive diversification: How inefficient is the 1/{N} portfolio strategy?}
+\bjtitle{The Review of Financial Studies}
+\bvolume{22}(\bissue{5}),
+\bfpage{1915}--\blpage{1953}
+(\byear{2009})
+\doiurl{10.1093/rfs/hhm075}
+\end{barticle}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Pelster and Val}{2024}]{pelster2024}
+\begin{barticle}
+\bauthor{\bsnm{Pelster}, \binits{M.}},
+\bauthor{\bsnm{Val}, \binits{J.}}:
+\batitle{Can {ChatGPT} assist in picking stocks?}
+\bjtitle{Finance Research Letters}
+\bvolume{59},
+\bfpage{104786}
+(\byear{2024})
+\doiurl{10.1016/j.frl.2023.104786}
+\end{barticle}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Ko and Lee}{2024}]{ko2024}
+\begin{barticle}
+\bauthor{\bsnm{Ko}, \binits{H.}},
+\bauthor{\bsnm{Lee}, \binits{J.}}:
+\batitle{Can {ChatGPT} improve investment decisions? {From} a portfolio management perspective}.
+\bjtitle{Finance Research Letters}
+\bvolume{64},
+\bfpage{105433}
+(\byear{2024})
+\doiurl{10.1016/j.frl.2024.105433}
+\end{barticle}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Lopez-Lira and Tang}{2023}]{lopezlira2023}
+\begin{botherref}
+\oauthor{\bsnm{Lopez-Lira}, \binits{A.}},
+\oauthor{\bsnm{Tang}, \binits{Y.}}:
+Can {ChatGPT} Forecast Stock Price Movements? {Return} Predictability and Large Language Models.
+arXiv preprint arXiv:2304.07619
+(2023).
+\doiurl{10.48550/arXiv.2304.07619}
+\end{botherref}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Romanko et~al.}{2023}]{romanko2023}
+\begin{barticle}
+\bauthor{\bsnm{Romanko}, \binits{O.}},
+\bauthor{\bsnm{Narayan}, \binits{A.}},
+\bauthor{\bsnm{Kwon}, \binits{R.H.}}:
+\batitle{{ChatGPT}-based investment portfolio selection}.
+\bjtitle{Operations Research Forum}
+\bvolume{4}(\bissue{4}),
+\bfpage{91}
+(\byear{2023})
+\doiurl{10.1007/s43069-023-00277-6}
+\end{barticle}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Kim et~al.}{2024}]{kim2024fsa}
+\begin{botherref}
+\oauthor{\bsnm{Kim}, \binits{A.}},
+\oauthor{\bsnm{Muhn}, \binits{M.}},
+\oauthor{\bsnm{Nikolaev}, \binits{V.}}:
+Financial Statement Analysis with Large Language Models.
+arXiv preprint arXiv:2407.17866
+(2024).
+\doiurl{10.48550/arXiv.2407.17866}
+\end{botherref}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Wu et~al.}{2023}]{wu2023bloomberg}
+\begin{botherref}
+\oauthor{\bsnm{Wu}, \binits{S.}},
+\oauthor{\bsnm{Irsoy}, \binits{O.}},
+\oauthor{\bsnm{Lu}, \binits{S.}},
+\oauthor{\bsnm{Dabravolski}, \binits{V.}},
+\oauthor{\bsnm{Dredze}, \binits{M.}},
+\oauthor{\bsnm{Gehrmann}, \binits{S.}},
+\oauthor{\bsnm{Kambadur}, \binits{P.}},
+\oauthor{\bsnm{Rosenberg}, \binits{D.}},
+\oauthor{\bsnm{Mann}, \binits{G.}}:
+{BloombergGPT}: A Large Language Model for Finance.
+arXiv preprint arXiv:2303.17564
+(2023).
+\doiurl{10.48550/arXiv.2303.17564}
+\end{botherref}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Yang et~al.}{2023}]{yang2023fingpt}
+\begin{botherref}
+\oauthor{\bsnm{Yang}, \binits{H.}},
+\oauthor{\bsnm{Liu}, \binits{X.-Y.}},
+\oauthor{\bsnm{Wang}, \binits{C.D.}}:
+{FinGPT}: Open-Source Financial Large Language Models.
+arXiv preprint arXiv:2306.06031
+(2023).
+\doiurl{10.48550/arXiv.2306.06031}
+\end{botherref}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Ji et~al.}{2023}]{ji2023hallucination}
+\begin{barticle}
+\bauthor{\bsnm{Ji}, \binits{Z.}},
+\bauthor{\bsnm{Lee}, \binits{N.}},
+\bauthor{\bsnm{Frieske}, \binits{R.}},
+\bauthor{\bsnm{Yu}, \binits{T.}},
+\bauthor{\bsnm{Su}, \binits{D.}},
+\bauthor{\bsnm{Xu}, \binits{Y.}},
+\bauthor{\bsnm{Ishii}, \binits{E.}},
+\bauthor{\bsnm{Bang}, \binits{Y.J.}},
+\bauthor{\bsnm{Madotto}, \binits{A.}},
+\bauthor{\bsnm{Fung}, \binits{P.}}:
+\batitle{Survey of hallucination in natural language generation}.
+\bjtitle{ACM Computing Surveys}
+\bvolume{55}(\bissue{12}),
+\bfpage{1}--\blpage{38}
+(\byear{2023})
+\doiurl{10.1145/3571730}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Huang et~al.}{2025}]{huang2025hallucination}
+\begin{barticle}
+\bauthor{\bsnm{Huang}, \binits{L.}},
+\bauthor{\bsnm{Yu}, \binits{W.}},
+\bauthor{\bsnm{Ma}, \binits{W.}},
+\bauthor{\bsnm{Zhong}, \binits{W.}},
+\bauthor{\bsnm{Feng}, \binits{Z.}},
+\bauthor{\bsnm{Wang}, \binits{H.}},
+\bauthor{\bsnm{Chen}, \binits{Q.}},
+\bauthor{\bsnm{Peng}, \binits{W.}},
+\bauthor{\bsnm{Feng}, \binits{X.}},
+\bauthor{\bsnm{Qin}, \binits{B.}},
+\bauthor{\bsnm{Liu}, \binits{T.}}:
+\batitle{A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions}.
+\bjtitle{ACM Transactions on Information Systems}
+\bvolume{43}(\bissue{2}),
+\bfpage{1}--\blpage{55}
+(\byear{2025})
+\doiurl{10.1145/3703155}
+\end{barticle}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Kang and Liu}{2023}]{kang2023finhallu}
+\begin{botherref}
+\oauthor{\bsnm{Kang}, \binits{H.}},
+\oauthor{\bsnm{Liu}, \binits{X.-Y.}}:
+Deficiency of Large Language Models in Finance: An Empirical Examination of Hallucination.
+arXiv preprint arXiv:2311.15548
+(2023).
+\doiurl{10.48550/arXiv.2311.15548}
+\end{botherref}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Chen et~al.}{2021}]{chen2021finqa}
+\begin{bchapter}
+\bauthor{\bsnm{Chen}, \binits{Z.}},
+\bauthor{\bsnm{Chen}, \binits{W.}},
+\bauthor{\bsnm{Smiley}, \binits{C.}},
+\bauthor{\bsnm{Shah}, \binits{S.}},
+\bauthor{\bsnm{Borova}, \binits{I.}},
+\bauthor{\bsnm{Langdon}, \binits{D.}},
+\bauthor{\bsnm{Moussa}, \binits{R.}},
+\bauthor{\bsnm{Beane}, \binits{M.}},
+\bauthor{\bsnm{Huang}, \binits{T.-H.}},
+\bauthor{\bsnm{Routledge}, \binits{B.}},
+\bauthor{\bsnm{Wang}, \binits{W.Y.}}:
+\bctitle{{FinQA}: A dataset of numerical reasoning over financial data}.
+In: \bbtitle{Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing},
+pp. \bfpage{3697}--\blpage{3711}
+(\byear{2021}).
+\doiurl{10.18653/v1/2021.emnlp-main.300}
+\end{bchapter}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Islam et~al.}{2023}]{islam2023financebench}
+\begin{botherref}
+\oauthor{\bsnm{Islam}, \binits{P.}},
+\oauthor{\bsnm{Kannappan}, \binits{A.}},
+\oauthor{\bsnm{Kiela}, \binits{D.}},
+\oauthor{\bsnm{Qian}, \binits{R.}},
+\oauthor{\bsnm{Scherrer}, \binits{N.}},
+\oauthor{\bsnm{Vidgen}, \binits{B.}}:
+{FinanceBench}: A New Benchmark for Financial Question Answering.
+arXiv preprint arXiv:2311.11944
+(2023).
+\doiurl{10.48550/arXiv.2311.11944}
+\end{botherref}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Jagannathan and Ma}{2003}]{jagannathan2003}
+\begin{barticle}
+\bauthor{\bsnm{Jagannathan}, \binits{R.}},
+\bauthor{\bsnm{Ma}, \binits{T.}}:
+\batitle{Risk reduction in large portfolios: Why imposing the wrong constraints helps}.
+\bjtitle{The Journal of Finance}
+\bvolume{58}(\bissue{4}),
+\bfpage{1651}--\blpage{1683}
+(\byear{2003})
+\doiurl{10.1111/1540-6261.00580}
+\end{barticle}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Jorion}{1986}]{jorion1986}
+\begin{barticle}
+\bauthor{\bsnm{Jorion}, \binits{P.}}:
+\batitle{Bayes-{Stein} estimation for portfolio analysis}.
+\bjtitle{Journal of Financial and Quantitative Analysis}
+\bvolume{21}(\bissue{3}),
+\bfpage{279}--\blpage{292}
+(\byear{1986})
+\doiurl{10.2307/2331042}
+\end{barticle}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Ledoit and Wolf}{2004a}]{ledoit2004}
+\begin{barticle}
+\bauthor{\bsnm{Ledoit}, \binits{O.}},
+\bauthor{\bsnm{Wolf}, \binits{M.}}:
+\batitle{A well-conditioned estimator for large-dimensional covariance matrices}.
+\bjtitle{Journal of Multivariate Analysis}
+\bvolume{88}(\bissue{2}),
+\bfpage{365}--\blpage{411}
+(\byear{2004})
+\doiurl{10.1016/S0047-259X(03)00096-4}
+\end{barticle}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Ledoit and Wolf}{2004b}]{ledoit2004honey}
+\begin{barticle}
+\bauthor{\bsnm{Ledoit}, \binits{O.}},
+\bauthor{\bsnm{Wolf}, \binits{M.}}:
+\batitle{Honey, {I} shrunk the sample covariance matrix}.
+\bjtitle{The Journal of Portfolio Management}
+\bvolume{30}(\bissue{4}),
+\bfpage{110}--\blpage{119}
+(\byear{2004})
+\doiurl{10.3905/jpm.2004.110}
+\end{barticle}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{{J.P. Morgan and Reuters}}{1996}]{riskmetrics1996}
+\begin{botherref}
+\oauthor{\bsnm{{J.P. Morgan and Reuters}}}:
+{RiskMetrics} --- technical document.
+Technical report,
+Morgan Guaranty Trust Company,
+New York
+(1996)
+\end{botherref}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Patton}{2011}]{patton2011}
+\begin{barticle}
+\bauthor{\bsnm{Patton}, \binits{A.J.}}:
+\batitle{Volatility forecast comparison using imperfect volatility proxies}.
+\bjtitle{Journal of Econometrics}
+\bvolume{160}(\bissue{1}),
+\bfpage{246}--\blpage{256}
+(\byear{2011})
+\doiurl{10.1016/j.jeconom.2010.03.034}
+\end{barticle}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Diebold and Mariano}{1995}]{diebold1995}
+\begin{barticle}
+\bauthor{\bsnm{Diebold}, \binits{F.X.}},
+\bauthor{\bsnm{Mariano}, \binits{R.S.}}:
+\batitle{Comparing predictive accuracy}.
+\bjtitle{Journal of Business \& Economic Statistics}
+\bvolume{13}(\bissue{3}),
+\bfpage{253}--\blpage{263}
+(\byear{1995})
+\doiurl{10.1080/07350015.1995.10524599}
+\end{barticle}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{Gu et~al.}{2020}]{gu2020}
+\begin{barticle}
+\bauthor{\bsnm{Gu}, \binits{S.}},
+\bauthor{\bsnm{Kelly}, \binits{B.}},
+\bauthor{\bsnm{Xiu}, \binits{D.}}:
+\batitle{Empirical asset pricing via machine learning}.
+\bjtitle{The Review of Financial Studies}
+\bvolume{33}(\bissue{5}),
+\bfpage{2223}--\blpage{2273}
+(\byear{2020})
+\doiurl{10.1093/rfs/hhaa009}
+\end{barticle}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{Welch and Goyal}{2008}]{welch2008}
+\begin{barticle}
+\bauthor{\bsnm{Welch}, \binits{I.}},
+\bauthor{\bsnm{Goyal}, \binits{A.}}:
+\batitle{A comprehensive look at the empirical performance of equity premium prediction}.
+\bjtitle{The Review of Financial Studies}
+\bvolume{21}(\bissue{4}),
+\bfpage{1455}--\blpage{1508}
+(\byear{2008})
+\doiurl{10.1093/rfs/hhm014}
+\end{barticle}
+\endbibitem
+
+%%% 32
+\bibitem[\protect\citeauthoryear{Weber et~al.}{2024}]{weber2024}
+\begin{barticle}
+\bauthor{\bsnm{Weber}, \binits{P.}},
+\bauthor{\bsnm{Carl}, \binits{K.V.}},
+\bauthor{\bsnm{Hinz}, \binits{O.}}:
+\batitle{Applications of explainable artificial intelligence in finance---a systematic review of finance, information systems, and computer science literature}.
+\bjtitle{Management Review Quarterly}
+\bvolume{74}(\bissue{2}),
+\bfpage{867}--\blpage{907}
+(\byear{2024})
+\doiurl{10.1007/s11301-023-00320-0}
+\end{barticle}
+\endbibitem
+
+%%% 33
+\bibitem[\protect\citeauthoryear{{Portfolio Visualizer}}{2026a}]{pv_optimize}
+\begin{botherref}
+\oauthor{\bsnm{{Portfolio Visualizer}}}:
+Portfolio Optimization.
+Online tool documentation
+(2026).
+\url{https://www.portfoliovisualizer.com/optimize-portfolio}
+Accessed 11 December 2026
+\end{botherref}
+\endbibitem
+
+%%% 34
+\bibitem[\protect\citeauthoryear{{Portfolio Visualizer}}{2026b}]{pv_frontier}
+\begin{botherref}
+\oauthor{\bsnm{{Portfolio Visualizer}}}:
+Efficient Frontier.
+Online tool documentation
+(2026).
+\url{https://www.portfoliovisualizer.com/efficient-frontier}
+Accessed 11 December 2026
+\end{botherref}
+\endbibitem
+
+%%% 35
+\bibitem[\protect\citeauthoryear{{IBM}}{2017}]{ibm_po}
+\begin{botherref}
+\oauthor{\bsnm{{IBM}}}:
+Portfolio Optimization Service: Methodology Documentation.
+Bluemix Experimental Services, 11 August 2017
+(2017).
+\url{https://public.dhe.ibm.com/software/analytics/solutions/en/fintech/portfolio_optimization_methodology.pdf}
+Accessed 11 December 2026
+\end{botherref}
+\endbibitem
+
+%%% 36
+\bibitem[\protect\citeauthoryear{{Bloomberg L.P.}}{2025}]{bloomberg_port_ai}
+\begin{botherref}
+\oauthor{\bsnm{{Bloomberg L.P.}}}:
+Bloomberg Advances Portfolio Analytics with Launch of {AI} Portfolio Commentary in {PORT Enterprise}.
+Press release, 23 September 2025
+(2025).
+\url{https://www.prnewswire.com/news-releases/bloomberg-advances-portfolio-analytics-with-launch-of-ai-portfolio-commentary-in-port-enterprise-302563062.html}
+Accessed 11 December 2026
+\end{botherref}
+\endbibitem
+
+%%% 37
+\bibitem[\protect\citeauthoryear{{BlackRock}}{2026}]{blackrock_autocommentary}
+\begin{botherref}
+\oauthor{\bsnm{{BlackRock}}}:
+The {AI}-Enabled Advisor: Harnessing Tech for Wealth Management.
+Aladdin blog
+(2026).
+\url{https://www.blackrock.com/aladdin/discover/blog/ai-enabled-investor}
+Accessed 11 December 2026
+\end{botherref}
+\endbibitem
+
+%%% 38
+\bibitem[\protect\citeauthoryear{Janowski}{2026}]{morningstar_ai}
+\begin{botherref}
+\oauthor{\bsnm{Janowski}, \binits{D.}}:
+Morningstar Launches {AI} Assistant for Flagship Platform.
+WealthManagement.com, 9 March 2026
+(2026).
+\url{https://www.wealthmanagement.com/artificial-intelligence/morningstar-launches-ai-assistant-for-direct-advisory-suite-platform}
+Accessed 11 December 2026
+\end{botherref}
+\endbibitem
+
+%%% 39
+\bibitem[\protect\citeauthoryear{Nie et~al.}{2024}]{nie2024survey}
+\begin{botherref}
+\oauthor{\bsnm{Nie}, \binits{Y.}},
+\oauthor{\bsnm{Kong}, \binits{Y.}},
+\oauthor{\bsnm{Dong}, \binits{X.}},
+\oauthor{\bsnm{Mulvey}, \binits{J.M.}},
+\oauthor{\bsnm{Poor}, \binits{H.V.}},
+\oauthor{\bsnm{Wen}, \binits{Q.}},
+\oauthor{\bsnm{Zohren}, \binits{S.}}:
+A Survey of Large Language Models for Financial Applications: Progress, Prospects and Challenges.
+arXiv preprint arXiv:2406.11903
+(2024).
+\doiurl{10.48550/arXiv.2406.11903}
+\end{botherref}
+\endbibitem
+
+%%% 40
+\bibitem[\protect\citeauthoryear{Yu et~al.}{2023}]{yu2024finmem}
+\begin{botherref}
+\oauthor{\bsnm{Yu}, \binits{Y.}},
+\oauthor{\bsnm{Li}, \binits{H.}},
+\oauthor{\bsnm{Chen}, \binits{Z.}},
+\oauthor{\bsnm{Jiang}, \binits{Y.}},
+\oauthor{\bsnm{Li}, \binits{Y.}},
+\oauthor{\bsnm{Zhang}, \binits{D.}},
+\oauthor{\bsnm{Liu}, \binits{R.}},
+\oauthor{\bsnm{Suchow}, \binits{J.W.}},
+\oauthor{\bsnm{Khashanah}, \binits{K.}}:
+{FinMem}: A Performance-Enhanced {LLM} Trading Agent with Layered Memory and Character Design.
+arXiv preprint arXiv:2311.13743
+(2023).
+\doiurl{10.48550/arXiv.2311.13743}
+\end{botherref}
+\endbibitem
+
+%%% 41
+\bibitem[\protect\citeauthoryear{Xiao et~al.}{2024}]{xiao2024tradingagents}
+\begin{botherref}
+\oauthor{\bsnm{Xiao}, \binits{Y.}},
+\oauthor{\bsnm{Sun}, \binits{E.}},
+\oauthor{\bsnm{Luo}, \binits{D.}},
+\oauthor{\bsnm{Wang}, \binits{W.}}:
+{TradingAgents}: Multi-Agents {LLM} Financial Trading Framework.
+arXiv preprint arXiv:2412.20138
+(2024).
+\doiurl{10.48550/arXiv.2412.20138}
+\end{botherref}
+\endbibitem
+
+%%% 42
+\bibitem[\protect\citeauthoryear{Lewis et~al.}{2020}]{lewis2020rag}
+\begin{bchapter}
+\bauthor{\bsnm{Lewis}, \binits{P.}},
+\bauthor{\bsnm{Perez}, \binits{E.}},
+\bauthor{\bsnm{Piktus}, \binits{A.}},
+\bauthor{\bsnm{Petroni}, \binits{F.}},
+\bauthor{\bsnm{Karpukhin}, \binits{V.}},
+\bauthor{\bsnm{Goyal}, \binits{N.}},
+\bauthor{\bsnm{K{\"u}ttler}, \binits{H.}},
+\bauthor{\bsnm{Lewis}, \binits{M.}},
+\bauthor{\bsnm{Yih}, \binits{W.-t.}},
+\bauthor{\bsnm{Rockt{\"a}schel}, \binits{T.}},
+\bauthor{\bsnm{Riedel}, \binits{S.}},
+\bauthor{\bsnm{Kiela}, \binits{D.}}:
+\bctitle{Retrieval-augmented generation for knowledge-intensive {NLP} tasks}.
+In: \bbtitle{Advances in Neural Information Processing Systems},
+vol. \bseriesno{33},
+pp. \bfpage{9459}--\blpage{9474}
+(\byear{2020})
+\end{bchapter}
+\endbibitem
+
+%%% 43
+\bibitem[\protect\citeauthoryear{Yao et~al.}{2023}]{yao2023react}
+\begin{bchapter}
+\bauthor{\bsnm{Yao}, \binits{S.}},
+\bauthor{\bsnm{Zhao}, \binits{J.}},
+\bauthor{\bsnm{Yu}, \binits{D.}},
+\bauthor{\bsnm{Du}, \binits{N.}},
+\bauthor{\bsnm{Shafran}, \binits{I.}},
+\bauthor{\bsnm{Narasimhan}, \binits{K.}},
+\bauthor{\bsnm{Cao}, \binits{Y.}}:
+\bctitle{{ReAct}: Synergizing reasoning and acting in language models}.
+In: \bbtitle{International Conference on Learning Representations (ICLR)}
+(\byear{2023}).
+\bcomment{arXiv:2210.03629}
+\end{bchapter}
+\endbibitem
+
+%%% 44
+\bibitem[\protect\citeauthoryear{Rashkin et~al.}{2023}]{rashkin2023attribution}
+\begin{barticle}
+\bauthor{\bsnm{Rashkin}, \binits{H.}},
+\bauthor{\bsnm{Nikolaev}, \binits{V.}},
+\bauthor{\bsnm{Lamm}, \binits{M.}},
+\bauthor{\bsnm{Aroyo}, \binits{L.}},
+\bauthor{\bsnm{Collins}, \binits{M.}},
+\bauthor{\bsnm{Das}, \binits{D.}},
+\bauthor{\bsnm{Petrov}, \binits{S.}},
+\bauthor{\bsnm{Tomar}, \binits{G.S.}},
+\bauthor{\bsnm{Turc}, \binits{I.}},
+\bauthor{\bsnm{Reitter}, \binits{D.}}:
+\batitle{Measuring attribution in natural language generation models}.
+\bjtitle{Computational Linguistics}
+\bvolume{49}(\bissue{4}),
+\bfpage{777}--\blpage{840}
+(\byear{2023})
+\doiurl{10.1162/coli_a_00486}
+\end{barticle}
+\endbibitem
+
+%%% 45
+\bibitem[\protect\citeauthoryear{Min et~al.}{2023}]{min2023factscore}
+\begin{bchapter}
+\bauthor{\bsnm{Min}, \binits{S.}},
+\bauthor{\bsnm{Krishna}, \binits{K.}},
+\bauthor{\bsnm{Lyu}, \binits{X.}},
+\bauthor{\bsnm{Lewis}, \binits{M.}},
+\bauthor{\bsnm{Yih}, \binits{W.-t.}},
+\bauthor{\bsnm{Koh}, \binits{P.W.}},
+\bauthor{\bsnm{Iyyer}, \binits{M.}},
+\bauthor{\bsnm{Zettlemoyer}, \binits{L.}},
+\bauthor{\bsnm{Hajishirzi}, \binits{H.}}:
+\bctitle{{FActScore}: Fine-grained atomic evaluation of factual precision in long form text generation}.
+In: \bbtitle{Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+pp. \bfpage{12076}--\blpage{12100}
+(\byear{2023}).
+\doiurl{10.18653/v1/2023.emnlp-main.741}
+\end{bchapter}
+\endbibitem
+
+%%% 46
+\bibitem[\protect\citeauthoryear{Dhuliawala et~al.}{2024}]{dhuliawala2024cove}
+\begin{bchapter}
+\bauthor{\bsnm{Dhuliawala}, \binits{S.}},
+\bauthor{\bsnm{Komeili}, \binits{M.}},
+\bauthor{\bsnm{Xu}, \binits{J.}},
+\bauthor{\bsnm{Raileanu}, \binits{R.}},
+\bauthor{\bsnm{Li}, \binits{X.}},
+\bauthor{\bsnm{Celikyilmaz}, \binits{A.}},
+\bauthor{\bsnm{Weston}, \binits{J.}}:
+\bctitle{{Chain-of-Verification} reduces hallucination in large language models}.
+In: \bbtitle{Findings of the Association for Computational Linguistics: ACL 2024},
+pp. \bfpage{3563}--\blpage{3578}
+(\byear{2024}).
+\doiurl{10.18653/v1/2024.findings-acl.212}
+\end{bchapter}
+\endbibitem
+
+%%% 47
+\bibitem[\protect\citeauthoryear{Kraft}{1988}]{kraft1988}
+\begin{botherref}
+\oauthor{\bsnm{Kraft}, \binits{D.}}:
+A software package for sequential quadratic programming.
+Technical Report DFVLR-FB 88-28,
+Deutsche Forschungs- und Versuchsanstalt f{\"u}r Luft- und Raumfahrt (DFVLR; now DLR),
+Oberpfaffenhofen
+(1988)
+\end{botherref}
+\endbibitem
+
+%%% 48
+\bibitem[\protect\citeauthoryear{Virtanen et~al.}{2020}]{virtanen2020scipy}
+\begin{barticle}
+\bauthor{\bsnm{Virtanen}, \binits{P.}},
+\bauthor{\bsnm{Gommers}, \binits{R.}},
+\bauthor{\bsnm{Oliphant}, \binits{T.E.}}, \betal:
+\batitle{{SciPy} 1.0: Fundamental algorithms for scientific computing in {Python}}.
+\bjtitle{Nature Methods}
+\bvolume{17}(\bissue{3}),
+\bfpage{261}--\blpage{272}
+(\byear{2020})
+\doiurl{10.1038/s41592-019-0686-2}
+\end{barticle}
+\endbibitem
+
+%%% 49
+\bibitem[\protect\citeauthoryear{Politis and Romano}{1994}]{politis1994}
+\begin{barticle}
+\bauthor{\bsnm{Politis}, \binits{D.N.}},
+\bauthor{\bsnm{Romano}, \binits{J.P.}}:
+\batitle{The stationary bootstrap}.
+\bjtitle{Journal of the American Statistical Association}
+\bvolume{89}(\bissue{428}),
+\bfpage{1303}--\blpage{1313}
+(\byear{1994})
+\doiurl{10.1080/01621459.1994.10476870}
+\end{barticle}
+\endbibitem
+
+%%% 50
+\bibitem[\protect\citeauthoryear{Jobson and Korkie}{1981}]{jobson1981}
+\begin{barticle}
+\bauthor{\bsnm{Jobson}, \binits{J.D.}},
+\bauthor{\bsnm{Korkie}, \binits{B.M.}}:
+\batitle{Performance hypothesis testing with the {Sharpe} and {Treynor} measures}.
+\bjtitle{The Journal of Finance}
+\bvolume{36}(\bissue{4}),
+\bfpage{889}--\blpage{908}
+(\byear{1981})
+\doiurl{10.1111/j.1540-6261.1981.tb04891.x}
+\end{barticle}
+\endbibitem
+
+%%% 51
+\bibitem[\protect\citeauthoryear{Memmel}{2003}]{memmel2003}
+\begin{barticle}
+\bauthor{\bsnm{Memmel}, \binits{C.}}:
+\batitle{Performance hypothesis testing with the {Sharpe} ratio}.
+\bjtitle{Finance Letters}
+\bvolume{1},
+\bfpage{21}--\blpage{23}
+(\byear{2003})
+\end{barticle}
+\endbibitem
+
+%%% 52
+\bibitem[\protect\citeauthoryear{{OpenAI}}{2025}]{openai2025gptoss}
+\begin{botherref}
+\oauthor{\bsnm{{OpenAI}}}:
+gpt-oss-120b \& gpt-oss-20b Model Card.
+arXiv preprint arXiv:2508.10925
+(2025).
+\doiurl{10.48550/arXiv.2508.10925}
+\end{botherref}
+\endbibitem
+
+%%% 53
+\bibitem[\protect\citeauthoryear{Harvey et~al.}{1997}]{harvey1997}
+\begin{barticle}
+\bauthor{\bsnm{Harvey}, \binits{D.}},
+\bauthor{\bsnm{Leybourne}, \binits{S.}},
+\bauthor{\bsnm{Newbold}, \binits{P.}}:
+\batitle{Testing the equality of prediction mean squared errors}.
+\bjtitle{International Journal of Forecasting}
+\bvolume{13}(\bissue{2}),
+\bfpage{281}--\blpage{291}
+(\byear{1997})
+\doiurl{10.1016/S0169-2070(96)00719-4}
+\end{barticle}
+\endbibitem
+
+%%% 54
+\bibitem[\protect\citeauthoryear{Ledoit and Wolf}{2011}]{ledoit2011variance}
+\begin{barticle}
+\bauthor{\bsnm{Ledoit}, \binits{O.}},
+\bauthor{\bsnm{Wolf}, \binits{M.}}:
+\batitle{Robust performance hypothesis testing with the variance}.
+\bjtitle{Wilmott}
+\bvolume{2011}(\bissue{55}),
+\bfpage{86}--\blpage{89}
+(\byear{2011})
+\doiurl{10.1002/wilm.10036}
+\end{barticle}
+\endbibitem
+
+%%% 55
+\bibitem[\protect\citeauthoryear{Holm}{1979}]{holm1979}
+\begin{barticle}
+\bauthor{\bsnm{Holm}, \binits{S.}}:
+\batitle{A simple sequentially rejective multiple test procedure}.
+\bjtitle{Scandinavian Journal of Statistics}
+\bvolume{6}(\bissue{2}),
+\bfpage{65}--\blpage{70}
+(\byear{1979})
+\end{barticle}
+\endbibitem
+
+%%% 56
+\bibitem[\protect\citeauthoryear{Harris et~al.}{2020}]{harris2020numpy}
+\begin{barticle}
+\bauthor{\bsnm{Harris}, \binits{C.R.}},
+\bauthor{\bsnm{Millman}, \binits{K.J.}},
+\bauthor{\bsnm{Walt}, \binits{S.J.}}, \betal:
+\batitle{Array programming with {NumPy}}.
+\bjtitle{Nature}
+\bvolume{585}(\bissue{7825}),
+\bfpage{357}--\blpage{362}
+(\byear{2020})
+\doiurl{10.1038/s41586-020-2649-2}
+\end{barticle}
+\endbibitem
+
+\end{thebibliography}
