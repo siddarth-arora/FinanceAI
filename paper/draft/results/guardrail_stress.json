@@ -1,0 +1,58 @@
+{
+  "valid_answer_cited_figure (should accept)": {
+    "trials": 200,
+    "rejected": 0
+  },
+  "fabricated_figure": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "borrowed_uncited_figure": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rounded_figure": {
+    "trials": 157,
+    "rejected": 157
+  },
+  "unknown_fact_id": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "duplicate_fact_id": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "too_many_facts": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "unsupported_with_facts": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "extra_key": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_digit_changed": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_disclaimer_removed": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_sentence_appended": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_metadata_changed": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "qualitative_error_no_figure (blind spot)": {
+    "trials": 200,
+    "rejected": 0
+  }
+}

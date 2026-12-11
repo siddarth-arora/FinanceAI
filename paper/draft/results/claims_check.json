@@ -1,0 +1,367 @@
+{
+ "checked": [
+  {
+   "claim": "GMV in-sample volatility",
+   "artifact": "paper/draft/results/portfolio_results.json",
+   "printed": "12.48",
+   "in_main_tex": true
+  },
+  {
+   "claim": "GMV historical expected return",
+   "artifact": "portfolio_results.json",
+   "printed": "13.94",
+   "in_main_tex": true
+  },
+  {
+   "claim": "GMV Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "0.80",
+   "in_main_tex": true
+  },
+  {
+   "claim": "GMV effective N",
+   "artifact": "portfolio_results.json",
+   "printed": "4.04",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Max Sharpe return",
+   "artifact": "portfolio_results.json",
+   "printed": "34.04",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Max Sharpe volatility",
+   "artifact": "portfolio_results.json",
+   "printed": "19.81",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Max Sharpe Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "1.52",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Max Sharpe XOM weight",
+   "artifact": "portfolio_results.json",
+   "printed": "35.32",
+   "in_main_tex": true
+  },
+  {
+   "claim": "NVDA variance share in Max Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "54.9",
+   "in_main_tex": true
+  },
+  {
+   "claim": "XOM variance share in Max Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "29.5",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Equal weight in-sample Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "1.05",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Medium vs max Sharpe volatility gap (pp)",
+   "artifact": "portfolio_results.json",
+   "printed": "0.30",
+   "in_main_tex": true
+  },
+  {
+   "claim": "High profile NVDA weight",
+   "artifact": "portfolio_results.json",
+   "printed": "65.69",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Mean pairwise correlation",
+   "artifact": "portfolio_results.json",
+   "printed": "0.30",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Condition number",
+   "artifact": "portfolio_results.json",
+   "printed": "36.3",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF EW annual return",
+   "artifact": "portfolio_results.json",
+   "printed": "35.96",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF EW Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "1.92",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF Max Sharpe Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "1.43",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF Max Sharpe p vs EW",
+   "artifact": "portfolio_results.json",
+   "printed": "0.28",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF GMV volatility",
+   "artifact": "portfolio_results.json",
+   "printed": "11.52",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF GMV return",
+   "artifact": "portfolio_results.json",
+   "printed": "9.66",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF GMV p vs EW",
+   "artifact": "portfolio_results.json",
+   "printed": "0.016",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF High annual return",
+   "artifact": "portfolio_results.json",
+   "printed": "63.68",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF High Sharpe",
+   "artifact": "portfolio_results.json",
+   "printed": "1.70",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF High max drawdown",
+   "artifact": "portfolio_results.json",
+   "printed": "31.4",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF Max Sharpe Sharpe at 50 bp",
+   "artifact": "portfolio_results.json",
+   "printed": "1.35",
+   "in_main_tex": true
+  },
+  {
+   "claim": "WF EW Sharpe at 50 bp",
+   "artifact": "portfolio_results.json",
+   "printed": "1.90",
+   "in_main_tex": true
+  },
+  {
+   "claim": "LW mean shrinkage (504)",
+   "artifact": "portfolio_results.json",
+   "printed": "3.2",
+   "in_main_tex": true
+  },
+  {
+   "claim": "GMV EWMA annual turnover",
+   "artifact": "portfolio_results.json",
+   "printed": "700",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Max Sharpe EWMA drawdown",
+   "artifact": "portfolio_results.json",
+   "printed": "30.2",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Frontier failures (504)",
+   "artifact": "portfolio_results.json",
+   "printed": "4 of 36",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Frontier failures (252)",
+   "artifact": "portfolio_results.json",
+   "printed": "3 of 36",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Medium Sharpe 504 (this revision)",
+   "artifact": "portfolio_results.json",
+   "printed": "1.410",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Medium Sharpe 252 (this revision)",
+   "artifact": "portfolio_results.json",
+   "printed": "1.504",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Bootstrap GMV mean L1",
+   "artifact": "portfolio_results.json",
+   "printed": "0.13",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Bootstrap Max Sharpe mean L1",
+   "artifact": "portfolio_results.json",
+   "printed": "0.73",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Bootstrap JNJ GMV 95th pct",
+   "artifact": "portfolio_results.json",
+   "printed": "42.1",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Bootstrap XOM Max Sharpe 95th pct",
+   "artifact": "portfolio_results.json",
+   "printed": "58.4",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Weight-sum error",
+   "artifact": "portfolio_results.json",
+   "printed": "4.4",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Max display minus target",
+   "artifact": "portfolio_results.json",
+   "printed": "0.0071",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Pipeline mean time (ms)",
+   "artifact": "portfolio_results.json",
+   "printed": "294",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Frontier mean time (ms)",
+   "artifact": "portfolio_results.json",
+   "printed": "263",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Walk-forward elapsed (s)",
+   "artifact": "portfolio_results.json",
+   "printed": "14.2",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Stress: answer figure faults",
+   "artifact": "paper/draft/results/guardrail_stress.json",
+   "printed": "557",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Stress: valid answers accepted",
+   "artifact": "guardrail_stress.json",
+   "printed": "200",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Review offline full: passed",
+   "artifact": "paper/draft/results/review_benchmark_offline_all.json",
+   "printed": "40/40",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Review offline full: precision",
+   "artifact": "review_benchmark_offline_all.json",
+   "printed": "37/37",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Review offline full: fallbacks",
+   "artifact": "review_benchmark_offline_all.json",
+   "printed": "6/6 expected",
+   "in_main_tex": true
+  },
+  {
+   "claim": "API GET /profiles median (ms)",
+   "artifact": "paper/draft/results/api_latency.json",
+   "printed": "2.2",
+   "in_main_tex": true
+  },
+  {
+   "claim": "API POST /allocate median (ms)",
+   "artifact": "api_latency.json",
+   "printed": "16.4",
+   "in_main_tex": true
+  },
+  {
+   "claim": "LLM U0 attributable",
+   "artifact": "paper/results/llm_scores.json",
+   "printed": "4 (2.6",
+   "in_main_tex": true
+  },
+  {
+   "claim": "LLM U1 attributable",
+   "artifact": "llm_scores.json",
+   "printed": "136 (84.5",
+   "in_main_tex": true
+  },
+  {
+   "claim": "LLM G rendered figures",
+   "artifact": "llm_scores.json",
+   "printed": "99",
+   "in_main_tex": true
+  },
+  {
+   "claim": "LLM G modes in llm",
+   "artifact": "llm_scores.json",
+   "printed": "14 of 15",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Covariance: sample GMV realised vol",
+   "artifact": "paper/results/covariance_study.json",
+   "printed": "11.35",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Covariance: average-of-4 GMV realised vol",
+   "artifact": "covariance_study.json",
+   "printed": "11.10",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Forecast: XS Ridge rank-IC p",
+   "artifact": "forecast/results/results.json",
+   "printed": "0.009",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Forecast: Bayes-Stein Max Sharpe",
+   "artifact": "results.json",
+   "printed": "1.34",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Forecast: XS Ridge Max Sharpe",
+   "artifact": "results.json",
+   "printed": "0.90",
+   "in_main_tex": true
+  },
+  {
+   "claim": "Dataset hash prefix",
+   "artifact": "paper/draft/results/environment.json",
+   "printed": "b635446d",
+   "in_main_tex": true
+  }
+ ],
+ "readme_only": [
+  "Review benchmark, gpt-oss-120b development 10/10 and held-out 19/30, 0 gate violations, status 23/30, fallbacks 6/30, fact recall 93%, citation precision 77%, latency p50 2.8 s / p95 5.4 s, failure breakdown (README.md, 'Benchmark', results dated 2026-12-07); the per-case JSON is git-ignored and absent."
+ ]
+}

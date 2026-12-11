@@ -1,0 +1,22 @@
+{
+  "python": "3.11.3",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2",
+    "pyarrow": "26.0.1",
+    "langgraph": "1.2.25",
+    "openai": "3.65.0",
+    "langchain-groq": "1.2.1",
+    "fastapi": "0.165.2",
+    "scikit-learn": "1.9.1"
+  },
+  "git_revision": "81aa5f715687d6a12482509fb19d2576d93f0b9b",
+  "git_dirty_paths": [
+    "?? paper/draft/"
+  ],
+  "dataset_sha256": "b635446d665d90ebab419a8329813812779cbe282c91a09a053d375300e4f326"
+}

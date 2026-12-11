@@ -1,0 +1,88 @@
+{
+  "validation": {
+    "frontier_points": 50,
+    "max_abs_weight_sum_error": 4.440892098500626e-16,
+    "min_weight": 0.0,
+    "max_weight": 1.0,
+    "max_metric_recompute_error": 0.0,
+    "max_target_return_error": 7.51620987671231e-14,
+    "volatility_monotone": true,
+    "gmv_vs_frontier0_l1": 0.0,
+    "ms_sharpe_minus_best_frontier": 0.0001531920847579471,
+    "reproducible_runs_identical": "10/10",
+    "allocation_cases": 60,
+    "allocation_exact_targets": 60,
+    "allocation_display_reconciles": 60,
+    "allocation_max_display_minus_target": "0.00706527802003508554",
+    "allocation_max_display_weight_dev_amount_ge_1000": 5.859824172727013e-06
+  },
+  "timings": {
+    "pipeline_first_run_s": 0.3303273000055924,
+    "pipeline_mean_s": 0.29362611999531507,
+    "pipeline_std_s": 0.021777809483883716,
+    "gmv_mean_ms": 10.175599998910911,
+    "max_sharpe_mean_ms": 6.467170001269551,
+    "frontier_50_mean_ms": 262.8762199994526,
+    "profiles_mean_ms": 12.43562999952701,
+    "allocation_mean_ms": 11.78313166674343
+  }
+}
+{
+  "valid_answer_cited_figure (should accept)": {
+    "trials": 200,
+    "rejected": 0
+  },
+  "fabricated_figure": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "borrowed_uncited_figure": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rounded_figure": {
+    "trials": 157,
+    "rejected": 157
+  },
+  "unknown_fact_id": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "duplicate_fact_id": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "too_many_facts": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "unsupported_with_facts": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "extra_key": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_digit_changed": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_disclaimer_removed": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_sentence_appended": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "rendered_metadata_changed": {
+    "trials": 200,
+    "rejected": 200
+  },
+  "qualitative_error_no_figure (blind spot)": {
+    "trials": 200,
+    "rejected": 0
+  }
+}
+results written to C:\Users\Lenovo\OneDrive\Desktop\FinanceAI\paper\draft\results
