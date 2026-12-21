@@ -1,0 +1,47 @@
+{
+  "name": "ff10_w252",
+  "description": "Robustness: 10 industries with a 252-day estimation window.",
+  "panel": "ff10",
+  "start": "1970-01-01",
+  "end": null,
+  "window": 252,
+  "step": 21,
+  "horizons": [
+    63,
+    126,
+    252
+  ],
+  "draws": 200,
+  "seed": 20261222,
+  "schemes": [
+    {
+      "name": "SB21",
+      "scheme": "stationary",
+      "block_mean": 21,
+      "reoptimise": true
+    },
+    {
+      "name": "HALVES",
+      "scheme": "halves",
+      "draws": 2,
+      "reoptimise": true
+    }
+  ],
+  "n_dates": 659,
+  "n_claims": 85615,
+  "assets": [
+    "NoDur",
+    "Durbl",
+    "Manuf",
+    "Enrgy",
+    "HiTec",
+    "Telcm",
+    "Shops",
+    "Hlth",
+    "Utils",
+    "Other"
+  ],
+  "first_date": "1970-12-30",
+  "last_date": "2025-10-20",
+  "wall_seconds": 154.4
+}

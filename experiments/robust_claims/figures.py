@@ -73,39 +73,43 @@ def reliability_figure(tab: dict, path: Path) -> None:
 def selective_figure(tab: dict, frame: pd.DataFrame, path: Path) -> None:
     scores, test = tab["_scores"], tab["_test"]
     y = test["y_126"].to_numpy()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.5), gridspec_kw={"width_ratios": [1, 1.5]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.1), gridspec_kw={"width_ratios": [1, 1.5]})
     for name in ("SB21+ISO", "HALVES+ISO", "BASERATE"):
         colour, marker, ls = STYLE[name]
         cov, risk, _ = risk_coverage(scores[name], y, points=41)
         ax1.plot(cov, 1 - risk, color=colour, ls=ls, marker=marker, ms=2.5, markevery=5, label=LABEL[name])
     ax1.axhline(y.mean(), color=INK, lw=0.9, ls=(0, (1, 1)), label="All true claims stated")
     ax1.set_xlabel("Coverage (share of claims stated)")
-    ax1.set_ylabel("Out-of-sample validity of stated claims")
+    ax1.set_ylabel("Validity of stated claims")
     ax1.set_title("(a) Validity vs. coverage, test period")
-    ax1.legend(frameon=False, loc="lower left")
+    ax1.legend(frameon=False, ncol=1, fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.24))
     # (b) Yearly mean support vs observed validity, whole sample, by family.
     f = frame[frame["y_126"] >= 0].copy()
     f["year"] = pd.to_datetime(f["date"]).dt.year
+    handles = []
     for n, family in enumerate(("allocation", "risk", "return")):
         sub = f[f["family"] == family].groupby("year")
         colour = SLOTS[n]
         marker = ["o", "s", "^"][n]
         valid = sub["y_126"].mean()
         support = sub["s_SB21"].mean()
-        ax2.plot(valid.index, valid.values, color=colour, marker=marker, ms=2.5, ls="-",
-                 label=f"{FAMILY_TITLE[family]}: observed")
-        ax2.plot(support.index, support.values, color=colour, ls="--", lw=1.0,
-                 label=f"{FAMILY_TITLE[family]}: mean support")
+        h, = ax2.plot(valid.index, valid.values, color=colour, marker=marker, ms=2.5, ls="-",
+                      label=f"{FAMILY_TITLE[family]}")
+        ax2.plot(support.index, support.values, color=colour, ls="--", lw=1.0)
+        handles.append(h)
+    handles.append(plt.Line2D([], [], color=INK2, ls="-", label="observed validity"))
+    handles.append(plt.Line2D([], [], color=INK2, ls="--", lw=1.0, label="mean raw support"))
     ax2.axvline(2000, color=GREY, lw=0.8)
-    ax2.text(2000.5, 0.03, "test period", color=INK2, fontsize=7)
-    ax2.text(1999.5, 0.03, "calibration", color=INK2, fontsize=7, ha="right")
+    ax2.text(2000.8, 0.04, "test period", color=INK2, fontsize=7)
+    ax2.text(1999.2, 0.04, "calibration", color=INK2, fontsize=7, ha="right")
     ax2.set_ylim(0, 1.02)
     ax2.set_xlabel("Year of claim")
     ax2.set_ylabel("Share of claims")
     ax2.set_title("(b) Raw support vs. realised validity over time")
-    ax2.legend(frameon=False, ncol=2, fontsize=6.2, loc="lower center", bbox_to_anchor=(0.5, -0.62))
+    ax2.legend(handles=handles, frameon=False, ncol=3, fontsize=6.5, loc="upper center",
+               bbox_to_anchor=(0.5, -0.24))
     fig.tight_layout()
-    fig.savefig(path)
+    fig.savefig(path, bbox_inches="tight")
     plt.close(fig)
 
 

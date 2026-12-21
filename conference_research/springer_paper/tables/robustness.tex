@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Robustness of the main comparison. Each row recalibrates on its own pre-2000 claims and evaluates on its own test claims. Coverage and precision refer to the proposed scorer's selective statement.}
+\label{tab:robust}
+\setlength{\tabcolsep}{3.5pt}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Brier} & & \\
+\cmidrule(lr){4-6}
+Setting & Claims & Valid (\%) & Truth only & Base rate & Proposed & Cover. (\%) & Prec. (\%) \\
+\midrule
+10 ind., $W=504$, $H=63$ & 40,170 & 69.7 & 0.3029 & 0.1821 & 0.1702 & 43.6 & 89.9 \\
+10 ind., $W=504$, $H=126$ & 40,170 & 68.5 & 0.3147 & 0.1876 & 0.1725 & 44.2 & 88.8 \\
+10 ind., $W=504$, $H=252$ & 40,170 & 66.8 & 0.3318 & 0.1959 & 0.1795 & 40.8 & 88.9 \\
+10 ind., $W=252$, $H=126$ & 40,170 & 69.3 & 0.3066 & 0.1903 & 0.1734 & 43.7 & 88.8 \\
+30 ind., $W=504$, $H=126$ & 293,478 & 68.4 & 0.3161 & 0.1872 & 0.1763 & 39.9 & 91.4 \\
+\addlinespace[2pt]
+Test subperiod 2000--2009 & 15,470 & 67.0 & 0.3301 & 0.1957 & 0.1780 & & \\
+Test subperiod 2010--2019 & 15,600 & 69.7 & 0.3029 & 0.1828 & 0.1699 & & \\
+Test subperiod 2020--2025 & 9,100 & 69.1 & 0.3088 & 0.1823 & 0.1677 & & \\
+\bottomrule
+\end{tabular}
+\end{table}

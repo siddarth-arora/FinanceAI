@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Results by claim group (test period, $H=126$). Statement thresholds $\tau_G$ were chosen on claims resolved before 2000 for 90\% precision; ``--'' means no threshold reached it there, so the group is always qualified. Coverage is the share of claims stated; precision their out-of-sample validity.}
+\label{tab:groups}
+\setlength{\tabcolsep}{3.5pt}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{Brier} & \multicolumn{3}{c}{Selective statement} \\
+\cmidrule(lr){5-6}\cmidrule(l){7-9}
+Group & $n$ & Valid (\%) & AUROC & Base rate & Proposed & $\tau_G$ & Cover. (\%) & Prec. (\%) \\
+\midrule
+Allocation & 7,416 & 84.1 & 0.858 & 0.1347 & 0.0986 & 0.541 & 92.5 & 87.9 \\
+Risk, portfolios & 2,163 & 81.5 & 0.571 & 0.1507 & 0.1486 & -- & 0.0 & -- \\
+Risk, asset pairs & 13,905 & 82.1 & 0.748 & 0.1470 & 0.1232 & 0.728 & 78.5 & 89.4 \\
+Return, portfolios & 2,781 & 52.5 & 0.500 & 0.2494 & 0.2490 & -- & 0.0 & -- \\
+Return, asset pairs & 13,905 & 47.8 & 0.486 & 0.2499 & 0.2498 & -- & 0.0 & -- \\
+\midrule
+All & 40,170 & 68.5 & 0.699 & 0.1876 & 0.1725 & & 44.2 & 88.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

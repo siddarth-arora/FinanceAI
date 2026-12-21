@@ -31,7 +31,6 @@ import pandas as pd
 from experiments.robust_claims.analyse_results import (H_MAIN, apply_calibrators, choose_thresholds, fit_calibrators,
                                                        load, split)
 from robust_claims.analysis import analyse
-from robust_claims.calibration import Isotonic
 from robust_claims.claims import FAMILY, PORTFOLIO_NAMES, Claim, holds
 from robust_claims.data import load_french_panel, load_system_panel
 from robust_claims.outcomes import outcome, realised_state

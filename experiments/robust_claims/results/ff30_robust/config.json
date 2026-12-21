@@ -1,0 +1,67 @@
+{
+  "name": "ff30_robust",
+  "description": "Robustness: 30 Fama-French industry portfolios, 504-day window, proposed scheme and the half-split baseline.",
+  "panel": "ff30",
+  "start": "1970-01-01",
+  "end": null,
+  "window": 504,
+  "step": 21,
+  "horizons": [
+    63,
+    126,
+    252
+  ],
+  "draws": 100,
+  "seed": 20261222,
+  "schemes": [
+    {
+      "name": "SB21",
+      "scheme": "stationary",
+      "block_mean": 21,
+      "reoptimise": true
+    },
+    {
+      "name": "HALVES",
+      "scheme": "halves",
+      "draws": 2,
+      "reoptimise": true
+    }
+  ],
+  "n_dates": 647,
+  "n_claims": 614530,
+  "assets": [
+    "Food",
+    "Beer",
+    "Smoke",
+    "Games",
+    "Books",
+    "Hshld",
+    "Clths",
+    "Hlth",
+    "Chems",
+    "Txtls",
+    "Cnstr",
+    "Steel",
+    "FabPr",
+    "ElcEq",
+    "Autos",
+    "Carry",
+    "Mines",
+    "Coal",
+    "Oil",
+    "Util",
+    "Telcm",
+    "Servs",
+    "BusEq",
+    "Paper",
+    "Trans",
+    "Whlsl",
+    "Rtail",
+    "Meals",
+    "Fin",
+    "Other"
+  ],
+  "first_date": "1971-12-29",
+  "last_date": "2025-10-20",
+  "wall_seconds": 287.6
+}

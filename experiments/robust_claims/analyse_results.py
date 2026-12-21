@@ -230,6 +230,11 @@ def main() -> None:
         draws[b] = {"raw_auroc": tab_b["pooled"][f"B{b}"]["auroc"], "iso_brier": tab_b["pooled"][f"B{b}+ISO"]["brier"],
                     "iso_auroc": tab_b["pooled"][f"B{b}+ISO"]["auroc"]}
     summary["ff10_main"]["draws"] = draws
+    summary["ff10_main"]["subperiods"] = subperiods(main_tab)
+    summary["ff10_main"]["headline"] = headline(main_tab)
+    summary["ff10_main"]["exploratory_hybrid"] = hybrid(main_frame, main_cfg)
+    from experiments.robust_claims.llm_study import journal_case
+    summary["journal_failure_case"] = journal_case()
     # Robustness runs.
     for name in ("ff10_w252", "ff30_robust"):
         frame, cfg = load(name)
@@ -245,6 +250,51 @@ def main() -> None:
     (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1, default=_json) + "\n")
     figures.make_all(main_frame, main_cfg, main_tab, summary)
     print(json.dumps(summary["ff10_main"]["h126"]["pooled"]["SB21+ISO"], indent=1))
+
+
+HEADLINE_KINDS = ("largest_holding", "largest_risk_contributor", "less_volatile", "higher_return", "higher_sharpe")
+
+
+def subperiods(tab: dict) -> dict:
+    """Brier of the proposed scorer vs the base rate in three test subperiods."""
+    test, scores = tab["_test"], tab["_scores"]
+    y = test[f"y_{H_MAIN}"].to_numpy()
+    years = pd.to_datetime(test["date"]).dt.year.to_numpy()
+    out = {}
+    for lo, hi in ((2000, 2009), (2010, 2019), (2020, 2026)):
+        m = (years >= lo) & (years <= hi)
+        out[f"{lo}-{hi}"] = {"n": int(m.sum()), "valid_rate": float(y[m].mean()),
+                             **{k: brier(scores[k][m], y[m]) for k in ("GROUNDED", "BASERATE", "SB21+ISO", "HALVES+ISO")},
+                             "auroc_SB21+ISO": auroc(scores["SB21+ISO"][m], y[m])}
+    return out
+
+
+def headline(tab: dict) -> dict:
+    """Portfolio-level superlatives and comparisons: the claims an explanation leads with."""
+    test, scores = tab["_test"], tab["_scores"]
+    y = test[f"y_{H_MAIN}"].to_numpy()
+    m = test["kind"].isin(HEADLINE_KINDS).to_numpy()
+    sel = scores["SB21+ISO"]
+    return {"n": int(m.sum()), "valid_rate": float(y[m].mean()),
+            "brier": {k: brier(scores[k][m], y[m]) for k in ("GROUNDED", "BASERATE", "SB21+ISO")},
+            "auroc_SB21": auroc(scores["SB21"][m], y[m]),
+            "ms_beats_ew_sharpe": {
+                "n": int((test["claim"] == "higher_sharpe(MS,EW)").sum()),
+                "valid_rate": float(y[(test["claim"] == "higher_sharpe(MS,EW)").to_numpy()].mean()),
+                "mean_support": float(test.loc[test["claim"] == "higher_sharpe(MS,EW)", "s_SB21"].mean()),
+                "mean_calibrated": float(sel[(test["claim"] == "higher_sharpe(MS,EW)").to_numpy()].mean())}}
+
+
+def hybrid(frame: pd.DataFrame, config: dict) -> dict:
+    """EXPLORATORY (specified after seeing results): re-optimise for persistence targets,
+    keep weights fixed for realisation targets, then recalibrate as usual."""
+    f = frame.copy()
+    f["s_HYBRID"] = np.where(f["target"] == "persistence", f["s_SB21"], f["s_SB21FIX"])
+    tab = score_table(f, config, ["SB21", "HYBRID"], H_MAIN)
+    return {"note": "post hoc; not part of the pre-specified comparison",
+            "pooled": {k: tab["pooled"][k] for k in ("SB21+ISO", "HYBRID+ISO")},
+            "groups": {k: tab["groups"][k] for k in ("SB21+ISO", "HYBRID+ISO")},
+            "selective": {k: tab["selective"][k] for k in ("SB21+ISO", "HYBRID+ISO")}}
 
 
 def system_case(frame: pd.DataFrame, cfg: dict, ref: pd.DataFrame, ref_cfg: dict) -> dict:
