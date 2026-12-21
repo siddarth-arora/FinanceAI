@@ -2,59 +2,43 @@
 \label{sec:related}
 
 \paragraph{Estimation error in mean--variance analysis.}
-That sample mean--variance portfolios are unreliable is well established.
-Optimal weights react strongly to small changes in estimated means
-\cite{bestgrauer1991,chopra1993}, so the optimiser amplifies estimation error
+Optimal weights react strongly to small errors in estimated means
+\cite{chopra1993}, so the optimiser amplifies estimation error
 \cite{michaud1989}; estimated frontiers are optimistically biased predictors of
-the performance actually obtained \cite{broadie1993,kansmith2008}; and across
-several datasets no optimised rule reliably beats equal weighting out of sample
-\cite{demiguel2009}. Resampling has been used to visualise this uncertainty
-\cite{jorion1992} and, in resampled efficiency, to average it away, with mixed
-evidence \cite{michaud1989,scherer2002}. This literature evaluates
-\emph{portfolios}; we keep the classical estimator unchanged and ask which
-\emph{statements about} it deserve to be made.
+the performance later obtained \cite{broadie1993,kansmith2008}; and no
+optimised rule reliably beats equal weighting out of sample \cite{demiguel2009}.
+This literature evaluates \emph{portfolios}; we keep the classical estimator
+unchanged and ask which \emph{statements about} it deserve to be made.
 
 \paragraph{Bootstrap support for discrete conclusions.}
-The closest statistical precedent comes from phylogenetics, where the share of
-bootstrap replicates that reproduce a clade is reported as its support
-\cite{felsenstein1985}, and where the relation between that share and a
+In phylogenetics the share of bootstrap replicates that reproduce a clade is
+reported as its support \cite{felsenstein1985}, and its relation to a
 confidence level was later analysed and corrected \cite{efron1996}. Our claims
-are discrete conclusions of the same kind (``energy has the largest weight'',
-``the minimum-variance portfolio is less volatile than equal weighting''). We
-borrow the idea of support but evaluate it differently: against what actually
-happens next, using proper scoring rules \cite{brier1950,gneiting2007}. Block
-resampling \cite{politis1994} preserves the serial dependence of daily returns,
-and has been used for inference on Sharpe ratios \cite{ledoitwolf2008}.
+are discrete conclusions of the same kind (``energy has the largest weight''). We
+borrow the idea of support but evaluate it against what happens next, with
+proper scoring rules \cite{brier1950,gneiting2007}, and use block resampling
+\cite{politis1994} to preserve the serial dependence of daily returns.
 
-\paragraph{Verification and uncertainty of generated text.}
-Hallucination in generated text is widely documented \cite{ji2023}, including on
-financial look-ups \cite{kang2023}. Verification methods compare claims with a
-reference: atomic-fact scoring against a knowledge source \cite{min2023},
-claim verification over financial documents with tables \cite{zhao2024findver},
-or the model's own consistency \cite{manakul2023,farquhar2024}. Conformal
-factuality filters sub-claims by a score so that the retained output is correct
-with high probability \cite{mohri2024}, and has been extended to dependent
-reasoning steps \cite{rubintoles2025}. In all of these the reference fixes the
-truth of a claim; for an estimated portfolio, the reference is itself a noisy
-function of one sample. Grounded explainers for portfolio
-optimisation, including the deterministic system whose engine we reuse
-\cite{arora2026}, verify figures or facts against that analysis and therefore
-state every in-sample-true claim with equal confidence. That system did use a
-stationary bootstrap, but as a portfolio diagnostic showing that maximum-Sharpe
-weights are unstable; it neither scored statements nor tested any score against
-later outcomes. Work on verbalised
-uncertainty shows that how confidently a claim is phrased changes how much users
-rely on it \cite{zhou2023,kim2024}, which motivates attaching measured, not
-model-generated, qualifiers. LLMs have also been used to select assets or
-weights directly \cite{romanko2023}; we leave all such decisions to the
-deterministic optimiser.
+\paragraph{Verification of generated text.}
+Language models misstate facts \cite{ji2023}. Verification methods compare
+claims with a reference: atomic-fact scoring against a knowledge source
+\cite{min2023}, claim verification over financial tables
+\cite{zhao2024findver}, or the model's own consistency \cite{manakul2023}.
+Conformal factuality filters sub-claims so that the retained output is correct
+with high probability \cite{mohri2024}. In all of these the reference fixes the
+truth of a claim; for an estimated portfolio the reference is itself a noisy
+function of one sample. The grounded explainer whose engine we reuse
+\cite{arora2026} verifies figures against that analysis and so states every
+in-sample-true claim with equal confidence. It did use a stationary bootstrap,
+but as a portfolio diagnostic of weight instability; it neither scored
+statements nor tested a score against later outcomes. How confidently a claim
+is phrased changes how much readers rely on it \cite{zhou2023}, which motivates
+measured rather than model-generated qualifiers.
 
 \paragraph{Calibration and selective prediction.}
-A score is useful as a probability only if it is calibrated, which is assessed
-with reliability diagrams and the expected calibration error
-\cite{naeini2015,guo2017} and repaired with monotone maps such as isotonic
-regression \cite{zadrozny2002}. Abstaining on low-confidence cases trades
-coverage for accuracy \cite{geifman2017}. We apply these tools to a new object,
-explanation claims about portfolios, with a chronological rather than random
-split and with forecast comparisons tested by the Diebold--Mariano statistic
+Calibration is assessed with reliability diagrams and the expected calibration
+error \cite{guo2017} and repaired with monotone maps such as isotonic regression
+\cite{zadrozny2002}; abstaining on low-confidence cases trades coverage for
+accuracy \cite{geifman2017}. We apply these tools to explanation claims about
+portfolios, with a chronological split and Diebold--Mariano tests
 \cite{diebold1995} under a Newey--West variance \cite{newey1987}.

@@ -8,7 +8,7 @@ what a language model says and decides how each claim is presented.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/framework.pdf}
+  \includegraphics[width=0.92\textwidth]{figures/framework.pdf}
   \caption{Resampling-calibrated claim verification. Blue: deterministic
   computation; dashed orange: language model; grey: verification; white:
   output. Nothing in the lower row can change a weight or estimate.}
@@ -22,11 +22,11 @@ returns over the same days. The analysis $A(X_t)$ consists of the annualised
 historical mean $\hat{\boldsymbol\mu}=252\,\bar{\mathbf r}$, the annualised
 sample covariance $\hat\Sigma$ (denominator $W-1$, scaled by 252), the annual
 risk-free rate $r_f=252\,\bar f_t$, and three long-only, fully invested
-portfolios: equal weight $\mathbf w_{\mathrm{EW}}=\mathbf 1/N$, the global
-minimum-variance portfolio
-$\mathbf w_{\mathrm{GMV}}=\arg\min_{\mathbf w\in\mathcal W}\mathbf w^\top\hat\Sigma\mathbf w$
-and the maximum Sharpe portfolio
-$\mathbf w_{\mathrm{MS}}=\arg\max_{\mathbf w\in\mathcal W}(\mathbf w^\top\hat{\boldsymbol\mu}-r_f)/\sqrt{\mathbf w^\top\hat\Sigma\mathbf w}$,
+portfolios: equal weight $\mathbf w_{\mathrm{EW}}=\mathbf 1/N$ and
+\begin{equation*}
+\mathbf w_{\mathrm{GMV}}=\arg\min_{\mathbf w\in\mathcal W}\mathbf w^\top\hat\Sigma\mathbf w,\qquad
+\mathbf w_{\mathrm{MS}}=\arg\max_{\mathbf w\in\mathcal W}\frac{\mathbf w^\top\hat{\boldsymbol\mu}-r_f}{\sqrt{\mathbf w^\top\hat\Sigma\mathbf w}},
+\end{equation*}
 with $\mathcal W=\{\mathbf w:\mathbf 1^\top\mathbf w=1,\,0\le w_i\le1\}$. Both
 problems are solved by the unchanged, verified SLSQP routines of the existing
 engine \cite{arora2026}; a failed solve leaves the portfolio undefined rather
@@ -60,10 +60,9 @@ claim is
   \rho(\varphi)=\frac{1}{|D_\varphi|}\sum_{b\in D_\varphi}\varphi\bigl(A(X^{*}_{t,b})\bigr),
   \label{eq:support}
 \end{equation}
-where $D_\varphi$ is the set of draws in which $\varphi$ is defined. The
-essential design choice is that every draw re-runs the full analysis,
-including both optimisations, so the score reflects how the estimated
-\emph{conclusion} varies, not only how the moments vary. The proposed scheme is
+where $D_\varphi$ is the set of draws in which $\varphi$ is defined. Every
+draw re-runs the full analysis, including both optimisations, so the score
+reflects how the estimated \emph{conclusion} varies, not only the moments. The proposed scheme is
 the stationary bootstrap \cite{politis1994} with geometric blocks of mean length
 21 days, which preserves volatility clustering within a month; risk-free returns
 are resampled with the same indices. We compare it with an i.i.d.\ bootstrap
@@ -79,9 +78,8 @@ the analysis re-estimated on the window ending at $t+H-1$. Risk and return
 claims describe the assets and portfolios, so their target is
 \emph{realisation}: $Y_H=\varphi(\tilde A_{t,H})$, where $\tilde A_{t,H}$ keeps
 the weights chosen at $t$ and replaces the moments and the risk-free rate by
-their realised values on $[t,t+H)$. The same predicate is therefore evaluated
-on the estimated analysis, on each resample and on the future, and no
-observation from $[t,t+H)$ enters the claim or its score.
+their realised values on $[t,t+H)$. No observation from $[t,t+H)$ enters the claim
+or its score.
 
 \subsection{Calibration and selective statement}
 Support is a frequency, not a probability of validity; the analogous bootstrap

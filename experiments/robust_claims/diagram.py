@@ -62,7 +62,7 @@ def main() -> None:
         "stated if $g_G(\\rho)\\geq\\tau_G$\nqualified otherwise\n(Python-written qualifier)\nrejected if L1/L2 fail", OUT)
     arrow(ax, 4.7, 3.7, 4.7, 2.8)
     arrow(ax, 12.15, 3.7, 6.0, 2.8)
-    ax.text(9.6, 3.33, "support of each claim", ha="center", fontsize=6.2, color=INK2, style="italic", rotation=-5)
+    ax.text(9.4, 3.17, "support of each claim", ha="center", va="top", fontsize=6.2, color=INK2, style="italic", rotation=-6)
     arrow(ax, 2.7, 1.65, 3.2, 1.65)
     arrow(ax, 6.2, 1.65, 6.7, 1.65)
     arrow(ax, 9.9, 1.65, 10.4, 1.65)

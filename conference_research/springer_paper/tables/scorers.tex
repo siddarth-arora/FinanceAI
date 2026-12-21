@@ -1,25 +1,25 @@
 \begin{table}[t]
 \centering
-\caption{Forecasting out-of-sample claim validity, test period (40,170 claims on 309 dates). Lower is better for Brier, log loss, ECE and AURC (area under the risk--coverage curve). $\Delta$Brier is the scorer's Brier minus the proposed scorer's (bold; positive = worse), with a 95\% interval from resampling dates; all differences have Diebold--Mariano $p<0.05$ except Pipeline bootstrap (L=63) + iso. ``iso.'' denotes isotonic recalibration fitted on claims whose outcomes were observed before 2000.}
+\caption{Forecasting claim validity, test period (40,170 claims, 309 dates). SB: pipeline stationary bootstrap with mean block $L$; iso.: isotonic recalibration fitted before 2000. Lower is better except for AUROC. $\Delta$Brier: scorer minus proposed (bold), with a 95\% date-resampling interval; all differences have Diebold--Mariano $p<0.05$ except SB ($L=63$) + iso.}
 \label{tab:main}
-\setlength{\tabcolsep}{3.5pt}
-\small
+\setlength{\tabcolsep}{2pt}
+\footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Scorer & Brier & Log loss & ECE & AUROC & AURC & $\Delta$Brier [95\% CI] \\
 \midrule
-Truth only (state all) & 0.3147 & 2.898 & 0.315 & 0.500 & 0.334 & +0.1421 [+0.1348, +0.1498] \\
-Group base rate & 0.1876 & 0.558 & 0.016 & 0.698 & 0.206 & +0.0151 [+0.0139, +0.0163] \\
+Truth only & 0.3147 & 2.898 & 0.315 & 0.500 & 0.334 & +0.1421 [0.1348, 0.1498] \\
+Group base rate & 0.1876 & 0.558 & 0.016 & 0.698 & 0.206 & +0.0151 [0.0139, 0.0163] \\
 \addlinespace[2pt]
-Pipeline bootstrap, raw support & 0.2306 & 0.985 & 0.178 & 0.699 & 0.196 & +0.0581 [+0.0525, +0.0639] \\
-\textbf{Pipeline bootstrap (L=21) + iso.} & 0.1725 & 0.509 & 0.011 & 0.762 & 0.146 & -- \\
+SB ($L=21$), raw & 0.2306 & 0.985 & 0.178 & 0.699 & 0.196 & +0.0581 [0.0525, 0.0639] \\
+\textbf{SB ($L=21$) + iso.} & 0.1725 & 0.509 & 0.011 & 0.762 & 0.146 & -- \\
 \addlinespace[2pt]
-Pipeline bootstrap (L=5) + iso. & 0.1732 & 0.512 & 0.012 & 0.759 & 0.149 & +0.0007 [+0.0003, +0.0010] \\
-Pipeline bootstrap (L=63) + iso. & 0.1725 & 0.509 & 0.011 & 0.762 & 0.146 & -0.0000 [-0.0004, +0.0003] \\
-i.i.d.\ bootstrap + iso. & 0.1743 & 0.517 & 0.012 & 0.754 & 0.152 & +0.0017 [+0.0013, +0.0021] \\
-Gaussian bootstrap + iso. & 0.1748 & 0.518 & 0.011 & 0.752 & 0.154 & +0.0023 [+0.0018, +0.0028] \\
-Fixed weights (no re-opt.) + iso. & 0.1779 & 0.528 & 0.018 & 0.745 & 0.166 & +0.0053 [+0.0045, +0.0062] \\
-Half-split check + iso. & 0.1790 & 0.531 & 0.013 & 0.741 & 0.166 & +0.0065 [+0.0056, +0.0073] \\
+SB ($L=5$) + iso. & 0.1732 & 0.512 & 0.012 & 0.759 & 0.149 & +0.0007 [0.0003, 0.0010] \\
+SB ($L=63$) + iso. & 0.1725 & 0.509 & 0.011 & 0.762 & 0.146 & 0.0000 [$-$0.0004, 0.0003] \\
+i.i.d.\ + iso. & 0.1743 & 0.517 & 0.012 & 0.754 & 0.152 & +0.0017 [0.0013, 0.0021] \\
+Gaussian + iso. & 0.1748 & 0.518 & 0.011 & 0.752 & 0.154 & +0.0023 [0.0018, 0.0028] \\
+Fixed weights + iso. & 0.1779 & 0.528 & 0.018 & 0.745 & 0.166 & +0.0053 [0.0045, 0.0062] \\
+Half split + iso. & 0.1790 & 0.531 & 0.013 & 0.741 & 0.166 & +0.0065 [0.0056, 0.0073] \\
 \bottomrule
 \end{tabular}
 \end{table}

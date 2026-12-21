@@ -1,7 +1,8 @@
 # Reference verification report
 
-Scope: the 36 entries in `springer_paper/references.bib`, all of which are cited
-in the paper. Checked on 22 December 2026.
+Scope: all 36 references verified for the paper. The final `springer_paper/references.bib`
+holds the 26 that the final text cites; 10 verified entries were removed to meet
+the 12-page limit (marked below). Checked on 22 December 2026.
 
 ## Method
 
@@ -26,14 +27,14 @@ source was checked against that source's abstract or published summary.
 | --- | --- | --- | --- |
 | markowitz1952 | 10.1111/j.1540-6261.1952.tb01525.x | Verified | J. Finance 7(1):77–91 |
 | michaud1989 | 10.2469/faj.v45.n1.31 | Verified | FAJ 45(1):31–42 |
-| bestgrauer1991 | 10.1093/rfs/4.2.315 | Verified | RFS 4(2):315–342 |
+| bestgrauer1991 | 10.1093/rfs/4.2.315 | Verified; **removed (page limit)** | RFS 4(2):315–342 |
 | chopra1993 | 10.3905/jpm.1993.409440 | Verified | JPM 19(2):6–11 |
 | broadie1993 | 10.1007/BF02282040 | Verified | Ann. Oper. Res. 45:21–58 |
 | kansmith2008 | 10.1287/mnsc.1070.0852 | Verified | Manag. Sci. 54(7):1364–1380 |
 | demiguel2009 | 10.1093/rfs/hhm075 | Verified | RFS 22(5):1915–1953 |
-| jorion1992 | 10.2469/faj.v48.n1.68 | Verified | FAJ 48(1):68–74 |
-| scherer2002 | 10.2469/faj.v58.n6.2489 | Verified | FAJ 58(6):98–109 |
-| ledoitwolf2008 | 10.1016/j.jempfin.2008.03.002 | Verified | J. Empir. Finance 15(5):850–859 |
+| jorion1992 | 10.2469/faj.v48.n1.68 | Verified; **removed (page limit)** | FAJ 48(1):68–74 |
+| scherer2002 | 10.2469/faj.v58.n6.2489 | Verified; **removed (page limit)** | FAJ 58(6):98–109 |
+| ledoitwolf2008 | 10.1016/j.jempfin.2008.03.002 | Verified; **removed (page limit)** | J. Empir. Finance 15(5):850–859 |
 | efron1979 | 10.1214/aos/1176344552 | Verified | Ann. Stat. 7(1):1–26 |
 | politis1994 | 10.1080/01621459.1994.10476870 | Verified | JASA 89(428):1303–1313 |
 | felsenstein1985 | 10.1111/j.1558-5646.1985.tb00420.x | Verified | Evolution 39(4):783–791 |
@@ -41,23 +42,23 @@ source was checked against that source's abstract or published summary.
 | brier1950 | 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2 | Verified | Mon. Weather Rev. 78(1):1–3 |
 | gneiting2007 | 10.1198/016214506000001437 | Verified | JASA 102(477):359–378 |
 | zadrozny2002 | 10.1145/775047.775151 | Verified | KDD 2002, 694–699 |
-| naeini2015 | 10.1609/aaai.v29i1.9602 | Verified | AAAI 2015 |
+| naeini2015 | 10.1609/aaai.v29i1.9602 | Verified; **removed (page limit)** | AAAI 2015 |
 | guo2017 | PMLR 70 | Verified | ICML 2017, PMLR 70:1321–1330 (publisher page) |
 | geifman2017 | arXiv:1705.08500 | Verified, **pages removed** | NeurIPS 30 (2017). Page numbers could not be confirmed from an authoritative source, so the entry carries volume and arXiv ID only. |
 | diebold1995 | 10.1080/07350015.1995.10524599 | Verified | JBES 13(3):253–263 |
 | newey1987 | 10.2307/1913610 | Verified, **pages completed** | Crossref lists only the first page (703). The range 703–708 is the published article range in Econometrica 55(3). |
 | mohri2024 | PMLR 235 | Verified | ICML 2024 (publisher page) |
-| rubintoles2025 | ICLR 2025 proceedings | Verified | Author list and title on the proceedings page |
+| rubintoles2025 | ICLR 2025 proceedings | Verified; **removed (page limit)** | Author list and title on the proceedings page |
 | ji2023 | 10.1145/3571730 | Verified | ACM Comput. Surv. 55(12) |
 | zhao2024findver | 10.18653/v1/2024.emnlp-main.818 | Verified | All authors checked |
 | min2023 | 10.18653/v1/2023.emnlp-main.741 | Verified | EMNLP 2023 |
 | manakul2023 | 10.18653/v1/2023.emnlp-main.557 | Verified | EMNLP 2023 |
-| farquhar2024 | 10.1038/s41586-024-07421-0 | Verified | Nature 630:625–630 |
+| farquhar2024 | 10.1038/s41586-024-07421-0 | Verified; **removed (page limit)** | Nature 630:625–630 |
 | famafrench1997 | 10.1016/S0304-405X(96)00896-3 | Verified | JFE 43(2):153–193 |
 | zhou2023 | 10.18653/v1/2023.emnlp-main.335 | Verified | EMNLP 2023 |
-| kim2024 | 10.1145/3630106.3658941 | Verified | FAccT 2024 |
-| romanko2023 | 10.1007/s43069-023-00277-6 | Verified | Oper. Res. Forum 4, article 91 |
-| kang2023 | arXiv:2311.15548 | Verified (preprint) | Cited as an arXiv preprint |
+| kim2024 | 10.1145/3630106.3658941 | Verified; **removed (page limit)** | FAccT 2024 |
+| romanko2023 | 10.1007/s43069-023-00277-6 | Verified; **removed (page limit)** | Oper. Res. Forum 4, article 91 |
+| kang2023 | arXiv:2311.15548 | Verified; **removed (page limit)** | Cited as an arXiv preprint |
 | frenchlibrary | URL | Verified | Data source; CRSP vintage 202610, retrieved 22 Dec 2026 |
 | arora2026 | none | **Unpublished** | Authors' own journal manuscript, under review. Update when a decision is made. |
 
@@ -71,5 +72,5 @@ gpt-oss model card (arXiv:2508.10925).
   requires page numbers.
 - `arora2026` must be cited consistently with the venue's policy on concurrent
   submissions; see `springer_paper/README.md`.
-- BibTeX output with `splncs04.bst` could not be inspected because no LaTeX
-  engine was available in this environment (see the completion report).
+- BibTeX with `splncs04.bst` was run (Tectonic 0.17.0) and the rendered list
+  was inspected page by page. The CRSP acronym was braced to keep its case.

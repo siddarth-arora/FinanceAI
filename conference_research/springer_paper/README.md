@@ -62,4 +62,6 @@ was invented, but none has been confirmed for this paper:
 - The live language-model study was not run: the Groq API rejected the
   configured key (HTTP 401). The scripts are in `experiments/robust_claims/llm_study.py`;
   the paper reports no results on generated text beyond the journal failure case.
-- Check the page count after compiling; the target is at most 12 pages.
+- Compiled with Tectonic 0.17.0 (XeTeX-based engine, default bundle): 12 pages
+  including references, no overfull boxes, no undefined references. Check once
+  more on Overleaf with pdfLaTeX, whose line breaks can differ slightly.

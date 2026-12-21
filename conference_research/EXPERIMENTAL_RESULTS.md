@@ -136,8 +136,9 @@ is rejected by the semantic layer (L2): the largest weight is JNJ (35.6552%).
    was 88.8% (a shortfall of 1.2 points).
 4. **Hybrid scorer** (Section 7) was added after seeing the results and is
    labelled exploratory everywhere it appears.
-5. **LaTeX not compiled in this environment** (no TeX engine available); see the
-   completion report.
+5. **Paper shortened to 12 pages** after compilation: the method algorithm float
+   was removed, 10 secondary references were dropped and the prose tightened.
+   No result was removed; all numbers above remain in the tables or text.
 
 ## 10. Hypotheses (from `CONFERENCE_METHODOLOGY_PLAN.md`)
 

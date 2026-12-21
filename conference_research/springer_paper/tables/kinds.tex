@@ -2,20 +2,20 @@
 \centering
 \caption{Claim templates and their behaviour in the test period (10 industries, 2000--2025, $H=126$ days). Support is the raw pipeline-bootstrap support (Eq.~\ref{eq:support}); validity is the share of claims that persisted (allocation) or were realised (risk, return); AUROC measures how well support separates valid from invalid claims within the template.}
 \label{tab:kinds}
-\setlength{\tabcolsep}{4pt}
-\small
+\setlength{\tabcolsep}{3.5pt}
+\footnotesize
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
-Family & Claim (true in sample) & $n$ & Support & Valid (\%) & AUROC \\
+Family & Claim & $n$ & Support & Valid (\%) & AUROC \\
 \midrule
-Allocation & $i$ is the largest holding of $p$ & 618 & 0.65 & 66.7 & 0.823 \\
+Allocation & $i$ is the top holding of $p$ & 618 & 0.65 & 66.7 & 0.823 \\
  & $p$ holds $\geq1\%$ in $i$ & 1,968 & 0.79 & 77.6 & 0.851 \\
  & $p$ holds $<1\%$ in $i$ & 4,212 & 0.91 & 89.2 & 0.841 \\
  & $p$ has a weight $\geq40\%$ & 543 & 0.95 & 93.0 & 0.762 \\
  & all weights of $p$ $<40\%$ & 75 & 0.59 & 49.3 & 0.714 \\
 \addlinespace[2pt]
 Risk & $\sigma_p<\sigma_q$ & 927 & 0.90 & 89.6 & 0.726 \\
- & $i$ is the largest risk contributor to $p$ & 927 & 0.73 & 79.5 & 0.530 \\
+ & $i$ adds most risk to $p$ & 927 & 0.73 & 79.5 & 0.530 \\
  & $\sigma_{\mathrm{GMV}}<\min_i\sigma_i$ & 309 & 1.00 & 63.1 & 0.518 \\
  & $\sigma_i<\sigma_j$ & 13,905 & 0.95 & 82.1 & 0.748 \\
 \addlinespace[2pt]

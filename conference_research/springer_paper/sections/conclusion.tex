@@ -11,26 +11,22 @@ claims, and how readers respond to the qualifiers, remain open. The outcome
 definitions are choices: persistence of an allocation claim over six months is
 one reasonable target among several, and with $W=504$ and $H=126$ the
 re-estimated window shares three quarters of its days with the original, so
-persistence is partly mechanical. The main data are industry portfolios, which
-are less noisy than individual stocks; the ten-stock case is short. The
-selective rule missed its 90\% target by 1.2 points, as finite-sample precision
-estimates can. The hybrid scorer was chosen after inspecting test results and is
-exploratory. Pipeline support costs about 200 optimisations per claim set,
-although 50 draws retain most of the gain.
+persistence is partly mechanical. Industry portfolios are less noisy than single stocks, and the
+ten-stock case is short. The
+selective rule missed its 90\% target by 1.2 points. The hybrid scorer was chosen after inspecting test results and is
+exploratory.
 
 \paragraph{Conclusion.}
-Checking that an explanation agrees with the analysis it describes is
-necessary but not sufficient, because about a third of the true statements
-about an estimated portfolio did not hold six months later. Resampling the whole
-analysis and calibrating the resulting support against a held-out history
-turns this fragility into a measured, monotone probability that can decide
-whether a claim is stated or qualified. It works where the sample contains the
-evidence, for what the optimiser chooses and how risky assets are, and it
-cannot help where the future departs from the sample, as for rankings of mean
-returns; there the honest output is a qualified statement. Natural next steps
-are a study of generated explanations and their readers, the extension of the
-claim language with an open-text parser, and resampling targets matched to each
-outcome definition.
+Checking that an explanation agrees with its analysis is necessary but not
+sufficient: about a third of the true statements about an estimated portfolio
+did not hold six months later. Resampling the whole analysis and calibrating
+the resulting support on an earlier period turns this fragility into a
+probability that decides whether a claim is stated or qualified. It works where
+the sample contains the evidence, for what the optimiser chooses and how risky
+assets are, and cannot help where the future departs from the sample, as for
+rankings of mean returns; there the honest output is a qualified statement.
+Next steps are a study of generated explanations and their readers, an
+open-text claim parser, and resampling targets matched to each outcome.
 
 \paragraph{Disclosure.}
 This work extends a decision-support system described in a journal manuscript
