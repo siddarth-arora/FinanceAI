@@ -1,0 +1,62 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data.}
+The primary data are the daily value-weighted returns of the ten Fama--French
+industry portfolios \cite{famafrench1997,frenchlibrary} (consumer
+non-durables, durables, manufacturing, energy, technology, telecommunications,
+retail, healthcare, utilities and other) and the daily one-month Treasury-bill
+return from the same library, from 2 January 1970 to 30 October 2026 (14,330
+trading days, CRSP vintage 202610). Industry portfolios are not subject to the
+survivorship and selection bias of a hand-picked stock list, and the sample spans
+the 1970s inflation, the 1987 crash, the dot-com cycle, the 2008 crisis, the
+2020 pandemic shock and the 2022 rate rise. Because the library revises its
+history, the exact files were frozen with SHA-256 checksums. Robustness checks
+use the 30-industry panel and a 252-day window. A case study uses the ten US
+stocks of the existing system (2021--2025, constant 4\% risk-free rate)
+\cite{arora2026}.
+
+\paragraph{Protocol.}
+Rebalance dates are spaced 21 trading days apart. At each date the analysis is
+estimated on the previous $W=504$ days, its catalogue is built, and every claim
+is scored with $B=200$ draws under each scheme. Outcomes are recorded for
+$H\in\{63,126,252\}$ days; $H=126$ (about six months) is the main horizon, and
+only dates with a complete 252-day future are used, so every horizon is
+evaluated on the same claims. This gives 647 dates (December 1971 to October
+2025) and 84,056 claims. Calibration maps and thresholds use only claims whose
+252-day outcome window closed before 1 January 2000 (327 dates, 42,456 claims);
+all reported metrics are computed on claims made from 2000 onwards (309 dates,
+40,170 claims). Seeds derive from the date and scheme, so results do not depend
+on parallel scheduling. Solver failures were rare: at most 0.46\% of the
+resampled analyses on any date left a portfolio undefined (0.01\% on average).
+
+\paragraph{Scorers.}
+\emph{Truth only} assigns probability one to every in-sample-true claim; it is
+the behaviour of any verifier that checks claims against the estimated analysis
+and states what passes, including the numeric check of \cite{arora2026}.
+\emph{Group base rate} predicts the calibration-period validity of the claim's
+group; it uses no per-claim information and is the natural ``family-level
+caveat'' baseline. The resampling scorers are the proposed stationary bootstrap
+($L=21$) and its alternatives ($L=5$, $L=63$, i.i.d., Gaussian, fixed weights,
+half-split). Each is reported raw and after the same per-group isotonic
+recalibration, so that baselines receive exactly the treatment of the proposed
+method.
+
+\paragraph{Metrics and inference.}
+We report the Brier score \cite{brier1950} and log loss, both strictly proper
+\cite{gneiting2007}; the expected calibration error over ten equal-width bins
+\cite{naeini2015,guo2017}; AUROC; and the area under the risk--coverage curve,
+together with the coverage and out-of-sample precision of the selective
+statement rule \cite{geifman2017}. Claims made on the same date are dependent,
+and outcome windows of consecutive dates overlap, so 95\% intervals resample
+whole dates (2,000 replicates) and Brier differences are tested with the
+Diebold--Mariano statistic \cite{diebold1995} on the per-date mean loss with a
+Newey--West variance \cite{newey1987} and lag $\lceil H/21\rceil+1$.
+
+\paragraph{Implementation.}
+The study is implemented as a separate package that imports the existing
+engine's optimiser and diagnostics thresholds without modifying them; 18 unit
+tests cover the claim language, the resampling schemes, the outcome targets and
+the scoring rules, and the repository's full suite (575 tests) passes. One
+date with all seven schemes takes about 7.7\,s on one core (1,202 resampled
+analyses, 1,002 of them re-optimised).

@@ -292,6 +292,7 @@ These make the results defensible in a report or viva.
 
 - [ ] **Out-of-sample backtest** (separate `research/` package): estimate μ, Σ on a training window, hold weights over a later test window, and compare realized return/volatility of the three profiles with equal-weight and GMV baselines. This is the most important evidence of whether the profiles behave as labelled.
 - [ ] Sensitivity analysis: how weights change with a different date window or risk-free rate.
+- [x] Out-of-sample validity of explanation claims (separate `robust_claims/` package, branch `research/conference-methodology-v2`): calibrated pipeline-bootstrap support on Fama–French industries 1970–2026. Evidence: `conference_research/EXPERIMENTAL_RESULTS.md`. The live LLM study is pending a valid Groq key.
 - [x] Ledoit-Wolf constant-correlation shrinkage as an approved opt-in (`run_mpt_analysis(covariance_estimator="ledoit_wolf_cc")`); sample covariance stays the default. Evidence: `paper/results/covariance_study.md`.
 - [ ] **[needs approval]** Possible extensions, each as an explicit, documented, tested option rather than a silent replacement: Black-Litterman returns, per-asset weight caps, transaction costs, periodic rebalancing, a larger or Indian (NSE) ticker universe.
 

@@ -824,3 +824,26 @@ Saved plans, AI Explainer and Settings pages. See [gui/README.md](gui/README.md)
 for setup; in short, start the API, then `npm install && npm run dev` in `gui/`.
 All formatting happens in `gui/lib/format.ts`; every page shows the dataset
 window, annualization, risk-free rate, constraints and disclaimer.
+
+## Research: calibrated resampling support for explanation claims
+
+`robust_claims/` and `experiments/robust_claims/` hold a separate study of
+which true statements about an estimated portfolio still hold later. It uses a
+closed language of typed claims, pipeline-bootstrap support (the optimiser is
+re-run on every resample, through `src.optimizer`, unchanged), isotonic
+recalibration fitted on an earlier period, and a three-layer verifier. The
+study reads Fama–French industry data from `data/external/french/` (frozen with
+checksums), never from Yahoo Finance, and does not change the baseline or the
+agent. Only `experiments/robust_claims/fetch_french.py` (without `--source`)
+and `llm_study.py run` touch the network, and only when run explicitly.
+
+```bash
+python -m pytest tests/robust_claims -q
+python -m experiments.robust_claims.run_walkforward experiments/robust_claims/configurations/ff10_main.json
+python -m experiments.robust_claims.analyse_results
+python -m experiments.robust_claims.make_tables
+```
+
+Results, the paper source and reproduction steps are in `conference_research/`
+(see `REPRODUCIBILITY_GUIDE.md` and `EXPERIMENTAL_RESULTS.md`). Support and
+outcomes are historical frequencies, not forecasts or advice.

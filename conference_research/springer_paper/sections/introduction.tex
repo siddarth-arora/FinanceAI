@@ -1,0 +1,63 @@
+\section{Introduction}
+\label{sec:intro}
+
+Decision-support tools for retail investors increasingly pair a portfolio
+optimiser with a generated explanation. Because language models misstate
+figures \cite{ji2023,kang2023}, recent systems constrain them: the model may only
+cite facts that the optimiser has produced, and any figure in its prose must
+appear in those facts \cite{arora2026}. Such checks establish that a statement
+agrees with the analysis. They do not establish that the statement deserves to
+be made.
+
+The distinction matters because a mean--variance analysis \cite{markowitz1952}
+is itself an estimate.
+Optimal weights are highly sensitive to estimated means
+\cite{bestgrauer1991,chopra1993,michaud1989}, estimated frontiers overstate the
+performance later obtained \cite{broadie1993,kansmith2008}, and optimised
+portfolios rarely beat equal weighting out of sample \cite{demiguel2009}. An
+explanation that says ``energy is the largest holding of the maximum-Sharpe
+portfolio'' or ``the maximum-Sharpe portfolio has a higher Sharpe ratio than
+equal weighting'' can therefore be numerically grounded, semantically true for
+the estimated analysis, and still describe nothing more than the particular
+sample. The system whose engine we reuse illustrates both halves of the
+problem: in sample its maximum-Sharpe portfolio had a Sharpe ratio of 1.52
+against 1.05 for equal weighting, and in the following three years equal
+weighting had the higher ratio \cite{arora2026}. Every verifier that compares
+claims with a fixed reference, from fact scoring \cite{min2023} to conformal
+factuality \cite{mohri2024}, would have passed the in-sample statement.
+
+This paper asks which true statements about an estimated portfolio will remain
+true, and whether that can be predicted when the explanation is written. We
+make three contributions.
+\begin{enumerate}
+\item \textbf{A claim language with two notions of future validity.} Fourteen
+typed claim templates about allocations, risk and return are deterministic
+predicates over an analysis state, so the same predicate can be evaluated on the
+estimated analysis, on resampled analyses and on the future: by
+\emph{persistence} for statements about what the optimiser chose and by
+\emph{realisation} for statements about risk and return.
+\item \textbf{Calibrated pipeline-bootstrap support.} Each claim is scored by the
+share of stationary-bootstrap resamples in which the complete re-optimised
+analysis still makes it true, and the share is mapped to a probability of
+out-of-sample validity by a monotone map fitted on an earlier period. A
+three-layer verifier (numeric grounding, semantic truth, robustness) states
+claims above a calibrated threshold and qualifies the rest with a sentence
+written from the measured support, never by the model.
+\item \textbf{A 54-year walk-forward evaluation.} On 84,056 claims about the ten
+Fama--French industry portfolios we measure how often in-sample-true claims
+survive, compare seven scoring schemes against truth-only and base-rate
+baselines with date-clustered inference, and report where resampling helps and
+where it cannot.
+\end{enumerate}
+
+The results are mixed in an informative way. Only 68.5\% of in-sample-true
+claims held six months later, and claims that rank returns or Sharpe ratios
+held no more often than a coin toss despite high resampling support.
+Recalibrated support predicted validity better than every baseline and, used
+to decide what to state, raised the validity of stated claims from 68.5\% to
+88.8\% while stating 44\% of them. Its discriminating power, however, came
+entirely from allocation and risk claims: resampling detects estimation noise,
+not the non-persistence of returns. Section~\ref{sec:related} reviews related
+work, Section~\ref{sec:method} defines the method, Section~\ref{sec:setup} the
+experiments, Section~\ref{sec:results} reports results, and
+Section~\ref{sec:conclusion} discusses limitations and concludes.
