@@ -1,8 +1,8 @@
 # Reference verification report
 
 Scope: all 36 references verified for the paper. The final `springer_paper/references.bib`
-holds the 26 that the final text cites; 10 verified entries were removed to meet
-the 12-page limit (marked below). Checked on 22 December 2026.
+holds the 26 that the final text cites; 9 verified entries were removed to meet
+the 12-page limit and one because it did not support its sentence (marked below). Checked on 22 December 2026.
 
 ## Method
 
@@ -55,8 +55,8 @@ source was checked against that source's abstract or published summary.
 | manakul2023 | 10.18653/v1/2023.emnlp-main.557 | Verified | EMNLP 2023 |
 | farquhar2024 | 10.1038/s41586-024-07421-0 | Verified; **removed (page limit)** | Nature 630:625–630 |
 | famafrench1997 | 10.1016/S0304-405X(96)00896-3 | Verified | JFE 43(2):153–193 |
-| zhou2023 | 10.18653/v1/2023.emnlp-main.335 | Verified | EMNLP 2023 |
-| kim2024 | 10.1145/3630106.3658941 | Verified; **removed (page limit)** | FAccT 2024 |
+| zhou2023 | 10.18653/v1/2023.emnlp-main.335 | Verified; **removed (misattributed)** | EMNLP 2023. It studies how uncertainty wording in prompts affects model behaviour, not reader reliance, so it did not support the sentence it was cited for; replaced by kim2024. |
+| kim2024 | 10.1145/3630106.3658941 | Verified | FAccT 2024; user study of how LLM uncertainty expressions affect reliance and trust. Cited for the reader-reliance sentence in Related Work. |
 | romanko2023 | 10.1007/s43069-023-00277-6 | Verified; **removed (page limit)** | Oper. Res. Forum 4, article 91 |
 | kang2023 | arXiv:2311.15548 | Verified; **removed (page limit)** | Cited as an arXiv preprint |
 | frenchlibrary | URL | Verified | Data source; CRSP vintage 202610, retrieved 22 Dec 2026 |
@@ -74,3 +74,31 @@ gpt-oss model card (arXiv:2508.10925).
   submissions; see `springer_paper/README.md`.
 - BibTeX with `splncs04.bst` was run (Tectonic 0.17.0) and the rendered list
   was inspected page by page. The CRSP acronym was braced to keep its case.
+
+## Claim-to-source check
+
+Each sentence that cites a source was compared with that source's abstract or
+published summary:
+
+| Statement in the paper | Cited | Check |
+| --- | --- | --- |
+| Optimal weights react strongly to errors in estimated means | chopra1993, michaud1989 | Supported |
+| Optimiser amplifies estimation error | michaud1989 | Supported ("error maximisation") |
+| Estimated frontiers overstate later performance | broadie1993, kansmith2008 | Supported |
+| Optimised rules rarely beat 1/N out of sample | demiguel2009 | Supported |
+| Bootstrap support for clades; later analysed and corrected | felsenstein1985, efron1996 | Supported |
+| Stationary bootstrap preserves serial dependence | politis1994 | Supported |
+| i.i.d. bootstrap | efron1979 | Supported |
+| Proper scoring rules | brier1950, gneiting2007 | Supported |
+| LMs misstate facts | ji2023 | Supported (hallucination survey) |
+| Atomic-fact scoring against a knowledge source | min2023 | Supported |
+| Claim verification over financial documents with tables | zhao2024findver | Supported (hybrid text and table documents) |
+| Self-consistency hallucination detection | manakul2023 | Supported |
+| Conformal factuality filtering of sub-claims | mohri2024 | Supported |
+| Phrasing confidence changes reader reliance | kim2024 | Supported (replaced zhou2023, see above) |
+| Reliability diagrams, ECE | guo2017 | Supported |
+| Isotonic recalibration of classifier scores | zadrozny2002 | Supported |
+| Selective classification trades coverage for accuracy | geifman2017 | Supported |
+| Forecast comparison test; HAC variance | diebold1995, newey1987 | Supported |
+| Industry portfolios; data source | famafrench1997, frenchlibrary | Supported |
+| Journal system's figures (Sharpe 1.52/1.05 in sample, 1.92/1.43 walk-forward; PG/JNJ case; bootstrap of weight stability) | arora2026 | Checked against the journal draft in `paper/main.tex` (Sections 5–6). An earlier version of the introduction wrongly called the 2023–2025 walk-forward "the next three years" after the sample, and the results section misdescribed the PG case; both are corrected. |

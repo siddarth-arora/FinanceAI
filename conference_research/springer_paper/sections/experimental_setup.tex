@@ -45,7 +45,7 @@ We report the Brier score \cite{brier1950} and log loss, both strictly proper
 together with the coverage and out-of-sample precision of the selective
 statement rule \cite{geifman2017}. Claims made on the same date are dependent,
 and outcome windows of consecutive dates overlap, so 95\% intervals resample
-whole dates (2,000 replicates) and Brier differences are tested with the
+whole dates (2,000 replicates; 500 for AUROC differences) and Brier differences are tested with the
 Diebold--Mariano statistic \cite{diebold1995} on the per-date mean loss with a
 Newey--West variance \cite{newey1987} and lag $\lceil H/21\rceil+1$.
 

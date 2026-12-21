@@ -29,9 +29,10 @@ Resampling Support for Claims in Portfolio Explanations*.
 - The concentration (40%) and material-weight (1%) thresholds come from the
   journal system's diagnostics. The paper says so where the claim language is
   defined.
-- The journal's in-sample vs hold-out Sharpe comparison (1.52 vs 1.05; equal
-  weighting ahead later) and its failure case (PG/JNJ) are quoted as motivation
-  and attributed to the journal. They are not presented as new results.
+- The journal's Sharpe comparison (maximum Sharpe 1.52 vs equal weight 1.05 over
+  the full 2021–2025 sample; 1.43 vs 1.92 in its 2023–2025 walk-forward test)
+  and its failure case (PG named as the largest holding with its correct weight,
+  when JNJ is larger) are quoted as motivation and attributed to the journal. They are not presented as new results.
 - The journal's numeric check is layer L1 of the new verifier and is attributed
   to it. L2 and L3 and the whole calibration study are new.
 - The Related Work section states that the journal used a stationary bootstrap

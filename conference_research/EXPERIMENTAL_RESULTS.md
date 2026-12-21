@@ -37,7 +37,7 @@ Per template, see `ff10_main.h126.kinds` and Table 1 of the paper. Notable:
 
 - `higher_sharpe(MS, EW)`: 309 claims, mean support **1.00**, validity **44.3%**
   (137 of 309), calibrated probability 0.526 [`ff10_main.headline.ms_beats_ew_sharpe`].
-- `below_least_volatile(GMV)`: 309 claims, support 1.00, validity 63.1%.
+- `below_least_volatile(GMV)`: 309 claims, mean support 1.00 (minimum 0.97), validity 63.1%.
 - `excludes`: 4,212 claims, validity 89.2%, AUROC 0.841; `holds`: AUROC 0.851.
 
 ## 3. Forecasting validity (test, H = 126; `ff10_main.h126.pooled`)
@@ -56,7 +56,8 @@ Per template, see `ff10_main.h126.kinds` and Table 1 of the paper. Notable:
 | Half-split + iso | 0.1790 | 0.531 | 0.013 | 0.741 | 0.166 |
 
 Inference (`ff10_main.h126.inference`; date-clustered bootstrap, 2,000
-replicates; Diebold–Mariano with Newey–West lag 7):
+replicates for Brier differences and 500 for AUROC differences; Diebold–Mariano
+with Newey–West lag 7):
 
 - Proposed − base rate: ΔBrier **−0.0151** [−0.0163, −0.0139], DM stat −14.37,
   p < 0.001; ΔAUROC **+0.063** [+0.059, +0.068].

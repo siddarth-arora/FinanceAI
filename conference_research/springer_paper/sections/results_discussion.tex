@@ -12,7 +12,7 @@ time: the asset with the higher in-sample mean had the higher realised mean in
 47.8\% of pairs, and the maximum-Sharpe portfolio had a higher realised Sharpe
 ratio than equal weighting on 137 of 309 dates (44.3\%), although every
 resample supported that claim on every date. GMV is less volatile than the
-least volatile asset in sample by construction (support 1.00), yet it was so
+least volatile asset in sample by construction (mean support 1.00), yet it was so
 in the realised window only 63.1\% of the time, the optimism of estimated
 frontiers \cite{broadie1993,kansmith2008} seen through a single sentence.
 
@@ -22,11 +22,11 @@ frontiers \cite{broadie1993,kansmith2008} seen through a single sentence.
 Raw support is overconfident (Table~\ref{tab:main}): its mean was 0.86 against a
 validity of 0.685 (ECE 0.178), and pooled it ranks claims no better than their
 group does (AUROC 0.699 against 0.698). After isotonic recalibration the
-proposed scorer had the lowest Brier score, log loss and AURC, and an ECE of
-0.011. Against the group base rate its Brier score fell by 0.0151 (95\%
+proposed scorer and its $L=63$ variant had the lowest Brier score, log loss and
+AURC (they differ by less than 0.001), and an ECE of 0.011. Against the group base rate its Brier score fell by 0.0151 (95\%
 interval 0.0139 to 0.0163; Diebold--Mariano $p<0.001$) and its AUROC rose by
 0.063 (0.059 to 0.068), so the gain comes from ranking claims within groups.
-The ablations show what matters. Keeping the original weights and re-estimating
+Keeping the original weights and re-estimating
 only the moments raised the Brier score by 0.0053, and a half-split check by
 0.0065; i.i.d.\ and Gaussian resampling cost 0.0017 and 0.0023; the block length
 hardly mattered ($L=63$: $p=0.86$; $L=5$: $+0.0007$). With 10, 50 and 200 draws
@@ -90,7 +90,8 @@ stocks of the existing system \cite{arora2026} (3,900 claims, 30 dates,
 2023--2025), the 10-industry maps reduced the Brier score from 0.242 (truth only)
 to 0.160 (AUROC 0.761); the sample is short, so this shows that the maps
 transfer, not that the results generalise. The failure reported for that
-system, a correct weight attached to the wrong asset (``PG, with a weight of
-29.1867\%'' when JNJ held 35.66\%), passes layer L1 and is rejected by L2. A
+system, naming PG as the largest holding with its correct weight (``PG, with a
+weight of 29.1867\%'') when JNJ held 35.66\%, passes layer L1 and is rejected
+by L2. A
 planned study of live model explanations could not be run because the provider
 rejected our credentials, so we report no other results on generated text.
