@@ -1,0 +1,16 @@
+{
+  "name": "ff30_robust",
+  "description": "Robustness: 30 Fama-French industry portfolios, 504-day window, proposed scheme and the half-split baseline.",
+  "panel": "ff30",
+  "start": "1970-01-01",
+  "end": null,
+  "window": 504,
+  "step": 21,
+  "horizons": [63, 126, 252],
+  "draws": 100,
+  "seed": 20261222,
+  "schemes": [
+    {"name": "SB21", "scheme": "stationary", "block_mean": 21, "reoptimise": true},
+    {"name": "HALVES", "scheme": "halves", "draws": 2, "reoptimise": true}
+  ]
+}

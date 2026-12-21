@@ -1,0 +1,17 @@
+{
+  "name": "system10",
+  "description": "Case study on the FinanceAI frozen ten-stock dataset (2021-2025, constant 4% risk-free rate).",
+  "panel": "system10",
+  "window": 504,
+  "step": 21,
+  "horizons": [63, 126],
+  "draws": 200,
+  "seed": 20261222,
+  "schemes": [
+    {"name": "SB21", "scheme": "stationary", "block_mean": 21, "reoptimise": true},
+    {"name": "IID", "scheme": "iid", "reoptimise": true},
+    {"name": "GAUSS", "scheme": "gaussian", "reoptimise": true},
+    {"name": "SB21FIX", "scheme": "stationary", "block_mean": 21, "reoptimise": false},
+    {"name": "HALVES", "scheme": "halves", "draws": 2, "reoptimise": true}
+  ]
+}

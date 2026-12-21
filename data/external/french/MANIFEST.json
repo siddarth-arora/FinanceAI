@@ -1,0 +1,78 @@
+{
+  "retrieved": "2026-12-22",
+  "source": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/",
+  "files": {
+    "10_Industry_Portfolios_daily_CSV.zip": {
+      "sha256": "2726b844b8097e5622b53c6701987509f729e4ce6d74230bb0c4f62e74c00231",
+      "vintage": "This file was created using the 202610 CRSP database."
+    },
+    "30_Industry_Portfolios_daily_CSV.zip": {
+      "sha256": "9db76a58419f6809f2ff9be236bc42e7f1ea45f18111a1baaf9a5af902658a24",
+      "vintage": "This file was created by CMPT_IND_RETS using the 202610 CRSP database."
+    },
+    "F-F_Research_Data_Factors_daily_CSV.zip": {
+      "sha256": "22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa",
+      "vintage": "This file was created by using the 202610 CRSP database."
+    }
+  },
+  "panels": {
+    "ff10": {
+      "rows": 26360,
+      "dropped_missing_rows": 0,
+      "first": "1926-07-01",
+      "last": "2026-10-30",
+      "assets": [
+        "NoDur",
+        "Durbl",
+        "Manuf",
+        "Enrgy",
+        "HiTec",
+        "Telcm",
+        "Shops",
+        "Hlth",
+        "Utils",
+        "Other"
+      ],
+      "parquet_sha256": "b39d78f0f5b4aa0565d0af03357c2e0681733f22cfdb45d9467d8da0d4c841c7"
+    },
+    "ff30": {
+      "rows": 26360,
+      "dropped_missing_rows": 0,
+      "first": "1926-07-01",
+      "last": "2026-10-30",
+      "assets": [
+        "Food",
+        "Beer",
+        "Smoke",
+        "Games",
+        "Books",
+        "Hshld",
+        "Clths",
+        "Hlth",
+        "Chems",
+        "Txtls",
+        "Cnstr",
+        "Steel",
+        "FabPr",
+        "ElcEq",
+        "Autos",
+        "Carry",
+        "Mines",
+        "Coal",
+        "Oil",
+        "Util",
+        "Telcm",
+        "Servs",
+        "BusEq",
+        "Paper",
+        "Trans",
+        "Whlsl",
+        "Rtail",
+        "Meals",
+        "Fin",
+        "Other"
+      ],
+      "parquet_sha256": "db8e0e0a826e1ea11968e3fbc0ad9ea65066d5e4464cef16b53830841658fb7a"
+    }
+  }
+}
