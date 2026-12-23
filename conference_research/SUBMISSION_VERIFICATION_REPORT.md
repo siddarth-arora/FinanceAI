@@ -18,8 +18,8 @@ This report is separate from the paper and is not part of the submission.
 | Template | Official Springer *Proceedings LaTeX2e package*, `llncs.cls` v2.25 (2026/09/03), `splncs04.bst`, both unmodified |
 | Length | 12 pages including references (limit: 12) |
 | Abstract | 246 words (template: 150–250); 6 keywords |
-| Compilation | No errors, no overfull boxes, no undefined references or citations, no BibTeX warnings; one mild underfull line (badness 1371) in reference 11, caused by a long URL |
-| Citations | 26 cited, 26 in the bibliography, one-to-one; 21 DOIs re-checked against Crossref today, 3 proceedings papers against the publisher page |
+| Compilation | No errors, no overfull boxes, no undefined references or citations, no BibTeX warnings; one mild underfull line (badness 1371) in reference 10, caused by a long URL |
+| Citations | 25 cited, 25 in the bibliography, one-to-one; 21 DOIs re-checked against Crossref today, 3 proceedings papers against the publisher page |
 | Numbers | Every number in the text traced to `experiments/robust_claims/results/summary.json` or recomputed from the raw results |
 | Tests | `pytest`: 575 passed, 1 skipped; `python -m src.main` runs; `git diff --check` clean |
 | ZIP | Extraction is byte-identical to `conference_research/springer_paper/` and compiles to the same PDF |
@@ -40,7 +40,7 @@ This report is separate from the paper and is not part of the submission.
 | Figure alt text | `\Description{...}` in each figure environment | None | Added to all three figures; written to `DescriptionTexts.txt` at compile time |
 | Equations | Displayed and numbered | One numbered, one unnumbered | Both numbered and referenced: (1) portfolios, (2) support |
 | Citations | Numeric, square brackets, `splncs04` | `splncs04` | Unchanged; proceedings entries now include a publisher |
-| Acknowledgements, disclosure of interests | `credits` environment, `\ackname`, `\discintname` | A non-standard "Disclosure" paragraph about prior work | Prior-work disclosure moved into the introduction; `credits` not used because no statements were provided (see §8) |
+| Acknowledgements, disclosure of interests | `credits` environment, `\ackname`, `\discintname` | A non-standard "Disclosure" paragraph about prior work | Paragraph removed; the journal manuscript is no longer cited (authors' request); `credits` not used because no statements were provided (see §8) |
 | Margins, spacing, page size | Set by the class | Not changed | Not changed |
 
 ## 3. Figures
@@ -99,8 +99,14 @@ The text was revised line by line. The main changes:
   overcome" was removed as stronger than the evidence. "Allocation and risk
   claims" became "allocation claims and pairwise risk comparisons", because
   portfolio-level risk claims never reached the threshold.
-- **Introduction.** The disclosure of the journal manuscript under review moved
-  here from the end of the paper.
+- **Journal manuscript no longer cited.** At the authors' request, every
+  citation of their journal manuscript under review (`arora2026`) was removed,
+  with its bibliography entry. The paper now describes the reused engine as "an
+  earlier decision-support system of ours". Three results that came only from
+  the manuscript were deleted, not left without a source: the Sharpe example
+  (1.52 vs 1.05 in sample, 1.92 vs 1.43 walk-forward), the PG/JNJ failure case
+  and the statement about its bootstrap diagnostic. L2 is now illustrated by a
+  generic example: naming the wrong asset as the largest holding.
 - **Results.** Each paragraph now explains the columns of the table it uses.
   "Stable for 54 years" became "persisted in every year of the 54-year sample"
   for return claims. The yearly gap stays above 0.12 in every year, but it
@@ -162,7 +168,6 @@ The alt-text values were recomputed from `results/ff10_main`:
   - Curran Associates: geifman2017.
 - **Entries outside a publisher database:**
   - frenchlibrary: the data library page, with its vintage and retrieval date.
-  - arora2026: the authors' own manuscript under review.
 - **Coverage.** Every `\cite` key has an entry and every entry is cited.
 - **Support for claims.** The table matching each claim to its source in
   `REFERENCE_VERIFICATION_REPORT.md` still holds. The one wording change was the
@@ -184,8 +189,8 @@ that only the authors have.
 2. **AI-assistance statement.** Springer's policy asks that use of AI tools beyond copy editing be documented in the Methods section. The Implementation paragraph now states: "The analysis code and the text of this paper were drafted with the assistance of an AI coding assistant (Claude Code, Anthropic)." This is accurate for the work done in this repository. Edit the wording to match each author's actual contribution and the venue's policy; do not remove it while it remains true.
 3. **ORCID iDs.** The template shows `\orcidID{...}` after each author. Add them if the authors have them.
 4. **Authorship.** The author list, order, affiliation, e-mail addresses and corresponding author are copied from the journal manuscript. Confirm all of them for this paper.
-5. **Prior-work disclosure.** The introduction discloses the journal manuscript under review (`arora2026`). Check the venue's policy on concurrent submissions and inform the journal editor if required. Update the bibliography entry when the journal decides.
-6. **Anonymisation.** If the venue is double-blind, remove the author block, rewrite the self-citations of `arora2026` in the third person and remove the e-mails.
+5. **Concurrent-submission disclosure.** The journal manuscript is no longer cited, at the authors' request. The paper still says that it builds on an earlier system of the authors and reuses its engine unchanged. Many conferences and journals require concurrent or overlapping submissions to be declared in the submission form or to the editors, whether or not the paper cites them. Check both the conference and the journal policies. If the journal paper is published first, consider citing it in the camera-ready version.
+6. **Anonymisation.** If the venue is double-blind, remove the author block and e-mails, and change "an earlier decision-support system of ours" to neutral wording.
 7. **Venue-specific rules.** No conference was named. Check its page limit (12 pages including references was assumed), its alt-text requirements (`DescriptionTexts.txt` is generated on compile) and any required statements, such as data or code availability.
 8. **Overleaf check.** The paper was compiled with Tectonic 0.17.0 (XeTeX). On Overleaf with pdfLaTeX, line breaks can differ slightly. Compile once and confirm it is still 12 pages.
 

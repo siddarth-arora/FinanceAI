@@ -48,9 +48,9 @@ for regeneration.
 See `../SUBMISSION_VERIFICATION_REPORT.md`, section "Requires author action", for
 the full list. In short: author metadata and ORCID iDs, the competing-interests
 statement required by the template, funding or acknowledgements, the wording of
-the AI-assistance statement, anonymisation if the venue is double-blind, the
-prior-work disclosure of the journal manuscript under review (`arora2026`), and
-the target venue.
+the AI-assistance statement, anonymisation if the venue is double-blind,
+declaring the concurrent journal submission where the venue requires it (the
+paper no longer cites it), and the target venue.
 
 ## Known open items
 

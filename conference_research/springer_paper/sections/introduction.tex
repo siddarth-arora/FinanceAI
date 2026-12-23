@@ -3,9 +3,9 @@
 
 Decision-support tools for retail investors increasingly pair a portfolio
 optimiser with a generated explanation. Because language models misstate facts
-and figures \cite{ji2023}, recent systems constrain them: the model may cite
+and figures \cite{ji2023}, one remedy is to constrain them: the model may cite
 only facts the optimiser produced, and every figure in its prose must appear in
-those facts \cite{arora2026}. Such checks establish that a statement agrees with
+those facts. Such checks establish that a statement agrees with
 the analysis, not that it deserves to be made.
 
 The distinction matters because a mean--variance analysis \cite{markowitz1952}
@@ -15,12 +15,8 @@ is itself an estimate. Optimal weights are highly sensitive to estimated means
 weighting out of sample \cite{demiguel2009}. A sentence such as ``the
 maximum-Sharpe portfolio has a higher Sharpe ratio than equal weighting'' can be
 numerically grounded and true for the estimated analysis, yet describe only the
-sample. The system whose engine we reuse illustrates this: over its 2021--2025
-sample the maximum-Sharpe portfolio had a Sharpe ratio of 1.52 against 1.05 for
-equal weighting, whereas in a 2023--2025 walk-forward test equal weighting had
-the higher ratio (1.92 against 1.43) \cite{arora2026}. Verifiers that compare
-claims with a fixed reference \cite{min2023,mohri2024} would have accepted the
-in-sample statement.
+sample. Verifiers that compare claims with a fixed reference
+\cite{min2023,mohri2024} would accept it.
 
 We ask which true statements about an estimated portfolio will remain true, and
 whether this can be predicted when the explanation is written. The paper makes
@@ -42,7 +38,7 @@ In the test period from 2000 onwards, only 68.5\% of in-sample-true claims held
 six months later. Calibrated support raised the validity of stated claims to
 88.8\% at 44\% coverage, but only for allocation claims and pairwise risk
 comparisons: resampling detects estimation noise, not the non-persistence of
-returns. This work extends a decision-support system described in a journal
-manuscript under review \cite{arora2026}; it reuses that system's optimisation
-engine unchanged, and the problem, method, experiments and results reported here
-are new.
+returns. This work builds on an earlier decision-support system of ours that
+pairs a mean--variance optimiser with a grounded explainer of this kind; it
+reuses that system's optimisation engine unchanged, and the problem, method,
+experiments and results reported here are new.

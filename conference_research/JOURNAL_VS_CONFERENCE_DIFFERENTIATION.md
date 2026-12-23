@@ -24,19 +24,21 @@ Resampling Support for Claims in Portfolio Explanations*.
 
 ## What the conference paper reuses, and how it says so
 
+The journal manuscript is **not cited** in the conference paper, at the authors'
+request, because its publication is uncertain. The paper describes the reused
+system as "an earlier decision-support system of ours".
+
 - The optimisation engine (`src.optimizer` SLSQP routines) is reused unchanged
-  as infrastructure. The paper says so in Section 3 and cites the journal.
+  as infrastructure. The paper says so in Section 3.
 - The concentration (40%) and material-weight (1%) thresholds come from the
-  journal system's diagnostics. The paper says so where the claim language is
+  existing system's diagnostics. The paper says so where the claim language is
   defined.
-- The journal's Sharpe comparison (maximum Sharpe 1.52 vs equal weight 1.05 over
-  the full 2021–2025 sample; 1.43 vs 1.92 in its 2023–2025 walk-forward test)
-  and its failure case (PG named as the largest holding with its correct weight,
-  when JNJ is larger) are quoted as motivation and attributed to the journal. They are not presented as new results.
-- The journal's numeric check is layer L1 of the new verifier and is attributed
-  to it. L2 and L3 and the whole calibration study are new.
-- The Related Work section states that the journal used a stationary bootstrap
-  for weight stability, and explains how the new use differs.
+- The numeric check of the existing system is layer L1 of the new verifier, and
+  the paper says so. L2 and L3 and the whole calibration study are new.
+- Results that exist only in the journal manuscript were removed rather than
+  left without a source: the Sharpe comparison (1.52 vs 1.05 in sample, 1.43 vs
+  1.92 walk-forward), the PG/JNJ failure case and the bootstrap
+  weight-stability diagnostic.
 
 ## Duplicate publication and self-plagiarism
 
@@ -46,10 +48,10 @@ Resampling Support for Claims in Portfolio Explanations*.
   paragraph, figure or table was copied from the journal manuscript. Shared
   standard definitions (long-only GMV and maximum-Sharpe problems) are written
   in different notation and cited.
-- **Disclosure:** the conclusion has a disclosure paragraph that cites the
-  journal manuscript as under review. If the venue is double-blind, that citation
-  must be anonymised as the venue requires and disclosed to the programme
-  chairs.
+- **Disclosure:** the paper no longer cites the journal manuscript. It states
+  that it builds on the authors' earlier system and reuses its engine. Where the
+  venue asks for related or concurrent submissions in the submission form or to
+  the programme chairs, declare the journal manuscript there.
 - **Concurrent review:** check the journal's and the conference's policies on
   related concurrent submissions. Because the conference paper addresses a
   different question with different data and results, it is a distinct
@@ -60,9 +62,8 @@ Resampling Support for Claims in Portfolio Explanations*.
 ## Residual overlap risks
 
 1. Both papers describe the same software system. A reviewer who knows the
-   journal may see the conference paper as its sequel. The disclosure and the
-   distinct research question address this.
-2. The PG/JNJ failure case appears in both. In the conference paper it is a
-   one-sentence motivation and a verifier test, attributed to the journal.
-3. If the journal is accepted first, update `arora2026` with its publication
-   details, and the "under review" wording in the disclosure paragraph.
+   journal may see the conference paper as its sequel. The distinct research
+   question, data and results address this; declaring the journal submission
+   where required addresses the rest.
+2. If the journal is accepted first, consider citing it in the camera-ready
+   version of the conference paper.

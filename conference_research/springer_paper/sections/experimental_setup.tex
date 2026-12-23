@@ -13,7 +13,7 @@ list, and the sample spans several crises and interest-rate regimes. Because
 the library revises its history, the downloaded files were frozen with SHA-256
 checksums. Robustness checks use the 30-industry panel and a 252-day window. A
 case study uses the ten US stocks of the existing system (2021--2025, constant
-4\% risk-free rate) \cite{arora2026}.
+4\% risk-free rate).
 
 \subsubsection{Protocol.}
 Rebalance dates are spaced 21 trading days apart. At each date the analysis is
@@ -31,8 +31,8 @@ average).
 
 \subsubsection{Scorers.}
 \emph{Truth only} assigns probability one to every in-sample-true claim, as
-does any verifier that checks claims only against the estimated analysis
-\cite{arora2026}. \emph{Group base rate} predicts the calibration-period
+does any verifier that checks claims only against the estimated analysis.
+\emph{Group base rate} predicts the calibration-period
 validity of the claim's group: a family-level caveat without per-claim
 information. The resampling scorers are the proposed stationary bootstrap
 (SB, mean block length $L=21$) and its alternatives ($L=5$, $L=63$, i.i.d.,

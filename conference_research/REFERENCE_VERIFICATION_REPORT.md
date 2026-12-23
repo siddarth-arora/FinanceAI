@@ -1,8 +1,9 @@
 # Reference verification report
 
 Scope: all 36 references verified for the paper. The final `springer_paper/references.bib`
-holds the 26 that the final text cites; 9 verified entries were removed to meet
-the 12-page limit and one because it did not support its sentence (marked below). Checked on 22 December 2026.
+holds the 25 that the final text cites; 9 verified entries were removed to meet
+the 12-page limit, one because it did not support its sentence, and the authors'
+own journal manuscript at their request (marked below). Checked on 22 December 2026.
 
 ## Method
 
@@ -15,8 +16,8 @@ the 12-page limit and one because it did not support its sentence (marked below)
    search.
 3. **Data source and own work (2).** The French data library entry records the
    URL, the CRSP vintage of the files used and the retrieval date. The journal
-   manuscript is cited as under review, with the title and authors copied from
-   the manuscript PDF.
+   manuscript was listed as under review, with the title and authors copied from
+   the manuscript PDF; it was later removed at the authors' request.
 
 No citation was added from memory alone. Each claim the paper attributes to a
 source was checked against that source's abstract or published summary.
@@ -60,7 +61,7 @@ source was checked against that source's abstract or published summary.
 | romanko2023 | 10.1007/s43069-023-00277-6 | Verified; **removed (page limit)** | Oper. Res. Forum 4, article 91 |
 | kang2023 | arXiv:2311.15548 | Verified; **removed (page limit)** | Cited as an arXiv preprint |
 | frenchlibrary | URL | Verified | Data source; CRSP vintage 202610, retrieved 22 Dec 2026 |
-| arora2026 | none | **Unpublished** | Authors' own journal manuscript, under review. Update when a decision is made. |
+| arora2026 | none | Unpublished; **removed (authors' request)** | Authors' own journal manuscript, under review. Removed with every claim that depended on it. |
 
 Two verified entries were removed because the final text does not cite them:
 Weber et al. 2024 (XAI in finance review, 10.1007/s11301-023-00320-0) and the
@@ -70,8 +71,8 @@ gpt-oss model card (arXiv:2508.10925).
 
 - The NeurIPS page range for `geifman2017` is omitted; add it if the venue
   requires page numbers.
-- `arora2026` must be cited consistently with the venue's policy on concurrent
-  submissions; see `springer_paper/README.md`.
+- `arora2026` is no longer cited. Disclose the concurrent journal submission
+  where the venue requires it; see `SUBMISSION_VERIFICATION_REPORT.md` §8.
 - BibTeX with `splncs04.bst` was run (Tectonic 0.17.0) and the rendered list
   was inspected page by page. The CRSP acronym was braced to keep its case.
 
@@ -101,4 +102,4 @@ published summary:
 | Selective classification trades coverage for accuracy | geifman2017 | Supported |
 | Forecast comparison test; HAC variance | diebold1995, newey1987 | Supported |
 | Industry portfolios; data source | famafrench1997, frenchlibrary | Supported |
-| Journal system's figures (Sharpe 1.52/1.05 in sample, 1.92/1.43 walk-forward; PG/JNJ case; bootstrap of weight stability) | arora2026 | Checked against the journal draft in `paper/main.tex` (Sections 5–6). An earlier version of the introduction wrongly called the 2023–2025 walk-forward "the next three years" after the sample, and the results section misdescribed the PG case; both are corrected. |
+| Journal system's figures (Sharpe 1.52/1.05 in sample, 1.92/1.43 walk-forward; PG/JNJ case; bootstrap of weight stability) | arora2026 | **Removed from the paper** together with the citation, at the authors' request. |

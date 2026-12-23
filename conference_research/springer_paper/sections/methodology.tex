@@ -44,7 +44,7 @@ invested portfolios: equal weight $\mathbf w_{\mathrm{EW}}=\mathbf 1/N$ and
 \end{equation}
 with $\mathcal W=\{\mathbf w:\mathbf 1^\top\mathbf w=1,\,0\le w_i\le1\}$. Both
 problems in~(\ref{eq:portfolios}) are solved by the SLSQP routines of the
-existing engine \cite{arora2026}, used without modification; a failed solve
+existing engine without modification; a failed solve
 leaves the portfolio undefined rather than substituting weights. For a
 portfolio $p$ we write $\mu_p$, $\sigma_p$ and $S_p=(\mu_p-r_f)/\sigma_p$ for
 its mean, volatility and Sharpe ratio, and
@@ -118,9 +118,9 @@ A language model receives the analysis as text and returns prose $a$ together
 with the claims it made, typed in $\Phi$ through a strict output schema. The
 verifier applies three layers. (L1) \emph{Numeric grounding}: every numeric
 token of $a$ must occur in the supplied figures, which is the check used by the
-existing system \cite{arora2026}. (L2) \emph{Semantic truth}: each typed claim
+existing system. (L2) \emph{Semantic truth}: each typed claim
 must be well formed and satisfy $\varphi(A(X_t))=1$; a correct figure attached
-to a false superlative, the failure reported in \cite{arora2026}, passes L1 and
-fails L2. (L3) \emph{Robustness}: a true claim receives $\rho$ and $\hat p$ and
+to a false superlative, such as naming the wrong asset as the largest holding,
+passes L1 and fails L2. (L3) \emph{Robustness}: a true claim receives $\rho$ and $\hat p$ and
 is stated or qualified as described above. All three layers read the analysis
 and never modify it.
