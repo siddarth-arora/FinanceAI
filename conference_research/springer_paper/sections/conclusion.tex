@@ -2,29 +2,27 @@
 \label{sec:conclusion}
 
 \subsubsection{Limitations.}
-The claim language is closed. It covers the statements the existing system
-makes, but free-form explanations contain claims that no template captures, and
+The claim language is closed. It covers common statements about allocation,
+risk and return, but free-form explanations contain claims that no template captures, and
 L2 and L3 apply only to claims the model types. The evaluation scores every
-in-sample-true claim, not the claims a model would choose to make; because the
-planned study of generated explanations could not be run, how often models make
-fragile claims and how readers respond to the qualifiers remain open questions.
-The outcome definitions are choices: persistence of an allocation claim over
-six months is one reasonable target among several, and with $W=504$ and
+in-sample-true claim, not the claims a model would choose to make; how often
+models make fragile claims, and how readers respond to the qualifiers, remain
+open.
+The outcome definitions are choices, and with $W=504$ and
 $H=126$ the re-estimated window shares three quarters of its days with the
-original, so persistence is partly mechanical. Industry portfolios are less
+original, so persistence is partly mechanical. Overlapping windows also make
+the effective sample much smaller than 309 independent dates; block intervals
+and Newey--West tests allow for this but cannot remove it. Industry portfolios are less
 noisy than single stocks, and the ten-stock case study is short. The selective
-rule missed its 90\% target by 1.2 percentage points, and the hybrid scorer was
-chosen after inspecting test results, so it is exploratory.
+rule missed its 90\% target by 1.2 percentage points.
 
 \subsubsection{Conclusion.}
-Checking that an explanation agrees with its analysis is necessary but not
+Checking that an explanation agrees with its MPT analysis is necessary but not
 sufficient: about a third of the true statements about an estimated portfolio
-did not hold six months later. Resampling the whole analysis and calibrating
-the resulting support on an earlier period turns this fragility into a
-probability that decides whether a claim is stated or qualified. The approach
-works where the sample contains the evidence, as for what the optimiser chooses
-and how risky assets are. It cannot help where the future departs from the
-sample, as for rankings of mean returns; there, the appropriate output is a
-qualified statement. Next steps are a study of generated explanations and
-their readers, an open-text claim parser, and resampling targets matched to
-each outcome.
+did not hold six months later. Calibrated pipeline-bootstrap support turns
+this fragility into a probability that decides whether a claim is stated or
+qualified. This works
+where the sample contains the evidence (what the optimiser chooses, how risky
+assets are), not where the future departs from it (rankings of mean returns),
+where a qualified statement is the right output. Next steps are a study of generated explanations and
+their readers, and an open-text claim parser.

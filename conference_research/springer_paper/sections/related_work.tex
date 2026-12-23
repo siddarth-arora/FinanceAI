@@ -1,14 +1,16 @@
 \section{Related Work}
 \label{sec:related}
 
-\subsubsection{Estimation Error in Mean--Variance Analysis.}
-Optimal weights react strongly to small errors in estimated means
-\cite{chopra1993}, so the optimiser amplifies estimation error
-\cite{michaud1989}; estimated frontiers are optimistically biased predictors of
-the performance later obtained \cite{broadie1993,kansmith2008}; and no optimised
-rule reliably beats equal weighting out of sample \cite{demiguel2009}. This
-literature evaluates \emph{portfolios}. We keep the classical estimator
-unchanged and ask which \emph{statements about} it deserve to be made.
+\subsubsection{MPT and Estimation Error.}
+MPT \cite{markowitz1952} assumes that the means and covariances of asset
+returns are known. When they are estimated, optimal weights react strongly to
+small errors in the means \cite{chopra1993}, so the optimiser amplifies
+estimation error \cite{michaud1989}; estimated frontiers are optimistically
+biased predictors of the performance later obtained
+\cite{broadie1993,kansmith2008}; and no optimised rule reliably beats equal
+weighting out of sample \cite{demiguel2009}. This literature evaluates
+\emph{portfolios}. We keep the classical estimator unchanged and ask which
+\emph{statements about} it deserve to be made.
 
 \subsubsection{Bootstrap Support for Discrete Conclusions.}
 In phylogenetics, the share of bootstrap replicates that reproduce a clade is
@@ -26,10 +28,9 @@ claims with a reference: atomic facts are scored against a knowledge source
 text and tables \cite{zhao2024findver}, or a model's answer is checked for consistency with its
 own samples \cite{manakul2023}. Conformal factuality filters sub-claims so that
 the retained output is correct with high probability \cite{mohri2024}. In all
-of these the reference fixes the truth of a claim; for an estimated portfolio,
-the reference is itself a noisy function of one sample. A grounded explainer
-that verifies figures against that analysis therefore states every
-in-sample-true claim with equal confidence. How confidently a
+of these the reference fixes the truth of a claim; for an estimated portfolio it
+is itself a noisy function of one sample, so a verifier that checks against it
+states every in-sample-true claim with equal confidence. How confidently a
 claim is phrased changes how much readers rely on it \cite{kim2024}, which
 motivates qualifiers derived from measurement rather than written by the model.
 
@@ -38,5 +39,4 @@ Calibration is assessed with reliability diagrams and the expected calibration
 error \cite{guo2017} and repaired with monotone maps such as isotonic regression
 \cite{zadrozny2002}; abstaining on low-confidence cases trades coverage for
 accuracy \cite{geifman2017}. We apply these tools to explanation claims about
-portfolios, with a chronological split and Diebold--Mariano tests
-\cite{diebold1995} under a Newey--West variance \cite{newey1987}.
+portfolios.

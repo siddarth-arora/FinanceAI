@@ -3,10 +3,8 @@
 
 \subsubsection{How Often Do True Claims Survive?}
 Of the 40,170 in-sample-true claims made from 2000 onwards, 68.5\% were valid
-six months later. The template-level breakdown in Table~\ref{tab:kinds} reports,
-for each template, the mean raw support~(\ref{eq:support}), the share of claims
-that persisted (allocation) or were realised (risk, return), and the AUROC with
-which support separates valid from invalid claims. Allocation claims persisted
+six months later; Table~\ref{tab:kinds} breaks this down by template.
+Allocation claims persisted
 in 84.1\% of cases and risk claims were realised in about 82\%, because
 covariances are estimated far more precisely than means. Return claims held
 about half the time: the asset with the higher in-sample mean had the higher
@@ -27,17 +25,15 @@ Raw support is overconfident: its mean was 0.86 against a validity of 0.685
 group did (AUROC 0.699 against 0.698). After isotonic recalibration, the
 proposed scorer and its $L=63$ variant had the lowest Brier score, log loss and
 AURC among the scorers compared in Table~\ref{tab:main}, differing by less than
-0.001, and an ECE of 0.011. The last column of the table gives each scorer's
-Brier score minus that of the proposed scorer, with a 95\% date-resampling
-interval; every difference except that of the $L=63$ variant has a
-Diebold--Mariano $p<0.05$. Against the group base rate, the Brier score fell by
-0.0151 (95\% interval 0.0139 to 0.0163; $p<0.001$) and the AUROC rose by 0.063
-(0.059 to 0.068), so the gain comes from ranking claims within groups. Keeping
+0.001, and an ECE of 0.011. The last column gives each scorer's Brier excess
+over the proposed scorer with a 95\% block-bootstrap interval; all except the
+$L=63$ variant differ with Diebold--Mariano $p<0.05$. Against the group base rate, the Brier score fell by
+0.0151 (95\% interval 0.0130 to 0.0171; $p<0.001$) and the AUROC rose by 0.063
+(0.055 to 0.071), so the gain comes from ranking claims within groups. Keeping
 the original weights and re-estimating only the moments raised the Brier score
 by 0.0053, and the half-split check by 0.0065; i.i.d.\ and Gaussian resampling
 cost 0.0017 and 0.0023, whereas the block length hardly mattered ($L=63$:
-$p=0.86$; $L=5$: $+0.0007$). With 10, 50 and 200 draws the recalibrated Brier
-score was 0.1757, 0.1735 and 0.1725, so 50 draws retain most of the benefit.
+$p=0.86$; $L=5$: $+0.0007$).
 
 \begin{figure}[t]
   \centering
@@ -50,33 +46,32 @@ score was 0.1757, 0.1735 and 0.1725, so 50 draws retain most of the benefit.
   claims. A cross at forecast one marks the validity rate of the truth-only
   verifier: about 0.84 for allocation, 0.82 for risk and 0.49 for return
   claims.}
-  \caption{Reliability diagrams by claim family (test period, $H=126$).}
+  \caption{Reliability diagrams by claim family (test period, $H=126$). Points:
+  equal-width forecast bins with at least 30 claims; cross: truth only.}
   \label{fig:reliability}
 \end{figure}
 
 \input{tables/groups}
 
 \subsubsection{Where Does It Help?}
-For allocation claims, support separated valid from invalid claims well (AUROC
-0.858), and recalibration lowered the Brier score from the base rate's 0.135 to
-0.099; for pairwise volatility comparisons the AUROC was 0.748. Each group in
-Table~\ref{tab:groups} has its own map and threshold, so a group whose support
-carries no information is reduced to its base rate. For return claims the AUROC
-was about 0.5, and recalibration correctly flattened support to the base rate,
-as the right panel of Fig.~\ref{fig:reliability} shows (each point is one of
-ten equal-width forecast bins holding at least 30 claims; the cross at a
-forecast of one is the truth-only verifier). This is the main negative result: resampling measures
+Tables~\ref{tab:kinds} and~\ref{tab:groups} give the AUROC of raw support.
+Recalibration is monotone within a group and changed the group AUROCs by at
+most 0.016; pooled, it raised the AUROC from 0.699 to 0.762
+(Table~\ref{tab:main}) by putting the groups on one probability scale. For allocation claims, support separated valid from
+invalid claims well (AUROC 0.858), and recalibration lowered the Brier score
+from the base rate's 0.135 to 0.099; for pairwise volatility comparisons the
+AUROC was 0.748. For return claims the AUROC
+was about 0.5, and recalibration, fitted per group, correctly flattened support to the base rate,
+as the right panel of Fig.~\ref{fig:reliability} shows. This is the main negative result: resampling measures
 how strongly a sample supports a conclusion, and a sample can support a ranking
 of mean returns strongly and still be followed by its reversal. The yearly
 series in Fig.~\ref{fig:selective}(b)--(d) show that, for return claims, this
 gap between raw support and observed validity persisted in every year of the 54-year sample,
 which is why a calibration fitted before 2000 transfers to the test period. Portfolio-level
 risk claims are a smaller failure (AUROC 0.571): their outcome keeps the
-weights chosen at $t$, whereas pipeline support re-optimises them. In an
-exploratory analysis chosen after seeing these results, using fixed-weight
-support for realisation claims raised this group's AUROC to 0.743 and lowered
-the pooled Brier score to 0.1712; matching the resampling target to the outcome
-target needs confirmation on other data.
+weights chosen at $t$, whereas pipeline support re-optimises them; a
+fixed-weight variant, chosen after seeing these results, raised this group's
+AUROC to 0.743 but needs confirmation on other data.
 
 \begin{figure}[t]
   \centering
@@ -97,14 +92,12 @@ target needs confirmation on other data.
 \end{figure}
 
 \subsubsection{What Does Selective Statement Buy?}
-Thresholds $\tau_G$ were set on the calibration period for 90\% precision.
-Stating only claims with $\hat p\ge\tau_G$ stated 44.2\% of test claims, of
-which 88.8\% were valid, against 68.5\% when stating everything, so the target
-was narrowly missed. The selective-statement columns of Table~\ref{tab:groups}
-give the coverage and precision of each group: allocation claims were stated in
-92.5\% of cases (precision 87.9\%) and pairwise volatility claims in 78.5\%
-(89.4\%). No return group and no portfolio-risk group reached the target (shown
-as a dash), so those claims are always qualified. Of the withheld claims, 52.4\%
+With $\tau_G$ set on the calibration period for 90\% precision, the rule
+$\hat p\ge\tau_G$ stated 44.2\% of test claims, of which 88.8\% were valid, against 68.5\% when stating everything, so the target
+was narrowly missed. By group (Table~\ref{tab:groups}), allocation claims were
+stated in 92.5\% of cases (precision 87.9\%) and pairwise volatility claims in
+78.5\% (89.4\%); no return or portfolio-risk group reached the target (dash),
+so those claims are always qualified. Of the withheld claims, 52.4\%
 were valid; they are shown with their support, not suppressed. Ordering claims
 by score traces the risk--coverage curves in Fig.~\ref{fig:selective}(a), where
 the circle marks the calibrated rule. At the same target the base rate states
@@ -113,14 +106,14 @@ nothing and the half-split check states 12.7\% of claims.
 \input{tables/robustness}
 
 \subsubsection{Robustness and Case Studies.}
-Each robustness setting recalibrates on its own pre-2000 claims. The ordering
-truth only $>$ base rate $>$ proposed in Brier score held at every horizon, with
-a 252-day window, on 30 industries and in each test decade, as the three Brier
-columns of Table~\ref{tab:robust} show; against the base rate the
-Diebold--Mariano $p$ was below 0.001 in all five pooled settings. Applied
-without refitting to the ten stocks of the existing system
-(3,900 claims, 30 dates, 2023--2025), the 10-industry maps reduced the Brier
-score from 0.242 (truth only) to 0.160 (AUROC 0.761). The sample is short, so
-this shows that the maps transfer, not that the results generalise. A planned study of live model
-explanations could not be run because the model provider rejected our
-credentials, so we report no other results on generated text.
+Each setting recalibrates on its own pre-2000 claims. The Brier ordering truth
+only $>$ base rate $>$ proposed held at every horizon, with a 252-day window, on
+30 industries and in each test decade (Table~\ref{tab:robust}); against the
+base rate, Diebold--Mariano $p<0.001$ in all five pooled settings. In the
+ten-stock case (Sect.~\ref{sec:setup}; same protocol with $W=504$ and
+$H=126$, 30 dates from January 2023 to June 2025, 3,900 claims), the
+10-industry maps applied without refitting reduced the Brier score from 0.242
+(truth only) to 0.160 (AUROC 0.761). The sample is short, so this shows that
+the maps transfer, not that the results generalise. A planned study of
+model-generated explanations could not be run (the provider rejected our
+credentials twice), so the verifier is evaluated on structured claims only.

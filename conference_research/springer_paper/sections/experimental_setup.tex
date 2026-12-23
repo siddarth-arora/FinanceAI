@@ -3,17 +3,19 @@
 
 \subsubsection{Data.}
 The primary data are the daily value-weighted returns of the ten Fama--French
-industry portfolios \cite{famafrench1997,frenchlibrary} (consumer
-non-durables, durables, manufacturing, energy, technology,
-telecommunications, retail, healthcare, utilities and other) and the daily
+industry portfolios \cite{famafrench1997,frenchlibrary} and the daily
 one-month Treasury-bill return from the same library, from 2 January 1970 to
-30 October 2026 (14,330 trading days, CRSP vintage 202610). Industry
+30 October 2026 (14,330 trading days; vintage 202610 of the underlying data of the
+Center for Research in Security Prices, CRSP). Industry
 portfolios avoid the survivorship and selection bias of a hand-picked stock
 list, and the sample spans several crises and interest-rate regimes. Because
 the library revises its history, the downloaded files were frozen with SHA-256
 checksums. Robustness checks use the 30-industry panel and a 252-day window. A
-case study uses the ten US stocks of the existing system (2021--2025, constant
-4\% risk-free rate).
+case study uses ten large US stocks (AAPL, MSFT, GOOGL, AMZN, META, NVDA, JPM,
+JNJ, XOM, PG): daily adjusted closing prices from Yahoo Finance, 4 January 2021
+to 31 December 2025 (1,255 days), frozen in the same way, with a constant 4\%
+risk-free rate. The stocks were chosen with hindsight, so this case is only
+descriptive.
 
 \subsubsection{Protocol.}
 Rebalance dates are spaced 21 trading days apart. At each date the analysis is
@@ -25,7 +27,9 @@ is evaluated on the same claims. This gives 647 dates (December 1971 to October
 2025) and 84,056 claims. Calibration maps and thresholds use only claims whose
 252-day outcome window closed before 1 January 2000 (327 dates, 42,456
 claims); all reported metrics are computed on claims made from 2000 onwards
-(309 dates, 40,170 claims). Solver failures were rare: on any date, at most
+(309 dates, 40,170 claims). The other 11 dates (March to December 1999, 1,430
+claims) belong to neither set, so no calibration label uses test-period
+returns. Solver failures were rare: on any date, at most
 0.46\% of the resampled analyses left a portfolio undefined (0.01\% on
 average).
 
@@ -34,28 +38,30 @@ average).
 does any verifier that checks claims only against the estimated analysis.
 \emph{Group base rate} predicts the calibration-period
 validity of the claim's group: a family-level caveat without per-claim
-information. The resampling scorers are the proposed stationary bootstrap
-(SB, mean block length $L=21$) and its alternatives ($L=5$, $L=63$, i.i.d.,
-Gaussian, fixed weights and half-split). Each is reported after the same
+information. SB denotes the proposed stationary bootstrap ($L=21$); the
+alternatives are $L\in\{5,63\}$ and the schemes of Sect.~\ref{sec:support}. Each is reported after the same
 per-group isotonic recalibration (iso.), and the proposed scorer also in raw
 form.
 
 \subsubsection{Metrics and Inference.}
 We report the Brier score \cite{brier1950} and the log loss, both strictly
 proper \cite{gneiting2007}; the expected calibration error (ECE) over ten
-equal-width bins \cite{guo2017}; the area under the ROC curve (AUROC); and the
+equal-width bins \cite{guo2017}; the area under the receiver operating characteristic curve (AUROC); and the
 area under the risk--coverage curve (AURC), together with the coverage and
 out-of-sample precision of the selective statement rule \cite{geifman2017}.
-Lower values are better for all metrics except AUROC. Claims made on the same
-date are dependent, and the outcome windows of consecutive dates overlap, so
-95\% intervals resample whole dates (2,000 replicates; 500 for AUROC
-differences), and Brier differences are tested with the Diebold--Mariano
-statistic \cite{diebold1995} on the per-date mean loss, using a Newey--West
-variance \cite{newey1987} with lag $\lceil H/21\rceil+1$.
+Lower is better for all metrics but AUROC. Claims made on the same
+date are dependent, and with $H=126$ each outcome window overlaps those of the
+next five dates. Brier differences are therefore tested with the
+Diebold--Mariano statistic \cite{diebold1995} on the per-date mean loss, using
+a Newey--West variance \cite{newey1987} with lag $\ell=\lceil H/21\rceil+1$
+(7 for $H=126$), and 95\% intervals resample blocks of $\ell$ consecutive
+dates (circular moving-block bootstrap; 2,000 replicates, 500 for AUROC
+differences).
 
 \subsubsection{Implementation.}
-A separate package imports the existing engine's optimiser and diagnostic
-thresholds without modification; 18 unit tests cover claims, resampling,
-outcomes and scoring rules. One date with all seven schemes takes about
+The study is written in Python with NumPy, pandas and SciPy; 18 unit tests
+cover claims, resampling, outcomes and scoring rules. The optimiser and the
+numeric check reuse, unchanged, code from an earlier decision-support system of
+ours; the method, experiments and results are new. One date with all seven schemes takes about
 7.7\,s on one core. The analysis code and the text of this paper were drafted
 with the assistance of an AI coding assistant (Claude Code, Anthropic).

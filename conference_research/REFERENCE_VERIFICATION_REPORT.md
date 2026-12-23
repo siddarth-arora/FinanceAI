@@ -1,7 +1,8 @@
 # Reference verification report
 
-Scope: all 36 references verified for the paper. The final `springer_paper/references.bib`
-holds the 25 that the final text cites; 9 verified entries were removed to meet
+Scope: all 37 references verified for the paper. The final `springer_paper/references.bib`
+holds the 26 that the final text cites (the SciPy paper was added on 24 December
+2026 for the solver description); 9 verified entries were removed to meet
 the 12-page limit, one because it did not support its sentence, and the authors'
 own journal manuscript at their request (marked below). Checked on 22 December 2026.
 
@@ -45,7 +46,7 @@ source was checked against that source's abstract or published summary.
 | zadrozny2002 | 10.1145/775047.775151 | Verified | KDD 2002, 694–699 |
 | naeini2015 | 10.1609/aaai.v29i1.9602 | Verified; **removed (page limit)** | AAAI 2015 |
 | guo2017 | PMLR 70 | Verified | ICML 2017, PMLR 70:1321–1330 (publisher page) |
-| geifman2017 | arXiv:1705.08500 | Verified, **pages removed** | NeurIPS 30 (2017). Page numbers could not be confirmed from an authoritative source, so the entry carries volume and arXiv ID only. |
+| geifman2017 | NeurIPS proceedings URL | Verified, **pages removed** | NeurIPS 30 (2017). Page numbers could not be confirmed from an authoritative source; the entry carries the volume and the official proceedings URL (the arXiv ID 1705.08500 was dropped because `splncs04` does not print it). |
 | diebold1995 | 10.1080/07350015.1995.10524599 | Verified | JBES 13(3):253–263 |
 | newey1987 | 10.2307/1913610 | Verified, **pages completed** | Crossref lists only the first page (703). The range 703–708 is the published article range in Econometrica 55(3). |
 | mohri2024 | PMLR 235 | Verified | ICML 2024 (publisher page) |
@@ -60,6 +61,7 @@ source was checked against that source's abstract or published summary.
 | kim2024 | 10.1145/3630106.3658941 | Verified | FAccT 2024; user study of how LLM uncertainty expressions affect reliance and trust. Cited for the reader-reliance sentence in Related Work. |
 | romanko2023 | 10.1007/s43069-023-00277-6 | Verified; **removed (page limit)** | Oper. Res. Forum 4, article 91 |
 | kang2023 | arXiv:2311.15548 | Verified; **removed (page limit)** | Cited as an arXiv preprint |
+| virtanen2020scipy | 10.1038/s41592-019-0686-2 | Verified (added 24 Dec 2026) | Nature Methods 17(3):261–272; first three authors as on Crossref, then "others". Cited for SLSQP in SciPy. |
 | frenchlibrary | URL | Verified | Data source; CRSP vintage 202610, retrieved 22 Dec 2026 |
 | arora2026 | none | Unpublished; **removed (authors' request)** | Authors' own journal manuscript, under review. Removed with every claim that depended on it. |
 
@@ -83,10 +85,13 @@ published summary:
 
 | Statement in the paper | Cited | Check |
 | --- | --- | --- |
-| Optimal weights react strongly to errors in estimated means | chopra1993, michaud1989 | Supported |
+| MPT: mean–variance portfolio selection | markowitz1952 | Supported |
+| Optimal weights react strongly to errors in estimated means; small changes move weights to other assets | chopra1993, michaud1989 | Supported |
 | Optimiser amplifies estimation error | michaud1989 | Supported ("error maximisation") |
 | Estimated frontiers overstate later performance | broadie1993, kansmith2008 | Supported |
-| Optimised rules rarely beat 1/N out of sample | demiguel2009 | Supported |
+| Optimised rules rarely beat 1/N out of sample; EW as the standard benchmark | demiguel2009 | Supported |
+| SLSQP solver in SciPy | virtanen2020scipy | Supported (SciPy 1.0 describes `scipy.optimize`, including SLSQP) |
+| Bootstrap support is a frequency, not a probability | efron1996 | Supported (bootstrap proportions are not confidence levels without correction) |
 | Bootstrap support for clades; later analysed and corrected | felsenstein1985, efron1996 | Supported |
 | Stationary bootstrap preserves serial dependence | politis1994 | Supported |
 | i.i.d. bootstrap | efron1979 | Supported |

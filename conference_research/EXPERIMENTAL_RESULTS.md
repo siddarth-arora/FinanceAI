@@ -13,7 +13,7 @@ generated from the same file by `make_tables.py`.
 | `ff10_main` | 10 FF industries, daily VW, 1970-01-02 to 2026-10-30 | 504 | 647 | 84,056 | 1971-12-29 to 2025-10-20 | SB21 (B=200; subsets 10/25/50/100), SB5, SB63, IID, GAUSS, SB21FIX, HALVES |
 | `ff10_w252` | same | 252 | 659 | 85,615 | | SB21, HALVES |
 | `ff30_robust` | 30 FF industries | 504 | 647 | 614,530 | | SB21 (B=100), HALVES |
-| `system10` | the existing system's 10 stocks, 2021–2025, rf 4% | 504 | 30 | 3,900 | 2023-01-05 to 2025-06-11 | SB21, IID, GAUSS, SB21FIX, HALVES |
+| `system10` | 10 US large caps (AAPL, MSFT, GOOGL, AMZN, META, NVDA, JPM, JNJ, XOM, PG), Yahoo Finance adjusted close, 2021-01-04 to 2025-12-31, rf 4% | 504 | 30 | 3,900 | 2023-01-05 to 2025-06-11 | SB21, IID, GAUSS, SB21FIX, HALVES |
 
 Rebalance step 21 trading days; horizons H ∈ {63, 126, 252}; main horizon 126.
 Calibration set: claims whose 252-day outcome window closes before 2000-01-01
@@ -55,13 +55,14 @@ Per template, see `ff10_main.h126.kinds` and Table 1 of the paper. Notable:
 | Fixed weights (SB21FIX) + iso | 0.1779 | 0.528 | 0.018 | 0.745 | 0.166 |
 | Half-split + iso | 0.1790 | 0.531 | 0.013 | 0.741 | 0.166 |
 
-Inference (`ff10_main.h126.inference`; date-clustered bootstrap, 2,000
-replicates for Brier differences and 500 for AUROC differences; Diebold–Mariano
-with Newey–West lag 7):
+Inference (`ff10_main.h126.inference`; circular moving-block bootstrap over
+dates with block length equal to the Newey–West lag (7 at H = 126), because
+outcome windows of nearby dates overlap; 2,000 replicates for Brier differences
+and 500 for AUROC differences; Diebold–Mariano with the same Newey–West lag):
 
-- Proposed − base rate: ΔBrier **−0.0151** [−0.0163, −0.0139], DM stat −14.37,
-  p < 0.001; ΔAUROC **+0.063** [+0.059, +0.068].
-- Proposed − half-split + iso: ΔBrier −0.0065 [−0.0073, −0.0056].
+- Proposed − base rate: ΔBrier **−0.0151** [−0.0171, −0.0130], DM stat −14.37,
+  p < 0.001; ΔAUROC **+0.063** [+0.055, +0.071].
+- Proposed − half-split + iso: ΔBrier −0.0065 [−0.0079, −0.0049].
 - Proposed − SB63 + iso: +0.00004, DM p = 0.86 (no difference).
 - All other differences: DM p < 0.05.
 
@@ -115,12 +116,12 @@ seeing the group results and is reported only as a hypothesis for future work.
 
 ## 8. Case studies
 
-**System stocks** (`system10.h126`, calibration maps from `ff10_main`, no
+**Ten-stock case** (`system10.h126`; tickers chosen with hindsight, so descriptive only; calibration maps from `ff10_main`, no
 refit): 3,900 claims, validity 75.8%. Brier: truth only 0.2421, SB21 raw 0.1799,
 SB21 + iso (ff10 maps) 0.1596, AUROC 0.761, ECE 0.060. Thirty dates over 2.5
 years: evidence that the maps transfer, not of generalisation.
 
-**Journal failure case** (`journal_failure_case`): the answer "PG, with a
+**Journal failure case** (`journal_failure_case`; no longer reported in the paper): the answer "PG, with a
 weight of 29.1867%" about the GMV portfolio passes the numeric layer (L1) and
 is rejected by the semantic layer (L2): the largest weight is JNJ (35.6552%).
 
@@ -129,8 +130,10 @@ is rejected by the semantic layer (L2): the largest weight is JNJ (35.6552%).
 1. **Live language-model study not run.** `llm_study.py run` was executed once;
    all 20 requests to Groq returned HTTP 401 (`authentication_failed`) with the
    configured key. The attempt is archived in
-   `results/llm_study/attempt_20261222_authentication_failed.json`. No model
-   results are reported. Hypothesis H5 of the plan is untested.
+   `results/llm_study/attempt_20261222_authentication_failed.json`. A second
+   attempt on 2026-12-24 (model `openai/gpt-oss-120b`) failed the same way on
+   all 20 requests (`attempt_20261224_authentication_failed.json`). No model
+   results are reported; the paper evaluates structured claims only. Hypothesis H5 of the plan is untested.
 2. **Sample start 1970** instead of the planned 1990, to give a pre-2000
    calibration period long enough for per-group isotonic maps.
 3. **Precision target** 90% was set on the calibration period; test precision

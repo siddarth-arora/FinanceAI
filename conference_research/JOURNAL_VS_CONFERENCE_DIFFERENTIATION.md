@@ -17,7 +17,7 @@ Resampling Support for Claims in Portfolio Explanations*.
 | Method | Deterministic engine, profiles, allocation, fact selection by LLM, numeric guardrail, multi-stage review | Pipeline bootstrap support (full re-optimisation per draw), isotonic recalibration on an earlier period, per-group statement thresholds, three-layer verifier (numeric, semantic, robustness), Python-written qualifiers |
 | Use of the bootstrap | Diagnostic of weight stability for max-Sharpe portfolios (B = 300) | Support score per claim, calibrated against and tested on later outcomes; compared with six alternative schemes |
 | Data | 10 hand-picked US large caps, Yahoo Finance, 2021–2025 | 10 and 30 Fama–French industry portfolios, daily, 1970–2026 (survivorship-free, frozen with checksums); the 10 stocks only as a transfer case |
-| Evaluation | In-sample portfolios; walk-forward vs 1/N 2023–2025; covariance and forecast studies; 15-question LLM comparison (U0/U1/G) | 84,056 claims on 647 dates; chronological calibration/test split at 2000; Brier, log loss, ECE, AUROC, AURC; date-clustered CIs and Diebold–Mariano tests; robustness over horizon, window, universe, subperiod and draws |
+| Evaluation | In-sample portfolios; walk-forward vs 1/N 2023–2025; covariance and forecast studies; 15-question LLM comparison (U0/U1/G) | 84,056 claims on 647 dates; chronological calibration/test split at 2000; Brier, log loss, ECE, AUROC, AURC; moving-block CIs over dates and Diebold–Mariano tests (both allow for overlapping outcome windows); robustness over horizon, window, universe, subperiod and draws |
 | Main findings | Grounded prose 100% figure-attributable; no optimised portfolio beat 1/N; max-Sharpe weights unstable | 31.5% of in-sample-true claims made from 2000 onwards failed after six months; recalibrated support beats base-rate and truth-only scorers; selective statement raises validity of stated claims from 68.5% to 88.8% at 44% coverage; support is uninformative for return claims |
 | LLM role | Core: selects fact IDs and writes validated answers | Peripheral: model claims pass through the verifier; the live study was not run (credentials rejected), so no model results are reported |
 | Code | `src/`, `agent/`, `api/`, `review/` | New `robust_claims/` package and `experiments/robust_claims/`; reuses `src.optimizer` and two thresholds from `agent.profiles` unchanged |
@@ -28,13 +28,14 @@ The journal manuscript is **not cited** in the conference paper, at the authors'
 request, because its publication is uncertain. The paper describes the reused
 system as "an earlier decision-support system of ours".
 
-- The optimisation engine (`src.optimizer` SLSQP routines) is reused unchanged
-  as infrastructure. The paper says so in Section 3.
-- The concentration (40%) and material-weight (1%) thresholds come from the
-  existing system's diagnostics. The paper says so where the claim language is
-  defined.
-- The numeric check of the existing system is layer L1 of the new verifier, and
-  the paper says so. L2 and L3 and the whole calibration study are new.
+- The paper is self-contained: Sect. 3.1 states the MPT problems, the SLSQP
+  solver settings and the constraints directly, and Sect. 3.6 states the numeric
+  check in full, so a reader needs no other paper to reproduce the method.
+- The reuse is disclosed once, in the Implementation paragraph of Sect. 4: "The
+  optimiser and the numeric check reuse, unchanged, code from an earlier
+  decision-support system of ours; the method, experiments and results are new."
+- The concentration (40%) and material-weight (1%) thresholds come from that
+  system's diagnostics; the paper states that both were fixed before the study.
 - Results that exist only in the journal manuscript were removed rather than
   left without a source: the Sharpe comparison (1.52 vs 1.05 in sample, 1.43 vs
   1.92 walk-forward), the PG/JNJ failure case and the bootstrap

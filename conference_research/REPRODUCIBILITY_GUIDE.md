@@ -25,8 +25,12 @@ python -m experiments.robust_claims.fetch_french --source DIR  # from saved ZIPs
 ```
 
 Compare the `parquet_sha256` values with the committed manifest. The ten-stock
-system dataset (`data/raw/stock_prices.parquet`) is git-ignored as before; the
-`system10` case study needs it.
+case study (`system10`) needs `data/raw/stock_prices.parquet`, which is
+git-ignored: daily adjusted closing prices (Yahoo Finance, `auto_adjust=True`)
+of AAPL, MSFT, GOOGL, AMZN, META, NVDA, JPM, JNJ, XOM and PG from 2021-01-04 to
+2025-12-31 (1,255 trading days), with a constant 4% risk-free rate. It is
+created by `python -m src.download_data`, a network step that should be run only
+deliberately; Yahoo revises adjusted prices, so a new download may differ.
 
 ## 2. Tests
 
@@ -52,6 +56,7 @@ are identical for any number of workers. Each run writes
 
 ```bash
 python -m experiments.robust_claims.analyse_results   # results/summary.json, figures
+python -m experiments.robust_claims.figures           # figures only; summary.json untouched
 python -m experiments.robust_claims.diagram           # framework diagram
 python -m experiments.robust_claims.make_tables       # LaTeX tables for the paper
 ```
@@ -67,6 +72,11 @@ python -m experiments.robust_claims.llm_study score   # offline; re-scores saved
 the model's replies; it contains no credentials. Re-running `run` will not
 reproduce the replies exactly (hosted inference is not bit-reproducible), but
 `score` reproduces every reported number from the saved replies.
+
+Status: both attempts (2026-12-22 and 2026-12-24) were rejected by the provider
+(`authentication_failed`); they are archived as
+`results/llm_study/attempt_*_authentication_failed.json` and the paper reports
+no model results.
 
 ## 6. Paper
 
