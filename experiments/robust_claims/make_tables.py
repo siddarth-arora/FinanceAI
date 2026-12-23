@@ -45,10 +45,7 @@ def pct(x):
 def kinds_table(s: dict) -> str:
     rows = {r["kind"]: r for r in s["ff10_main"]["kinds_h126"]}
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Claim templates and their behaviour in the test period (10 industries, 2000--2025, "
-             r"$H=126$ days). Support is the raw pipeline-bootstrap support (Eq.~\ref{eq:support}); validity is the "
-             r"share of claims that persisted (allocation) or were realised (risk, return); AUROC measures how well "
-             r"support separates valid from invalid claims within the template.}",
+             r"\caption{Claim templates in the test period (10 industries, 2000--2025, $H=126$).}",
              r"\label{tab:kinds}", r"\setlength{\tabcolsep}{3.5pt}", r"\footnotesize",
              r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule",
              r"Family & Claim & $n$ & Support & Valid (\%) & AUROC \\", r"\midrule"]
@@ -69,16 +66,13 @@ def main_table(s: dict) -> str:
     t = s["ff10_main"]["h126"]
     pooled, inf = t["pooled"], t["inference"]
     shown = ("GROUNDED", "BASERATE", "SB21", "SB5+ISO", "SB63+ISO", "IID+ISO", "GAUSS+ISO", "SB21FIX+ISO", "HALVES+ISO")
-    ns = [SCORER_TEXT[k].replace("\\textbf{", "").replace("}", "") for k in shown if inf[k]["dm"]["p_value"] >= 0.05]
-    dm_text = ("all differences have Diebold--Mariano $p<0.05$" if not ns else
-               "all differences have Diebold--Mariano $p<0.05$ except " + "; ".join(n.rstrip(".") for n in ns))
+    not_significant = [k for k in shown if inf[k]["dm"]["p_value"] >= 0.05]
+    print("Diebold-Mariano p >= 0.05 against the proposed scorer:", not_significant or "none")
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Forecasting claim validity, test period ("
+             r"\caption{Forecasting claim validity in the test period ("
              + f"{t['n_test']:,} claims, {t['test_dates']} dates"
-             + r"). SB: pipeline stationary bootstrap with mean block $L$; iso.: isotonic recalibration fitted "
-             r"before 2000. Lower is better except for AUROC. $\Delta$Brier: scorer minus proposed (bold), with a "
-             r"95\% date-resampling interval; " + dm_text + r".}",
-             r"\label{tab:main}", r"\setlength{\tabcolsep}{2pt}", r"\footnotesize",
+             + r"). The proposed scorer is in bold.}",
+             r"\label{tab:main}", r"\setlength{\tabcolsep}{4pt}", r"\footnotesize",
              r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
              r"Scorer & Brier & Log loss & ECE & AUROC & AURC & $\Delta$Brier [95\% CI] \\", r"\midrule"]
     for name in ("GROUNDED", "BASERATE", "SB21", "SB21+ISO", "SB5+ISO", "SB63+ISO", "IID+ISO", "GAUSS+ISO",
@@ -102,14 +96,12 @@ def group_table(s: dict) -> str:
     t = s["ff10_main"]["h126"]
     g_raw, sel = t["groups"], t["selective"]["SB21+ISO"]
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Results by claim group (test period, $H=126$). Thresholds $\tau_G$ were chosen before 2000 "
-             r"for 90\% precision (--: none reached it, so the group is always qualified). Coverage: share of claims "
-             r"stated; precision: their validity (both \%).}",
-             r"\label{tab:groups}", r"\setlength{\tabcolsep}{3.5pt}", r"\footnotesize",
+             r"\caption{Results by claim group (test period, $H=126$).}",
+             r"\label{tab:groups}", r"\setlength{\tabcolsep}{3pt}", r"\footnotesize",
              r"\begin{tabular}{@{}lrrrrrrrr@{}}", r"\toprule",
              r" & & & & \multicolumn{2}{c}{Brier} & \multicolumn{3}{c}{Selective statement} \\",
              r"\cmidrule(lr){5-6}\cmidrule(l){7-9}",
-             r"Group & $n$ & Valid \% & AUROC & Base & Prop. & $\tau_G$ & Cover. & Prec. \\",
+             r"Group & $n$ & Valid (\%) & AUROC & Base & Prop. & $\tau_G$ & Cov. (\%) & Prec. (\%) \\",
              r"\midrule"]
     for key, label in GROUP_TEXT.items():
         base, prop = g_raw["BASERATE"][key], g_raw["SB21+ISO"][key]
@@ -128,12 +120,11 @@ def group_table(s: dict) -> str:
 
 def robustness_table(s: dict) -> str:
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Robustness. Each setting recalibrates on its own pre-2000 claims; coverage and precision "
-             r"(\%) are those of the proposed selective statement. $W$: window, $H$: horizon (days).}",
+             r"\caption{Robustness of the main comparison ($W$: window, $H$: horizon, in trading days).}",
              r"\label{tab:robust}", r"\setlength{\tabcolsep}{3.5pt}", r"\footnotesize",
              r"\begin{tabular}{@{}lrrrrrrr@{}}", r"\toprule",
              r" & & & \multicolumn{3}{c}{Brier} & & \\", r"\cmidrule(lr){4-6}",
-             r"Setting & Claims & Valid \% & Truth & Base & Prop. & Cover. & Prec. \\",
+             r"Setting & Claims & Valid (\%) & Truth & Base & Prop. & Cov. (\%) & Prec. (\%) \\",
              r"\midrule"]
     m = s["ff10_main"]
     for h in ("63", "126", "252"):

@@ -1,108 +1,126 @@
 \section{Method}
 \label{sec:method}
 
-Figure~\ref{fig:framework} summarises the framework: a deterministic upper row
-estimates the analysis, enumerates the claims it makes true and scores each by
-re-running the whole analysis on resampled histories; the lower row verifies
-what a language model says and decides how each claim is presented.
+The method separates computation from verification. A deterministic stage
+estimates the analysis, enumerates the claims it makes true, scores each claim
+by re-running the whole analysis on resampled histories and calibrates the
+score on an earlier period; a verification stage checks what a language model
+writes against these results and decides how each claim is presented. The two
+stages form the upper and lower rows of Fig.~\ref{fig:framework}. No component
+of the verification stage can change a weight or an estimate.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/framework.pdf}
-  \caption{Resampling-calibrated claim verification. Blue: deterministic
-  computation; dashed orange: language model; grey: verification; white:
-  output. Nothing in the lower row can change a weight or estimate.}
+  \includegraphics[width=\textwidth]{figures/framework.pdf}
+  \Description{Flow diagram in two rows of five boxes. The upper row, drawn in
+  blue, is deterministic: a window of daily returns feeds the mean-variance
+  analysis with its frontier and the equal-weight, minimum-variance and
+  maximum-Sharpe portfolios; the analysis yields a catalogue of true claims;
+  a block bootstrap re-runs the analysis on resampled windows to give each
+  claim a support score; and an isotonic calibration maps support to a
+  probability with a threshold. The lower row starts from a language model,
+  drawn with a dashed orange border, whose prose and typed claims pass through
+  three grey verification layers (numeric grounding, semantic truth,
+  robustness) to an explanation in which each claim is stated, qualified or
+  rejected. Vertical arrows feed the facts, the true claims, the support scores
+  and the calibration map from the upper row into the matching layer below.}
+  \caption{Framework overview. Blue: deterministic computation; dashed orange:
+  language model; grey: verification layers. Glyphs are schematic.}
   \label{fig:framework}
 \end{figure}
 
-\subsection{Analysis state}
+\subsection{Analysis State}
 Let $X_t\in\mathbb{R}^{W\times N}$ hold the daily simple returns of $N$ assets on
-the $W$ trading days before rebalance date $t$, and $f_t$ the daily risk-free
-returns over the same days. The analysis $A(X_t)$ consists of the annualised
-historical mean $\hat{\boldsymbol\mu}=252\,\bar{\mathbf r}$, the annualised
-sample covariance $\hat\Sigma$ (denominator $W-1$, scaled by 252), the annual
-risk-free rate $r_f=252\,\bar f_t$, and three long-only, fully invested
-portfolios: equal weight $\mathbf w_{\mathrm{EW}}=\mathbf 1/N$ and
-\begin{equation*}
+the $W$ trading days before rebalance date $t$, and let $f_t$ hold the daily
+risk-free returns over the same days. The analysis $A(X_t)$ consists of the
+annualised historical mean $\hat{\boldsymbol\mu}=252\,\bar{\mathbf r}$, the
+annualised sample covariance $\hat\Sigma$ (denominator $W-1$, scaled by 252),
+the annual risk-free rate $r_f=252\,\bar f_t$ and three long-only, fully
+invested portfolios: equal weight $\mathbf w_{\mathrm{EW}}=\mathbf 1/N$ and
+\begin{equation}
 \mathbf w_{\mathrm{GMV}}=\arg\min_{\mathbf w\in\mathcal W}\mathbf w^\top\hat\Sigma\mathbf w,\qquad
 \mathbf w_{\mathrm{MS}}=\arg\max_{\mathbf w\in\mathcal W}\frac{\mathbf w^\top\hat{\boldsymbol\mu}-r_f}{\sqrt{\mathbf w^\top\hat\Sigma\mathbf w}},
-\end{equation*}
+\label{eq:portfolios}
+\end{equation}
 with $\mathcal W=\{\mathbf w:\mathbf 1^\top\mathbf w=1,\,0\le w_i\le1\}$. Both
-problems are solved by the unchanged, verified SLSQP routines of the existing
-engine \cite{arora2026}; a failed solve leaves the portfolio undefined rather
-than substituting weights. For a portfolio $p$ we write $\mu_p$, $\sigma_p$,
-$S_p=(\mu_p-r_f)/\sigma_p$, and the Euler risk contributions
-$c_{p,i}=w_{p,i}(\hat\Sigma\mathbf w_p)_i/\mathbf w_p^\top\hat\Sigma\mathbf w_p$,
-which sum to one.
+problems in~(\ref{eq:portfolios}) are solved by the SLSQP routines of the
+existing engine \cite{arora2026}, used without modification; a failed solve
+leaves the portfolio undefined rather than substituting weights. For a
+portfolio $p$ we write $\mu_p$, $\sigma_p$ and $S_p=(\mu_p-r_f)/\sigma_p$ for
+its mean, volatility and Sharpe ratio, and
+$c_{p,i}=w_{p,i}(\hat\Sigma\mathbf w_p)_i/\mathbf w_p^\top\hat\Sigma\mathbf w_p$
+for the Euler risk contribution of asset $i$; the contributions sum to one.
 
-\subsection{A closed claim language}
+\subsection{A Closed Claim Language}
 A claim is a predicate $\varphi:A\mapsto\{0,1\}$, undefined when it mentions a
 portfolio whose solve failed. The language $\Phi$ has fourteen templates in
-three families (Table~\ref{tab:kinds}). \emph{Allocation} claims describe what
-the optimiser chose: the largest holding of GMV or MS, whether an asset is held
-($w_i\ge1\%$) or excluded, and whether the portfolio is concentrated (a weight of
-at least 40\%); the thresholds are those of the system's existing diagnostics.
-\emph{Risk} claims order volatilities of portfolios or assets, name the largest
-risk contributor, or state that GMV is less volatile than every asset.
-\emph{Return} claims order mean returns or Sharpe ratios and compare a
-portfolio's mean return with the risk-free rate. For every template the
-catalogue $C_t=\{\varphi\in\Phi:\varphi(A(X_t))=1\}$ contains the true instance:
-the argmax for superlatives, the true direction for comparisons and the true
-member of each complementary pair. With $N=10$ and three portfolios a date
-yields about 130 claims, 90 of them pairwise asset comparisons. Each template
-has a fixed English rendering written in Python, so the model never phrases
-the statement that is finally shown.
+three families, listed in Table~\ref{tab:kinds}. \emph{Allocation} claims
+describe what the optimiser chose: the largest holding of GMV or MS, whether an
+asset is held ($w_i\ge1\%$) or excluded, and whether the portfolio is
+concentrated (a weight of at least 40\%); both thresholds are those of the
+system's existing diagnostics. \emph{Risk} claims order the volatilities of
+portfolios or assets, name the largest risk contributor, or state that GMV is
+less volatile than every asset. \emph{Return} claims order mean returns or
+Sharpe ratios, or compare a portfolio's mean return with the risk-free rate. For
+every template the catalogue $C_t=\{\varphi\in\Phi:\varphi(A(X_t))=1\}$
+contains the true instance: the argmax for superlatives, the true direction for
+comparisons and the true member of each complementary pair. With $N=10$ and
+three portfolios, a date yields about 130 claims, 90 of them pairwise asset
+comparisons. Each template has a fixed English rendering generated in Python,
+so the model never phrases the statement that is finally shown.
 
-\subsection{Pipeline-bootstrap support}
+\subsection{Pipeline-Bootstrap Support}
 Let $X^{*}_{t,b}$, $b=1,\dots,B$, be resampled windows. The \emph{support} of a
 claim is
 \begin{equation}
   \rho(\varphi)=\frac{1}{|D_\varphi|}\sum_{b\in D_\varphi}\varphi\bigl(A(X^{*}_{t,b})\bigr),
   \label{eq:support}
 \end{equation}
-where $D_\varphi$ is the set of draws in which $\varphi$ is defined. Every
-draw re-runs the full analysis, including both optimisations, so the score
-reflects how the estimated \emph{conclusion} varies, not only the moments. The proposed scheme is
-the stationary bootstrap \cite{politis1994} with geometric blocks of mean length
-21 days, which preserves volatility clustering within a month; risk-free returns
-are resampled with the same indices. We compare it with an i.i.d.\ bootstrap
-\cite{efron1979}, a Gaussian parametric bootstrap, a two-sample check that
-evaluates the claim on the two chronological halves of the window, and a variant
-that keeps the original weights and re-estimates only the moments.
+where $D_\varphi$ is the set of draws in which $\varphi$ is defined. Every draw
+re-runs the full analysis, including both optimisations
+in~(\ref{eq:portfolios}), so the score reflects how the estimated
+\emph{conclusion} varies, not only how the moments vary. The proposed scheme is
+the stationary bootstrap \cite{politis1994} with geometric blocks of mean
+length 21 days, which preserves volatility clustering within a month;
+risk-free returns are resampled with the same indices. We compare it with an
+i.i.d.\ bootstrap \cite{efron1979}, a Gaussian parametric bootstrap, a
+two-sample check that evaluates the claim on the two chronological halves of
+the window, and a variant that keeps the original weights and re-estimates only
+the moments.
 
-\subsection{Out-of-sample validity}
+\subsection{Out-of-Sample Validity}
 The validity $Y_H(\varphi)\in\{0,1\}$ of a claim made at $t$ is observed $H$
 trading days later. Allocation claims describe the optimiser's output, so their
 target is \emph{persistence}: $Y_H=\varphi(A(X_{t+H}))$, the claim evaluated on
 the analysis re-estimated on the window ending at $t+H-1$. Risk and return
-claims describe the assets and portfolios, so their target is
-\emph{realisation}: $Y_H=\varphi(\tilde A_{t,H})$, where $\tilde A_{t,H}$ keeps
-the weights chosen at $t$ and replaces the moments and the risk-free rate by
-their realised values on $[t,t+H)$. No observation from $[t,t+H)$ enters the claim
-or its score.
+claims describe assets and portfolios, so their target is \emph{realisation}:
+$Y_H=\varphi(\tilde A_{t,H})$, where $\tilde A_{t,H}$ keeps the weights chosen
+at $t$ and replaces the moments and the risk-free rate by their realised values
+on $[t,t+H)$. No observation from $[t,t+H)$ enters the claim or its score.
 
-\subsection{Calibration and selective statement}
+\subsection{Calibration and Selective Statement}
 Support is a frequency, not a probability of validity; the analogous bootstrap
-proportion in phylogenetics also needs reinterpretation \cite{efron1996}. We
-therefore learn, for each claim group
-$G$ (family $\times$ portfolio or asset level), a non-decreasing map
-$g_G:[0,1]\to[0,1]$ by isotonic regression of $Y_H$ on $\rho$
-\cite{zadrozny2002}, fitted only on claims whose outcomes are known before the
-evaluation period begins. The calibrated probability is
+proportion in phylogenetics also needs reinterpretation \cite{efron1996}. For
+each claim group $G$ (family $\times$ portfolio or asset level) we therefore
+learn a non-decreasing map $g_G:[0,1]\to[0,1]$ by isotonic regression of $Y_H$
+on $\rho$ \cite{zadrozny2002}, fitted only on claims whose outcomes are known
+before the evaluation period begins. The calibrated probability is
 $\hat p(\varphi)=g_G(\rho(\varphi))$. A claim is \emph{stated} if
 $\hat p(\varphi)\ge\tau_G$, where $\tau_G$ is the smallest threshold whose
-precision on the calibration period is at least $1-\alpha$ ($\alpha=0.1$); it is
-otherwise \emph{qualified} by a sentence that reports its measured support, for
-example ``This held in 54\% of resampled histories of the estimation window, so
-it may reflect this particular sample rather than a persistent feature.''
+precision on the calibration period is at least $1-\alpha$ ($\alpha=0.1$).
+Otherwise it is \emph{qualified} by a sentence that reports its measured
+support, for example ``This held in 54\% of resampled histories of the
+estimation window, so it may reflect this particular sample rather than a
+persistent feature.''
 
-\subsection{Verifying model-written claims}
+\subsection{Verifying Model-Written Claims}
 A language model receives the analysis as text and returns prose $a$ together
 with the claims it made, typed in $\Phi$ through a strict output schema. The
 verifier applies three layers. (L1) \emph{Numeric grounding}: every numeric
-token of $a$ must occur in the supplied figures, the check used by the existing
-system \cite{arora2026}. (L2) \emph{Semantic truth}: each typed claim must be
-well formed and satisfy $\varphi(A(X_t))=1$. A correct figure attached to a false
-superlative, the failure reported in \cite{arora2026}, passes L1 and fails L2.
-(L3) \emph{Robustness}: a true claim receives $\rho$ and $\hat p$ and is stated
-or qualified as above. All three layers read the analysis and never modify it.
+token of $a$ must occur in the supplied figures, which is the check used by the
+existing system \cite{arora2026}. (L2) \emph{Semantic truth}: each typed claim
+must be well formed and satisfy $\varphi(A(X_t))=1$; a correct figure attached
+to a false superlative, the failure reported in \cite{arora2026}, passes L1 and
+fails L2. (L3) \emph{Robustness}: a true claim receives $\rho$ and $\hat p$ and
+is stated or qualified as described above. All three layers read the analysis
+and never modify it.

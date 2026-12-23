@@ -2,42 +2,47 @@
 \label{sec:intro}
 
 Decision-support tools for retail investors increasingly pair a portfolio
-optimiser with a generated explanation. Because language models misstate
-figures \cite{ji2023}, recent systems constrain them: the model may only cite
-facts the optimiser produced, and any figure in its prose must appear in those
-facts \cite{arora2026}. Such checks establish that a statement agrees with the
-analysis, not that it deserves to be made.
+optimiser with a generated explanation. Because language models misstate facts
+and figures \cite{ji2023}, recent systems constrain them: the model may cite
+only facts the optimiser produced, and every figure in its prose must appear in
+those facts \cite{arora2026}. Such checks establish that a statement agrees with
+the analysis, not that it deserves to be made.
 
 The distinction matters because a mean--variance analysis \cite{markowitz1952}
 is itself an estimate. Optimal weights are highly sensitive to estimated means
 \cite{chopra1993,michaud1989}, estimated frontiers overstate later performance
 \cite{broadie1993,kansmith2008}, and optimised portfolios rarely beat equal
 weighting out of sample \cite{demiguel2009}. A sentence such as ``the
-maximum-Sharpe portfolio has a higher Sharpe ratio than equal weighting'' can
-be numerically grounded and true for the estimated analysis, yet describe only
-the sample. The system whose engine we reuse shows this: over its 2021--2025
+maximum-Sharpe portfolio has a higher Sharpe ratio than equal weighting'' can be
+numerically grounded and true for the estimated analysis, yet describe only the
+sample. The system whose engine we reuse illustrates this: over its 2021--2025
 sample the maximum-Sharpe portfolio had a Sharpe ratio of 1.52 against 1.05 for
-equal weighting, yet in a 2023--2025 walk-forward test equal weighting had the
-higher ratio (1.92 against 1.43) \cite{arora2026}. Verifiers that compare claims with a fixed reference
-\cite{min2023,mohri2024} would have passed the in-sample statement.
+equal weighting, whereas in a 2023--2025 walk-forward test equal weighting had
+the higher ratio (1.92 against 1.43) \cite{arora2026}. Verifiers that compare
+claims with a fixed reference \cite{min2023,mohri2024} would have accepted the
+in-sample statement.
 
 We ask which true statements about an estimated portfolio will remain true, and
-whether this can be predicted when the explanation is written. Our
-contributions are:
+whether this can be predicted when the explanation is written. The paper makes
+three contributions:
 (i) a closed language of fourteen typed claims about allocation, risk and
-return, evaluated by the same predicate on the estimate, on resamples and on
-the future, through \emph{persistence} (what the optimiser chose) or
+return, evaluated by the same predicate on the estimate, on resamples and on the
+future, through \emph{persistence} (what the optimiser chose) or
 \emph{realisation} (risk and return);
-(ii) \emph{calibrated pipeline-bootstrap support}: the share of
+(ii) \emph{calibrated pipeline-bootstrap support}, the share of
 stationary-bootstrap resamples in which the fully re-optimised analysis keeps a
 claim true, mapped to a probability of validity by a monotone map fitted on an
-earlier period, and used by a three-layer verifier to state a claim or qualify
-it with a sentence written in code;
+earlier period and used by a three-layer verifier to state a claim or to qualify
+it with a sentence generated in code; and
 (iii) a 54-year walk-forward evaluation on 84,056 claims about the ten
 Fama--French industry portfolios, against truth-only and base-rate baselines
-with date-clustered inference.
+and with date-clustered inference.
 
-Only 68.5\% of in-sample-true claims held six months later. Calibrated
-support raised the validity of stated claims to 88.8\% at 44\% coverage, but
-only for allocation and risk claims: resampling detects estimation noise, not
-the non-persistence of returns.
+In the test period from 2000 onwards, only 68.5\% of in-sample-true claims held
+six months later. Calibrated support raised the validity of stated claims to
+88.8\% at 44\% coverage, but only for allocation claims and pairwise risk
+comparisons: resampling detects estimation noise, not the non-persistence of
+returns. This work extends a decision-support system described in a journal
+manuscript under review \cite{arora2026}; it reuses that system's optimisation
+engine unchanged, and the problem, method, experiments and results reported here
+are new.

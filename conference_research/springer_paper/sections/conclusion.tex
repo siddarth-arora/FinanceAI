@@ -1,35 +1,30 @@
 \section{Limitations and Conclusion}
 \label{sec:conclusion}
 
-\paragraph{Limitations.}
+\subsubsection{Limitations.}
 The claim language is closed. It covers the statements the existing system
 makes, but free-form explanations contain claims that no template captures, and
 L2 and L3 apply only to claims the model types. The evaluation scores every
-in-sample-true claim, not the claims a model would choose to make; we could not
-run the planned study of generated explanations, so how often models make fragile
-claims, and how readers respond to the qualifiers, remain open. The outcome
-definitions are choices: persistence of an allocation claim over six months is
-one reasonable target among several, and with $W=504$ and $H=126$ the
-re-estimated window shares three quarters of its days with the original, so
-persistence is partly mechanical. Industry portfolios are less noisy than single stocks, and the
-ten-stock case is short. The
-selective rule missed its 90\% target by 1.2 points. The hybrid scorer was chosen after inspecting test results and is
-exploratory.
+in-sample-true claim, not the claims a model would choose to make; because the
+planned study of generated explanations could not be run, how often models make
+fragile claims and how readers respond to the qualifiers remain open questions.
+The outcome definitions are choices: persistence of an allocation claim over
+six months is one reasonable target among several, and with $W=504$ and
+$H=126$ the re-estimated window shares three quarters of its days with the
+original, so persistence is partly mechanical. Industry portfolios are less
+noisy than single stocks, and the ten-stock case study is short. The selective
+rule missed its 90\% target by 1.2 percentage points, and the hybrid scorer was
+chosen after inspecting test results, so it is exploratory.
 
-\paragraph{Conclusion.}
+\subsubsection{Conclusion.}
 Checking that an explanation agrees with its analysis is necessary but not
 sufficient: about a third of the true statements about an estimated portfolio
 did not hold six months later. Resampling the whole analysis and calibrating
 the resulting support on an earlier period turns this fragility into a
-probability that decides whether a claim is stated or qualified. It works where
-the sample contains the evidence, for what the optimiser chooses and how risky
-assets are, and cannot help where the future departs from the sample, as for
-rankings of mean returns; there the honest output is a qualified statement.
-Next steps are a study of generated explanations and their readers, an
-open-text claim parser, and resampling targets matched to each outcome.
-
-\paragraph{Disclosure.}
-This work extends a decision-support system described in a journal manuscript
-under review \cite{arora2026}. It reuses that system's optimisation engine
-unchanged; the problem, method, data, experiments and results reported here are
-new.
+probability that decides whether a claim is stated or qualified. The approach
+works where the sample contains the evidence, as for what the optimiser chooses
+and how risky assets are. It cannot help where the future departs from the
+sample, as for rankings of mean returns; there, the appropriate output is a
+qualified statement. Next steps are a study of generated explanations and
+their readers, an open-text claim parser, and resampling targets matched to
+each outcome.
