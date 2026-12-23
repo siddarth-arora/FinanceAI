@@ -45,7 +45,7 @@ def pct(x):
 def kinds_table(s: dict) -> str:
     rows = {r["kind"]: r for r in s["ff10_main"]["kinds_h126"]}
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Claim templates in the test period (10 industries, 2000--2025, $H=126$).}",
+             r"\caption{Claim templates in the test period (10 industries, 2000--2025, $H=126$). Support and AUROC are those of raw support.}",
              r"\label{tab:kinds}", r"\setlength{\tabcolsep}{3.5pt}", r"\footnotesize",
              r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule",
              r"Family & Claim & $n$ & Support & Valid (\%) & AUROC \\", r"\midrule"]
@@ -96,7 +96,7 @@ def group_table(s: dict) -> str:
     t = s["ff10_main"]["h126"]
     g_raw, sel = t["groups"], t["selective"]["SB21+ISO"]
     lines = [r"\begin{table}[t]", r"\centering",
-             r"\caption{Results by claim group (test period, $H=126$).}",
+             r"\caption{Results by claim group (test period, $H=126$). AUROC of raw support; Brier score of the base rate and of the proposed scorer.}",
              r"\label{tab:groups}", r"\setlength{\tabcolsep}{3pt}", r"\footnotesize",
              r"\begin{tabular}{@{}lrrrrrrrr@{}}", r"\toprule",
              r" & & & & \multicolumn{2}{c}{Brier} & \multicolumn{3}{c}{Selective statement} \\",

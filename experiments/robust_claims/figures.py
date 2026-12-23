@@ -59,7 +59,7 @@ def reliability_figure(tab: dict, path: Path) -> None:
     scores, test = tab["_scores"], tab["_test"]
     y = test["y_126"].to_numpy()
     fam = test["family"].to_numpy()
-    fig, axes = plt.subplots(1, 3, figsize=(TEXT_WIDTH_IN, 1.9), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_WIDTH_IN, 1.78), sharey=True)
     fig.subplots_adjust(left=0.08, right=0.995, bottom=0.2, top=0.8, wspace=0.1)
     for ax, family in zip(axes, ("allocation", "risk", "return")):
         m = fam == family
@@ -89,7 +89,7 @@ def reliability_figure(tab: dict, path: Path) -> None:
 def selective_figure(tab: dict, frame: pd.DataFrame, path: Path, operating_point: tuple[float, float]) -> None:
     scores, test = tab["_scores"], tab["_test"]
     y = test["y_126"].to_numpy()
-    fig = plt.figure(figsize=(TEXT_WIDTH_IN, 1.95))
+    fig = plt.figure(figsize=(TEXT_WIDTH_IN, 1.82))
     left = fig.add_gridspec(1, 1, left=0.075, right=0.355, bottom=0.31, top=0.9)
     right = fig.add_gridspec(1, 3, left=0.43, right=0.995, bottom=0.31, top=0.9, wspace=0.1)
     ax1 = fig.add_subplot(left[0])
