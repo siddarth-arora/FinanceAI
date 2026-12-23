@@ -170,6 +170,16 @@ def test_date_bootstrap_and_dm():
     values = np.random.default_rng(0).normal(size=100)
     lo, hi = date_bootstrap(groups, lambda i: values[i].mean(), reps=300)
     assert lo < values.mean() < hi
+    lo_b, hi_b = date_bootstrap(groups, lambda i: values[i].mean(), reps=300, block=4)
+    assert lo_b < values.mean() < hi_b
+    # Positively dependent neighbouring dates: blocks widen the interval.
+    trend = np.repeat(np.cumsum(np.random.default_rng(2).normal(size=60)), 3)
+    g = np.repeat(np.arange(60), 3)
+    narrow = np.subtract(*date_bootstrap(g, lambda i: trend[i].mean(), reps=400)[::-1])
+    wide = np.subtract(*date_bootstrap(g, lambda i: trend[i].mean(), reps=400, block=10)[::-1])
+    assert wide > narrow
+    with pytest.raises(ValueError):
+        date_bootstrap(groups, lambda i: values[i].mean(), block=0)
     dm = diebold_mariano(np.ones(50), np.ones(50), lag=3)
     assert dm["stat"] == 0.0
     rng = np.random.default_rng(1)

@@ -138,14 +138,25 @@ class Isotonic:
         return self.y_[np.clip(k, 0, len(self.y_) - 1)]
 
 
-def date_bootstrap(groups: np.ndarray, stat, reps: int = 2000, seed: int = 0) -> tuple[float, float]:
-    """Percentile 95% interval of ``stat(index_array)`` resampling whole groups (dates)."""
+def date_bootstrap(groups: np.ndarray, stat, reps: int = 2000, seed: int = 0, block: int = 1) -> tuple[float, float]:
+    """Percentile 95% interval of ``stat(index_array)`` resampling whole groups (dates).
+
+    Groups are taken in sorted (chronological) order. With ``block > 1`` the
+    resample is a circular moving-block bootstrap of consecutive dates, which
+    keeps the dependence between dates whose outcome windows overlap; ``block=1``
+    resamples single dates independently.
+    """
+    if block < 1:
+        raise ValueError("block must be at least 1.")
     rng = np.random.default_rng(seed)
     uniq, inverse = np.unique(groups, return_inverse=True)
     members = [np.flatnonzero(inverse == g) for g in range(len(uniq))]
+    n = len(uniq)
+    n_blocks = -(-n // block)
     values = []
     for _ in range(reps):
-        pick = rng.integers(len(uniq), size=len(uniq))
+        starts = rng.integers(n, size=n_blocks)
+        pick = ((starts[:, None] + np.arange(block)[None, :]) % n).ravel()[:n]
         idx = np.concatenate([members[g] for g in pick])
         values.append(stat(idx))
     lo, hi = np.percentile(values, [2.5, 97.5])

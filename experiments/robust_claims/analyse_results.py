@@ -16,9 +16,10 @@ Protocol (fixed before looking at test-period results):
 * Selective statement. For each group the threshold is the smallest calibrated
   score whose calibration-period precision is at least 0.90; claims below it are
   qualified rather than stated. Test precision and coverage are then reported.
-* Inference. 95% intervals resample whole rebalance dates (2,000 replicates);
-  Diebold-Mariano tests use per-date mean Brier losses with a Newey-West lag of
-  ceil(H / step) + 1 to cover overlapping outcome windows.
+* Inference. 95% intervals resample blocks of ceil(H / step) + 1 consecutive
+  rebalance dates (circular moving-block bootstrap, 2,000 replicates), so dates
+  whose outcome windows overlap stay together; Diebold-Mariano tests use
+  per-date mean Brier losses with a Newey-West variance of the same lag.
 
 Writes ``results/summary.json`` and LaTeX tables/figures for the paper.
 """
@@ -167,13 +168,14 @@ def score_table(frame: pd.DataFrame, config: dict, schemes: list[str], h: int) -
             lb = (scores[other] - y) ** 2
             frame_l = pd.DataFrame({"k": dates, "a": la, "b": lb}).groupby("k").mean()
             dm = diebold_mariano(frame_l["a"].to_numpy(), frame_l["b"].to_numpy(), lag)
-            ci = date_bootstrap(dates, lambda idx: float(np.mean(la[idx] - lb[idx])), reps=2000)
+            ci = date_bootstrap(dates, lambda idx: float(np.mean(la[idx] - lb[idx])), reps=2000, block=lag)
             out["inference"][other] = {"brier_diff": float(np.mean(la - lb)), "ci95": ci, "dm": dm}
             if other in ("BASERATE", "HALVES+ISO", "GROUNDED"):
                 ra = auroc(scores[proposed], y)
                 rb = auroc(scores[other], y)
                 diff_ci = date_bootstrap(dates, lambda idx: auroc(scores[proposed][idx], y[idx])
-                                         - auroc(scores[other][idx], y[idx]), reps=500, seed=1)
+                                         - auroc(scores[other][idx], y[idx]), reps=500, seed=1,
+                                         block=lag)
                 out["inference"][other]["auroc_diff"] = float(ra - rb) if not np.isnan(rb) else None
                 out["inference"][other]["auroc_diff_ci95"] = diff_ci
     out["_scores"] = scores  # removed before JSON export
